@@ -1,0 +1,5 @@
+--------- beginning of main
+12-05 03:12:40.372  3940  4168 D RootAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=1 uptime=17640024 (grab)
+12-05 03:12:40.373  3940  4200 D MappingSession: route=MAPPED keyCode=97 action=0 exclusive=true
+12-05 03:12:40.462  3940  4168 D RootAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=0 uptime=17640114 (grab)
+12-05 03:12:40.462  3940  4200 D MappingSession: route=MAPPED keyCode=97 action=1 exclusive=true
