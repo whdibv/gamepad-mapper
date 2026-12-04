@@ -71,10 +71,12 @@ class EvKeyMappingTest {
 
     @Test
     fun `face buttons map correctly`() {
-        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_A, EvKeyToAndroidKeyCode.map(0x131))
-        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_B, EvKeyToAndroidKeyCode.map(0x134))
-        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_X, EvKeyToAndroidKeyCode.map(0x133))
-        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_Y.let { android.view.KeyEvent.KEYCODE_BUTTON_C }, EvKeyToAndroidKeyCode.map(0x132))
+        // 标准布局：SOUTH=A、EAST=B、WEST=X、NORTH=Y
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_A, EvKeyToAndroidKeyCode.map(0x130))
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_B, EvKeyToAndroidKeyCode.map(0x131))
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_X, EvKeyToAndroidKeyCode.map(0x134))
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_Y, EvKeyToAndroidKeyCode.map(0x133))
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_C, EvKeyToAndroidKeyCode.map(0x132))
     }
 
     @Test
@@ -117,7 +119,7 @@ class EvKeyMappingTest {
     fun `all required keys are covered`() {
         // 门禁①要求的键位清单
         val required = listOf(
-            0x131, 0x134, 0x133, 0x132, // A B X Y
+            0x130, 0x131, 0x134, 0x133, // A B X Y（SOUTH/EAST/WEST/NORTH）
             0x220, 0x221, 0x222, 0x223, // 十字键
             0x136, 0x137, 0x138, 0x139, // LB RB LT RT
             0x13d, 0x13e,               // 摇杆下压

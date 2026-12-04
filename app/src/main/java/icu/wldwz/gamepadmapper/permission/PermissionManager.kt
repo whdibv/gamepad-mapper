@@ -118,7 +118,7 @@ open class EnvironmentProbe {
 /** 适配器工厂，集中创建位置便于测试替换。 */
 open class AdapterFactory(private val context: Context) {
     open fun createShizuku(): PermissionAdapter = ShizukuAdapter(context)
-    open fun createRoot(): PermissionAdapter = RootAdapter()
+    open fun createRoot(): PermissionAdapter = RootAdapter(context)
     open fun createAccessibility(): PermissionAdapter? =
         AccessibilityServiceHolder.service?.let { AccessibilityAdapter(it) }
 }

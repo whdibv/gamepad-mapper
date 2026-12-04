@@ -56,6 +56,47 @@
 
 `settings.gradle.kts` 与 `gradle/wrapper/gradle-wrapper.properties` 里的仓库地址优先走国内镜像（阿里云 / 腾讯云），因为本机 `dl.google.com` 与 `services.gradle.org` 不可达或极慢。镜像只影响下载来源，不影响产物；在可直连的环境里删掉 `maven(...)` 镜像行即可回到官方源。
 
+## 注入链路与性能
+
+```
+getevent(root) / UserService(shizuku)
+  → 解析 evdev → KeyCode
+  → MappingSession（独立调度线程，避开 UI 线程）
+  → InjectionExecutor（TAP / HOLD / SWIPE 编排）
+  → PermissionAdapter 注入
+  → 前台应用收到 MotionEvent
+```
+
+### Root 档位的两条注入路径
+
+| 路径 | 实现 | 单次成本 | 用途 |
+|---|---|---|---|
+| 常驻进程（首选） | `app_process` 以 root 拉起 `RootInjectorMain`，进程内反射 `InputManager.injectInputEvent`，App 与它经抽象 unix socket 通信 | 毫秒级 | 满足 P0-1 的 20ms 门禁 |
+| `input` 命令（降级） | 每次 fork `su -c input motionevent ...` | 实测约 33ms | 常驻通道未就绪时的兜底，日志会标记 |
+
+常驻通道有两点实现约束，都是实测踩出来的：
+
+1. **连接方向必须是「进程反向连 App」**。App 主动连常驻进程在 MuMu 上恒定 `ECONNREFUSED`；
+   改成 App 先 `LocalServerSocket`、常驻进程再 `connect`，一次成功（约 0.6s 建好）。
+2. **握手字节要按无符号比较**。`DataInputStream.readByte()` 有符号，`0xAA` 读出来是 `-86`。
+
+### MuMu 实测数据
+
+发送标准 A 键（`BTN_SOUTH`）10 次，绑定 `A → (0.25, 0.40) 点击`：
+
+| 指标 | p50 | p95 | max |
+|---|---|---|---|
+| 注入延迟（捕获→注入返回） | 1ms | 2ms | 2ms |
+| 落地延迟（捕获→前台收到） | 3ms | 19ms | 19ms |
+
+门禁③要求 Root 通道 < 20ms，通过但 p95 余量很薄。详见 `test-reports/t2/REPORT.md`。
+
+### 坐标口径
+
+绑定里存的是归一化比例（0.0–1.0），注入前乘以屏幕物理尺寸，因此换分辨率不用重配。
+回显测试板显示的是 `MotionEvent` 坐标，即**相对窗口**而非相对屏幕 —— 与注入坐标相差一个状态栏高度，
+这是正常的，不是映射错误。
+
 ## 任务进度
 
 对照需求书 7.5 任务清单：
@@ -64,7 +105,7 @@
 |---|---|---|
 | T0 | 仓库初始化 + 多模块骨架 | ✅ 完成 |
 | T1 | PermissionAdapter 三档位 + 运行时探测 + 单测 | ✅ 完成（MuMu 实测 `tier=ROOT`） |
-| T2 | HID 按键捕获 → 坐标映射 → 注入链路 + 坐标回显 Demo | ⬜ 待做 |
+| T2 | HID 按键捕获 → 坐标映射 → 注入链路 + 坐标回显 Demo | ✅ 完成（MuMu 实测端到端 p50=3ms / p95=19ms，坐标正确） |
 | T3 | 按键冲突拦截与重定向（含 Home 键） | ⬜ 待做 |
 | T4 | 多端互射 TCP/UDP 协议层 + 断线重连 | 🟡 协议层编码/解码已完成并有单测，传输层待做 |
 | T5 | 前台服务保活、息屏防误触、防烧屏 | 🟡 前台服务已建，暂停/恢复逻辑待做 |
@@ -75,7 +116,9 @@
 ## 开发期假设（需求书要求记录，不得静默编造）
 
 1. **手柄接入方式**：手柄需插手机、手机经远程应用连电脑。因此 MuMu 模拟器阶段拿不到真实 X5 Lite 的 HID 事件，注入链路验证改用 `adb shell input` / `sendevent` 造事件。门禁①全键位台、门禁②插拔重绑、门禁③延迟指标**只能到真机阶段验收**。
-2. **MuMu 内置输入层**：模拟器内存在 MuMu 自带虚拟设备 `Xiaomi Joystick` / `Xiaomi Input`（见 6.2 双层映射风险）。测试前须在 MuMu 设置里关闭自定义按键方案与手柄映射。
+2. **MuMu 内置输入层**：模拟器内存在 MuMu 自带虚拟设备 `Xiaomi Joystick` / `Xiaomi Input`（见 6.2 双层映射风险）。
+   已实证：向 `/dev/input/event5` 写按键后，**即使 App 内一条绑定都没有，前台 App 也会被打回桌面** ——
+   MuMu 会把这个虚拟手柄的事件再翻译成系统动作。联调前必须在 MuMu 设置里关闭自定义按键方案与手柄映射。
 3. **MuMu Root 授权**：MuMu 的 su 授权策略存放在 `/data/superuser/root_config.xml`，格式为 `包名,策略`（`ask` / `allow`）。开发期可直接写 `allow` 免弹窗；手动授权则需在弹窗选「永久记住选择」。
 4. **abiFilters**：已含 `x86_64`，MuMu 安装正常（缺 x86_64 会表现为安装失败，易误判为签名问题）。
 5. **ShizukuProvider**：`android:multiprocess` 必须为 `false`，否则启动即崩（`IllegalStateException`）。

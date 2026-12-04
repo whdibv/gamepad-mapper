@@ -6,6 +6,15 @@
 
 ### Added
 
+- **T2 捕获→映射→注入链路**：
+  - `protocol` 新增 `KeyBinding` / `MappingProfile` / `ProfileBundle`（kotlinx.serialization），坐标为归一化比例，手机与 PC 共用同一份 JSON 格式。
+  - `MappingEngine` 侧 `InjectionExecutor`：把一条绑定编排成 MotionEvent 序列，支持 TAP（按下保持后抬起）、HOLD（抬键才释放）、SWIPE（分 10 步插值）。
+  - `ProfileStore`：方案持久化，写临时文件再原子重命名，解析失败回落空方案并备份坏文件。
+  - `MappingSession`：串起捕获与注入，事件经独立调度线程处理，界面经 StateFlow 观察。
+  - **Root 快速注入通道**：`RootInjectorMain` 由 `app_process` 以 root 拉起常驻 JVM，进程内反射 `injectInputEvent`；替代逐事件 fork `input` 命令（后者实测 33ms/次，直接超门禁）。
+  - **坐标回显测试板** `EchoPadActivity`：全屏接收注入事件，显示落点十字准星、事件日志、注入/落地延迟分位数，含无手柄时的模拟触发按钮。
+  - `LatencyRecorder`：注入延迟与端到端落地延迟两段统计，最近秩法算 p50/p95/max，环形容量上限 500。
+  - 映射方案界面：新建/删除/设为生效、按 keyCode 增删绑定，坐标输入带范围校验。
 - **T0 工程骨架**：Gradle 多模块（`app` + `protocol`）、version catalog、wrapper 8.9、`.gitignore`、Apache-2.0 LICENSE、README。
 - **T1 权限适配层**：
   - `PermissionAdapter` 统一接口（`injectKeyEvent` / `injectMotionEvent` / `registerKeyListener` / `execShell` / `release`）。
@@ -23,6 +32,14 @@
 
 ### Fixed
 
+- **面键映射错位**：原先 `BTN_EAST`(0x131) 被映射成 `KEYCODE_BUTTON_A`，但标准布局里 A 是 `BTN_SOUTH`(0x130)、EAST 是 B、WEST 是 X、NORTH 是 Y。原映射会让真机全键位测试整体错位，已按标准修正并补 `BTN_SOUTH` 常量。
+- 未映射的 evdev code 现在也会打日志（门禁①「无漏报」需要靠日志发现漏报）。
+- 常驻注入通道握手：`readByte()` 有符号，`0xAA` 读出 -86，改为 `and 0xFF` 比较。
+- 常驻通道连接方向：App 连常驻进程恒为 `ECONNREFUSED`，改为 App 监听、进程反向连入。
+- 注入调度移出主线程：降级路径 fork `su -c input` 会阻塞数十至数百毫秒，在 UI 线程触发 ANR。
+- 回显测试板的 `pointerInteropFilter` 曾吞掉子按钮点击，改为捕获层在底、覆盖层在上的分层结构。
+- 十字准星用 `padding` 拼坐标不生效，改用 `Modifier.offset`。
+- 分位数算法改为标准最近秩法（原实现在 n=100、p=0.5 时取到第 51 个样本）。
 - `ShizukuProvider` 的 `android:multiprocess` 必须为 `false`，否则启动即抛 `IllegalStateException`。
 - 档位探测改为异步：原实现在 `Application.onCreate` 同步探测，su 授权弹窗会卡死主线程，导致 Activity 恢复超时。
 - 补齐 `SYN_REPORT` 等同步事件常量，修复 getevent 解析漏报。

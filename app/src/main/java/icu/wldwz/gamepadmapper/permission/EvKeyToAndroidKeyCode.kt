@@ -11,12 +11,15 @@ import android.view.KeyEvent
 internal object EvKeyToAndroidKeyCode {
 
     private val map: Map<Int, Int> = buildMap {
-        // 面键
-        put(0x131, KeyEvent.KEYCODE_BUTTON_A)   // BTN_EAST  → A
-        put(0x132, KeyEvent.KEYCODE_BUTTON_C)   // BTN_C     → C
-        put(0x133, KeyEvent.KEYCODE_BUTTON_X)   // BTN_NORTH → X
-        put(0x134, KeyEvent.KEYCODE_BUTTON_B)   // BTN_WEST  → B
-        put(0x135, KeyEvent.KEYCODE_BUTTON_Z)   // BTN_Z     → Z
+        // 面键：按 linux/input-event-codes.h + Android 的标准对应关系
+        //   BTN_SOUTH(下) = A、BTN_EAST(右) = B、BTN_WEST(左) = X、BTN_NORTH(上) = Y
+        // 不能凭「EAST 听起来像 A」去猜，否则真机全键位测试会整体错位。
+        put(0x130, KeyEvent.KEYCODE_BUTTON_A)   // BTN_SOUTH
+        put(0x131, KeyEvent.KEYCODE_BUTTON_B)   // BTN_EAST
+        put(0x132, KeyEvent.KEYCODE_BUTTON_C)   // BTN_C
+        put(0x133, KeyEvent.KEYCODE_BUTTON_Y)   // BTN_NORTH
+        put(0x134, KeyEvent.KEYCODE_BUTTON_X)   // BTN_WEST
+        put(0x135, KeyEvent.KEYCODE_BUTTON_Z)   // BTN_Z
         // 肩键 / 扳机
         put(0x136, KeyEvent.KEYCODE_BUTTON_L1)  // BTN_TL
         put(0x137, KeyEvent.KEYCODE_BUTTON_R1)  // BTN_TR

@@ -34,6 +34,13 @@
             </intent-filter>
         </activity>
 
+        <!-- 坐标回显测试板（门禁③实测工具） -->
+        <activity
+            android:name=".ui.EchoPadActivity"
+            android:exported="false"
+            android:label="坐标回显测试板"
+            android:theme="@style/Theme.GamepadMapper" />
+
         <!-- P1-4 前台服务保活 -->
         <service
             android:name=".service.MappingForegroundService"

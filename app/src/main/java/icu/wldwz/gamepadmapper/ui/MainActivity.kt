@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import icu.wldwz.gamepadmapper.GamepadMapperApp
 import icu.wldwz.gamepadmapper.R
+import icu.wldwz.gamepadmapper.mapping.MappingSession
+import icu.wldwz.gamepadmapper.mapping.ProfileStore
+import icu.wldwz.gamepadmapper.permission.PermissionManager
 
 /**
  * 主界面（需求书 P2-6）：Material 3 三入口。
@@ -27,10 +30,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val manager = (application as GamepadMapperApp).permissionManager
+        val app = application as GamepadMapperApp
         setContent {
             MaterialTheme {
-                MainScreen(manager)
+                MainScreen(
+                    manager = app.permissionManager,
+                    session = app.mappingSession,
+                    store = app.profileStore,
+                )
             }
         }
     }
@@ -39,6 +46,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // 从 Shizuku / 无障碍设置页返回时刷新档位（异步，不阻塞主线程）
         (application as GamepadMapperApp).permissionManager.detectAsync()
+    }
+
+    override fun onDestroy() {
+        // 界面销毁时停止监听，避免监听句柄泄漏；服务常驻场景走前台服务
+        (application as GamepadMapperApp).mappingSession.stop()
+        super.onDestroy()
     }
 }
 
@@ -49,7 +62,11 @@ private enum class Tab(val titleRes: Int) {
 }
 
 @Composable
-private fun MainScreen(manager: icu.wldwz.gamepadmapper.permission.PermissionManager) {
+private fun MainScreen(
+    manager: PermissionManager,
+    session: MappingSession,
+    store: ProfileStore,
+) {
     var tab by remember { mutableStateOf(Tab.STATUS) }
 
     Scaffold(
@@ -67,8 +84,8 @@ private fun MainScreen(manager: icu.wldwz.gamepadmapper.permission.PermissionMan
         },
     ) { inner ->
         when (tab) {
-            Tab.STATUS -> StatusScreen(manager, Modifier.padding(inner))
-            Tab.PROFILES -> ProfilesScreen(Modifier.padding(inner))
+            Tab.STATUS -> StatusScreen(manager, session, Modifier.padding(inner))
+            Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
             Tab.CROSSFIRE -> CrossfireScreen(Modifier.padding(inner))
         }
     }
