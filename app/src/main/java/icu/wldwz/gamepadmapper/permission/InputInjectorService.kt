@@ -17,6 +17,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 通过反射调用 `InputManager.injectInputEvent(InputEvent, int)` 直接投递事件，
  * 不经过 `input` 命令，避免每次注入 fork 进程带来的延迟（需求书 P0-1 要求 < 40ms）。
  * 反射失败时降级到 `input` 命令，保证功能可用但会慢一些。
+ *
+ * T3 新增内核独占：[grabDevice] / [ungrabDevice]。
+ * `EVIOCGRAB` 后只有 grab 的那个 fd 能读到事件，因此**本进程必须同时是 reader** ——
+ * grab 逻辑与 root 常驻进程共用 [EvdevIoctl] / [EvdevEventPump]，差异只在
+ * 「谁持有 fd」（本进程）与「用哪条通道送回 App」（既有 AIDL 回调，而不是第二条 socket）。
  */
 class InputInjectorService : IInputInjector.Stub() {
 
@@ -29,7 +34,23 @@ class InputInjectorService : IInputInjector.Stub() {
     @Volatile private var captureThread: Thread? = null
     @Volatile private var captureProcess: Process? = null
 
+    /** 最近的捕获回调，grab 结束后用于恢复只读捕获。 */
+    @Volatile private var captureCallback: IInputInjector.IEventCallback? = null
+
+    // ------------------------------------------------------------ 独占状态
+
+    private val grabLock = Any()
+    @Volatile private var grabbedDevice: GrabbedDevice? = null
+    @Volatile private var grabThread: Thread? = null
+    @Volatile private var grabStop = false
+
+    // ------------------------------------------------------------ 注入
+
     override fun injectKeyEvent(event: KeyEvent): Boolean {
+        // 回注未拦截键时必须标 SOURCE_GAMEPAD，否则部分 App 会忽略（风险 R5）。
+        // 跨进程传过来的是本地副本，就地改不会影响调用方。
+        runCatching { event.source = InputDevice.SOURCE_GAMEPAD }
+
         val mgr = inputManager
         val method = injectMethod
         if (mgr != null && method != null) {
@@ -72,8 +93,11 @@ class InputInjectorService : IInputInjector.Stub() {
         null
     }
 
+    // ------------------------------------------------------------ 只读捕获
+
     override fun startEventCapture(devicePath: String, callback: IInputInjector.IEventCallback) {
         if (!capturing.compareAndSet(false, true)) return
+        captureCallback = callback
         captureThread = Thread({
             try {
                 // getevent -lt 输出形如: [   1234.567890] /dev/input/event5: EV_KEY BTN_EAST DOWN
@@ -103,6 +127,92 @@ class InputInjectorService : IInputInjector.Stub() {
         runCatching { captureProcess?.destroy() }
         captureThread = null
         captureProcess = null
+    }
+
+    // ------------------------------------------------------------ 内核独占
+
+    /**
+     * 独占 [devicePath] 并把事件经 [callback] 推回 App。
+     *
+     * 这里与 root 档位共用 [EvdevIoctl]（open + EVIOCGRAB 三形状反射）与 [EvdevEventPump]
+     * （poll + 结构体解析）。**不允许各写一份** —— 那是本项目最容易漂移的地方。
+     */
+    override fun grabDevice(devicePath: String, callback: IInputInjector.IEventCallback): Int {
+        synchronized(grabLock) {
+            if (grabbedDevice != null) return GrabResult.SUCCESS.code
+
+            val outcome = EvdevIoctl.openAndGrab(devicePath)
+            val device = outcome.device
+            if (device == null) {
+                Log.w(
+                    tag,
+                    "grabDevice 失败 path=$devicePath result=${outcome.result} detail=${outcome.detail}",
+                )
+                return outcome.result.code
+            }
+
+            grabbedDevice = device
+            grabStop = false
+            // helper 已成为唯一 reader：停掉 getevent，避免「两个 reader 都在读」的错觉
+            stopEventCapture()
+            grabThread = Thread({ pumpLoop(device, callback) }, "gpm-shell-grab").apply {
+                isDaemon = true
+                start()
+            }
+            Log.i(tag, "grabDevice 成功 path=$devicePath shape=${EvdevIoctl.probedShape}")
+            return GrabResult.SUCCESS.code
+        }
+    }
+
+    override fun ungrabDevice() {
+        val device: GrabbedDevice?
+        val thread: Thread?
+        synchronized(grabLock) {
+            device = grabbedDevice
+            grabbedDevice = null
+            grabStop = true
+            thread = grabThread
+            grabThread = null
+        }
+        if (device == null) return
+
+        // 等读线程从 poll 返回（200ms 超时），避免 close 与 poll/read 并发
+        if (thread != null && thread !== Thread.currentThread()) {
+            runCatching { thread.join(GRAB_JOIN_TIMEOUT_MS) }
+        }
+        device.release()
+        Log.i(tag, "ungrabDevice 完成")
+
+        // 恢复只读捕获，让停止独占后仍能拿到按键
+        val cb = captureCallback
+        if (cb != null && !capturing.get()) {
+            runCatching { startEventCapture("", cb) }
+        }
+    }
+
+    /**
+     * 独占读循环。
+     *
+     * 安全阀：回调抛异常（App 进程已死）→ 立即 ungrab，否则手柄对该用户永久失灵。
+     */
+    private fun pumpLoop(device: GrabbedDevice, callback: IInputInjector.IEventCallback) {
+        var callbackDead = false
+        try {
+            EvdevEventPump(device) { type, code, value, _ ->
+                if (callbackDead) return@EvdevEventPump
+                if (type != LinuxInputCodes.EV_KEY) return@EvdevEventPump
+                try {
+                    callback.onRawEvent(type, code, value)
+                } catch (t: Throwable) {
+                    callbackDead = true
+                    Log.w(tag, "事件回调失败（App 可能已死），立即 ungrab", t)
+                    ungrabDevice()
+                }
+            }.run { grabStop }
+        } catch (t: Throwable) {
+            Log.w(tag, "独占读循环异常", t)
+            ungrabDevice()
+        }
     }
 
     // ---------------------------------------------------------------- 内部
@@ -136,6 +246,9 @@ class InputInjectorService : IInputInjector.Stub() {
     companion object {
         /** InputManager.INJECT_INPUT_EVENT_MODE_ASYNC */
         private const val INJECT_INPUT_EVENT_MODE_ASYNC = 0
+
+        /** 与 root 档位一致的读线程回收等待上限。 */
+        private const val GRAB_JOIN_TIMEOUT_MS = 600L
 
         private val LINE_REGEX = Regex("""\[\s*[\d.]+\]\s+\S+:\s+(\S+)\s+(\S+)\s+(\S+)""")
 
@@ -194,7 +307,9 @@ internal object LinuxInputCodes {
         put("BTN_MODE", 0x13c); put("BTN_THUMBL", 0x13d); put("BTN_THUMBR", 0x13e)
         put("BTN_DPAD_UP", 0x220); put("BTN_DPAD_DOWN", 0x221)
         put("BTN_DPAD_LEFT", 0x222); put("BTN_DPAD_RIGHT", 0x223)
-        put("KEY_SELECT", 0x161); put("KEY_START", 0x162); put("KEY_HOMEPAGE", 0x172)
+        put("KEY_SELECT", 0x161); put("KEY_START", 0x162)
+        // KEY_HOMEPAGE = 172 = 0xAC（曾误写为 0x172=370，该值不对应任何标准键）
+        put("KEY_HOMEPAGE", 0xAC)
         put("KEY_BACK", 0x9e); put("KEY_HOME", 0x66); put("KEY_MENU", 0x8b)
         put("KEY_POWER", 0x74); put("KEY_ENTER", 0x1c); put("KEY_ESC", 0x01)
         // 摇杆轴

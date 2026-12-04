@@ -17,8 +17,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            // MuMu 为 x86_64；缺 x86_64 会表现为「安装失败」，易被误判为签名问题（需求书 6.3）
-            abiFilters += listOf("x86_64", "armeabi-v7a", "arm64-v8a")
+            // MuMu 为 x86_64；缺 x86_64 会表现为「安装失败」，易被误判为签名问题（需求书 6.3）。
+            // arm64-v8a 为本机 MuMu 上报的 64 位 ABI（见 `getprop ro.product.cpu.abilist`），
+            // 保留它以便同一份 APK 能装到 K40。旧的 armeabi-v7a 是 32 位 ABI，本工程无 32 位产物，已移除。
+            abiFilters += listOf("x86_64", "arm64-v8a")
         }
     }
 

@@ -1,0 +1,363 @@
+classDiagram
+    direction LR
+
+    %% ==================== 数据模型（protocol 模块，纯 JVM） ====================
+
+    class InterceptMode {
+        <<enumeration>>
+        NONE
+        MAPPED
+        MAPPED_AND_EXTRA
+        ALL
+    }
+
+    class InterceptPolicy {
+        +InterceptMode mode
+        +List~Int~ extraKeys
+        +boolean interceptHome
+        +boolean passThrough
+        +shouldIntercept(keyCode: Int, mappedKeys: Set~Int~) boolean
+        +hasAnyInterception(mappedKeys: Set~Int~) boolean
+        +SYSTEM_HOME_KEYS: Set~Int~$
+    }
+
+    class GamepadKeyCodes {
+        <<object>>
+        +HOME: Int = 3$
+        +BACK: Int = 4$
+        +MENU: Int = 82$
+        +BUTTON_MODE: Int = 110$
+    }
+
+    class KeyBinding {
+        +int keyCode
+        +ActionType action
+        +float x
+        +float y
+        +float x2
+        +float y2
+        +long holdMs
+        +long durationMs
+    }
+
+    class MappingProfile {
+        +String id
+        +String name
+        +List~KeyBinding~ bindings
+        +InterceptPolicy intercept
+        +upsert(binding: KeyBinding) MappingProfile
+        +remove(keyCode: Int) MappingProfile
+        +find(keyCode: Int) KeyBinding
+        +mappedKeys() Set~Int~
+    }
+
+    class ProfileBundle {
+        +int version
+        +List~MappingProfile~ profiles
+        +String activeId
+        +active: MappingProfile
+    }
+
+    InterceptPolicy --> InterceptMode : mode
+    InterceptPolicy ..> GamepadKeyCodes : 系统键常量
+    MappingProfile *-- "0..*" KeyBinding : bindings
+    MappingProfile *-- "1" InterceptPolicy : intercept
+    ProfileBundle *-- "0..*" MappingProfile : profiles
+
+    %% ==================== 决策层（app 模块 intercept 包） ====================
+
+    class Route {
+        <<enumeration>>
+        MAPPED
+        PASS_THROUGH
+        SWALLOWED
+        IGNORED
+    }
+
+    class InterceptState {
+        <<enumeration>>
+        IDLE
+        ACQUIRING
+        ACTIVE
+        UNSUPPORTED
+        FAILED
+    }
+
+    class InterceptRouter {
+        -policyProvider: () -> InterceptPolicy
+        -mappedKeysProvider: () -> Set~Int~
+        +policy() InterceptPolicy
+        +shouldIntercept(keyCode: Int) boolean
+        +needsExclusiveGrab() boolean
+        +route(keyCode: Int, exclusiveActive: Boolean) Route
+    }
+
+    class EvdevDevice {
+        +String path
+        +String name
+        +boolean hasGamepadButtons
+        +looksLikeGamepad: Boolean
+    }
+
+    class EvdevDeviceScanner {
+        -execShell: (String) -> String
+        +scan() List~EvdevDevice~
+        +parse(procText: String) List~EvdevDevice~$
+        +bitSet(words: List~Long~, n: Int) boolean$
+    }
+
+    class GrabController {
+        -adapterProvider: () -> PermissionAdapter
+        -scanner: EvdevDeviceScanner
+        -onEvent: (KeyEvent) -> Unit
+        +state: StateFlow~InterceptState~
+        +deviceDescription: String
+        +isGrabbing: Boolean
+        +sync(needGrab: Boolean)
+        +release()
+    }
+
+    InterceptRouter ..> InterceptPolicy : 读取
+    InterceptRouter ..> MappingProfile : mappedKeys
+    InterceptRouter ..> Route : 产出
+    GrabController ..> EvdevDeviceScanner : 选设备
+    GrabController ..> InterceptState : 状态
+    GrabController ..> ExclusiveGrabber : 驱动
+
+    %% ==================== 权限适配层（app 模块 permission 包） ====================
+
+    class GrabResult {
+        <<enumeration>>
+        SUCCESS
+        UNSUPPORTED
+        DEVICE_NOT_FOUND
+        NO_PERMISSION
+        BUSY
+        FAILED
+        +fromCode(code: Int) GrabResult$
+    }
+
+    class PermissionAdapter {
+        <<interface>>
+        +tier: PermissionTier
+        +isAvailable() boolean
+        +injectKeyEvent(event: KeyEvent) boolean
+        +injectMotionEvent(action: Int, x: Float, y: Float) boolean
+        +execShell(cmd: String) String
+        +registerKeyListener(callback: (KeyEvent) -> Unit) KeyListenerHandle
+        +release()
+    }
+
+    class ExclusiveGrabber {
+        <<interface>>
+        +exclusiveActive: Boolean
+        +startExclusive(devicePath: String) GrabResult
+        +stopExclusive()
+    }
+
+    class KeyConsumer {
+        <<interface>>
+        +setKeyConsumeDecider(decider: (KeyEvent) -> Boolean)
+    }
+
+    class RootAdapter {
+        -helperState: HelperState
+        -socket: LocalSocket
+        -eventReaderThread: Thread
+        +prepareHelper()
+        +checkSu(timeoutMs: Long) boolean
+        +usingFallback: Boolean
+    }
+
+    class ShizukuAdapter {
+        -injector: IInputInjector
+        +requestAndBind(timeoutMs: Long) boolean
+        +REQUEST_CODE: Int$
+    }
+
+    class AccessibilityAdapter {
+        -service: AccessibilityService
+        +injectSwipe(fromX: Float, fromY: Float, toX: Float, toY: Float, durationMs: Long) boolean
+    }
+
+    class GamepadAccessibilityService {
+        +onKeyEvent(event: KeyEvent) boolean
+        +keyCallback: (KeyEvent) -> Unit$
+    }
+
+    PermissionAdapter <|.. RootAdapter
+    PermissionAdapter <|.. ShizukuAdapter
+    PermissionAdapter <|.. AccessibilityAdapter
+    ExclusiveGrabber <|.. RootAdapter
+    ExclusiveGrabber <|.. ShizukuAdapter
+    KeyConsumer <|.. AccessibilityAdapter
+    ExclusiveGrabber ..> GrabResult : 返回
+    AccessibilityAdapter --> GamepadAccessibilityService : 宿主
+
+    %% ==================== 内核侧实现 ====================
+
+    class EvdevIoctl {
+        <<object>>
+        +EVIOCGRAB: Int = 0x40044590$
+        +openAndGrab(path: String) GrabHandle
+        +ioctlGrab(fd: FileDescriptor, grab: Boolean) boolean
+    }
+
+    class GrabHandle {
+        +FileDescriptor fd
+        +FileInputStream stream
+        +release()
+    }
+
+    class RawEventFrame {
+        <<object>>
+        +MSG_KEY: Byte = 1$
+        +MSG_STATE: Byte = 2$
+        +KEY_FRAME_SIZE: Int = 21$
+        +STATE_FRAME_SIZE: Int = 3$
+        +writeKey(out: DataOutputStream, evType: Int, evCode: Int, evValue: Int, uptimeMs: Long)
+        +writeState(out: DataOutputStream, state: Int, code: Int)
+        +read(input: DataInputStream) Frame
+    }
+
+    class Frame {
+        <<interface>>
+    }
+
+    class KeyFrame {
+        +int evType
+        +int evCode
+        +int evValue
+        +long uptimeMs
+    }
+
+    class StateFrame {
+        +int state
+        +int code
+    }
+
+    class RootInjectorMain {
+        <<object>>
+        +OP_KEY: Int = 1$
+        +OP_MOTION: Int = 2$
+        +OP_PING: Int = 3$
+        +OP_GRAB: Int = 4$
+        +OP_UNGRAB: Int = 5$
+        +OP_STATE: Int = 6$
+        +OP_EXIT: Int = 9$
+        +HELLO: Int = 0xAA$
+        +main(args: Array~String~)$
+    }
+
+    class Grabber {
+        -eventOut: DataOutputStream
+        -onDied: () -> Unit
+        +grab(path: String) Int
+        +ungrab()
+    }
+
+    class Injector {
+        -manager: Any
+        -method: Method
+        +key(action: Int, keyCode: Int) Boolean
+        +motion(action: Int, x: Float, y: Float) Boolean
+    }
+
+    class InputInjectorService {
+        -inputManager: Any
+        -injectMethod: Method
+        -capturing: AtomicBoolean
+        +grabDevice(devicePath: String, callback: IEventCallback) Int
+        +ungrabDevice()
+        +parseGetEventLine(line: String) Triple$
+    }
+
+    class LinuxInputCodes {
+        <<object>>
+        +EV_KEY: Int = 1$
+        +KEY_HOMEPAGE: Int = 0xAC$
+        +lookup(name: String) Int$
+    }
+
+    class EvKeyToAndroidKeyCode {
+        <<object>>
+        +map(evKeyCode: Int) Int
+        +nameOf(androidKeyCode: Int) String
+        +unmap(androidKeyCode: Int) Int
+    }
+
+    RootInjectorMain ..> EvdevIoctl : 独占
+    RootInjectorMain *-- Grabber
+    RootInjectorMain *-- Injector
+    RootInjectorMain ..> RawEventFrame : 发帧
+    Grabber ..> EvdevIoctl : grab / ungrab
+    Grabber ..> RawEventFrame : 事件帧
+    InputInjectorService ..> EvdevIoctl : 独占（shell 进程内）
+    InputInjectorService ..> LinuxInputCodes : 解析
+    RootAdapter --> RootInjectorMain : socket 命令通道
+    RootAdapter ..> RawEventFrame : 解析事件帧
+    ShizukuAdapter --> InputInjectorService : AIDL
+    LinuxInputCodes ..> EvKeyToAndroidKeyCode : evCode 翻译
+
+    %% ==================== 编排层 ====================
+
+    class MappingSession {
+        -router: InterceptRouter
+        -grabController: GrabController
+        -executor: InjectionExecutor
+        -keyDispatcher: ExecutorService
+        +metrics: LatencyRecorder
+        +state: StateFlow~SessionState~
+        +start() Boolean
+        +stop()
+        +release()
+        +onProfileChanged()
+        +debugFeedKey(keyCode: Int, down: Boolean)
+        +currentBinding(keyCode: Int) KeyBinding
+    }
+
+    class SessionState {
+        +boolean running
+        +PermissionTier tier
+        +String profileName
+        +int bindingCount
+        +int lastKeyCode
+        +String lastKeyName
+        +KeyBinding lastBinding
+        +long lastCaptureUptime
+        +int eventCount
+        +boolean lastInjected
+        +InterceptState interceptState
+        +String interceptDevice
+        +String interceptReason
+        +int interceptKeyCount
+        +int passedThroughCount
+        +int swallowedCount
+    }
+
+    class InjectionExecutor {
+        -injectorProvider: () -> PermissionAdapter
+        -scheduler: Scheduler
+        +onKeyDown(profile: MappingProfile, keyCode: Int, captureUptime: Long)
+        +onKeyUp(keyCode: Int)
+        +releaseAll()
+    }
+
+    class PermissionManager {
+        +tier: StateFlow~PermissionTier~
+        +adapter: StateFlow~PermissionAdapter~
+        +current: PermissionAdapter
+        +detect() PermissionTier
+        +refreshIfNeeded() PermissionTier
+        +releaseCurrent()
+    }
+
+    MappingSession *-- InterceptRouter
+    MappingSession *-- GrabController
+    MappingSession *-- InjectionExecutor
+    MappingSession *-- SessionState
+    MappingSession ..> Route : 按 Route 分派
+    MappingSession --> PermissionManager : 取当前档位
+    MappingSession --> ExclusiveGrabber : 独占 / 回注
+    InjectionExecutor ..> PermissionAdapter : 注入触摸
+    GrabController --> PermissionManager : 取当前档位

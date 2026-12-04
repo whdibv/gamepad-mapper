@@ -106,7 +106,19 @@ class EvKeyMappingTest {
 
     @Test
     fun `home key maps correctly`() {
-        assertEquals(android.view.KeyEvent.KEYCODE_HOME, EvKeyToAndroidKeyCode.map(0x172))
+        // KEY_HOMEPAGE = 172 = 0xAC（linux/input-event-codes.h）。
+        // 曾经写成 0x172(=370)，那是不存在的键码；文本路径因两处同错而自洽，
+        // 但独占通道读到的是数值 evCode 172，必须由 0xAC 命中。
+        assertEquals(android.view.KeyEvent.KEYCODE_HOME, EvKeyToAndroidKeyCode.map(0xAC))
+        assertEquals(android.view.KeyEvent.KEYCODE_HOME, EvKeyToAndroidKeyCode.map(172))
+        // KEY_HOME（部分键盘型 HID）也归一到 KEYCODE_HOME
+        assertEquals(android.view.KeyEvent.KEYCODE_HOME, EvKeyToAndroidKeyCode.map(0x66))
+    }
+
+    @Test
+    fun `bogus legacy home code no longer maps`() {
+        // 0x172 = 370 不对应任何标准 Linux 键，绝不能映射到 HOME（否则真正的 0xAC 会被它挤掉）
+        assertNull(EvKeyToAndroidKeyCode.map(0x172))
     }
 
     @Test
@@ -124,7 +136,7 @@ class EvKeyMappingTest {
             0x136, 0x137, 0x138, 0x139, // LB RB LT RT
             0x13d, 0x13e,               // 摇杆下压
             0x13c,                     // M 键
-            0x172,                     // Home 键
+            0xAC,                      // Home 键（KEY_HOMEPAGE = 172 = 0xAC）
         )
         val missing = required.filter { EvKeyToAndroidKeyCode.map(it) == null }
         assertTrue("漏报键位: $missing", missing.isEmpty())

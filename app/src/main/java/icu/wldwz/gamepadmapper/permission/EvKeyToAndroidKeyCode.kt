@@ -38,7 +38,12 @@ internal object EvKeyToAndroidKeyCode {
         put(0x222, KeyEvent.KEYCODE_DPAD_LEFT)
         put(0x223, KeyEvent.KEYCODE_DPAD_RIGHT)
         // 系统键
-        put(0x172, KeyEvent.KEYCODE_HOME)          // KEY_HOMEPAGE → Home 键
+        // KEY_HOMEPAGE = 172 = 0xAC（linux/input-event-codes.h）。
+        // 曾误写为 0x172(=370)，那是**不存在的键码**：文本路径「KEY_HOMEPAGE → 0x172 → KEYCODE_HOME」
+        // 因为两处写成同一个错值而自洽，但独占通道读到的是**数值** evCode 172，
+        // map(172) 返回 null 会让 Home 100% 漏报。故此处必须用 0xAC。
+        put(0xAC, KeyEvent.KEYCODE_HOME)           // KEY_HOMEPAGE → Home 键
+        put(0x66, KeyEvent.KEYCODE_HOME)           // KEY_HOME（部分键盘型 HID 用它）
         put(0x9e, KeyEvent.KEYCODE_BACK)           // KEY_BACK
         put(0x8b, KeyEvent.KEYCODE_MENU)           // KEY_MENU
     }
@@ -47,4 +52,18 @@ internal object EvKeyToAndroidKeyCode {
 
     /** 反向表，用于日志回显与全键位测试台核对。 */
     fun nameOf(androidKeyCode: Int): String = KeyEvent.keyCodeToString(androidKeyCode)
+
+    /** Linux 数值键码的名字（仅用于日志留痕，未知返回 `0x..`）。 */
+    fun evNameOf(evKeyCode: Int): String = when (evKeyCode) {
+        0xAC -> "KEY_HOMEPAGE"
+        0x66 -> "KEY_HOME"
+        0x9e -> "KEY_BACK"
+        0x8b -> "KEY_MENU"
+        0x13C -> "BTN_MODE"
+        0x130 -> "BTN_SOUTH"
+        0x131 -> "BTN_EAST"
+        0x133 -> "BTN_NORTH"
+        0x134 -> "BTN_WEST"
+        else -> "0x${evKeyCode.toString(16)}"
+    }
 }

@@ -1,0 +1,77 @@
+%% T3 按键冲突拦截与重定向 —— 主链路时序
+%% 说明：命令通道（App → 常驻进程，请求/响应）与事件通道（常驻进程 → App，单向流）是两条独立 socket。
+%%       这保证了「注入 RPC」与「事件流」不会互相阻塞或串包。
+
+sequenceDiagram
+    autonumber
+    participant K as kernel evdev<br/>(/dev/input/eventN)
+    participant H as RootInjectorMain<br/>(root, app_process)
+    participant RA as RootAdapter
+    participant MS as MappingSession
+    participant IR as InterceptRouter
+    participant GC as GrabController
+    participant EX as InjectionExecutor
+    participant IM as InputManager
+    participant FG as 前台应用
+
+    Note over MS,GC: ① 启动：只在「有键需要拦」时才独占
+    MS->>IR: needsExclusiveGrab()
+    IR-->>MS: policy.hasAnyInterception(mappedKeys)
+    MS->>GC: sync(needGrab = true)（后台线程）
+    GC->>RA: registerKeyListener(onEvent)
+    GC->>RA: startExclusive("/dev/input/eventN")
+    RA->>H: OP_GRAB + writeUTF(path)
+    H->>K: Os.open(path, O_RDONLY)
+    H->>K: ioctl(fd, EVIOCGRAB, 1)
+    K-->>H: 0（此后只有本 fd 能读到事件）
+    H-->>RA: status = GRAB_OK
+    H-->>RA: 事件通道 MSG_STATE(GRABBED)
+    RA-->>GC: GrabResult.SUCCESS
+    GC-->>MS: InterceptState.ACTIVE
+
+    Note over K,FG: ② 被拦截的键（物理 Home 键，evCode 0xAC）+ 有绑定
+    K->>H: read() → input_event(EV_KEY, 0xAC, 1)
+    H->>H: 过滤 EV_KEY，批量组帧后 flush 一次
+    H->>RA: MSG_KEY(EV_KEY, 0xAC, 1, uptimeMs)
+    RA->>RA: EvKeyToAndroidKeyCode.map(0xAC) → KEYCODE_HOME
+    RA->>MS: callback(KeyEvent(DOWN, KEYCODE_HOME))
+    MS->>MS: keyDispatcher.execute（离开 UI 线程）
+    MS->>IR: route(KEYCODE_HOME, exclusiveActive = true)
+    IR-->>MS: MAPPED
+    MS->>EX: onKeyDown(KEYCODE_HOME, captureUptime)
+    EX->>IM: injectMotionEvent(ACTION_DOWN, x, y)
+    IM->>FG: MotionEvent DOWN
+    Note over MS: 关键：MAPPED 分支**不**回注 KeyEvent<br/>系统收不到 HOME → 不会回桌面
+
+    K->>H: read() → input_event(EV_KEY, 0xAC, 0)
+    H->>RA: MSG_KEY(EV_KEY, 0xAC, 0, uptimeMs)
+    RA->>MS: callback(KeyEvent(UP, KEYCODE_HOME))
+    MS->>IR: route(KEYCODE_HOME, true)
+    IR-->>MS: MAPPED
+    MS->>EX: onKeyUp(KEYCODE_HOME) → TAP/HOLD 收尾
+    EX->>IM: injectMotionEvent(ACTION_UP, x, y)
+    IM->>FG: MotionEvent UP
+
+    Note over K,FG: ③ 未拦截的键（B 键）→ 必须回注，否则手柄变哑
+    K->>H: read() → input_event(EV_KEY, 0x131, 1)
+    H->>RA: MSG_KEY(EV_KEY, 0x131, 1, uptimeMs)
+    RA->>MS: callback(KeyEvent(DOWN, KEYCODE_BUTTON_B))
+    MS->>IR: route(KEYCODE_BUTTON_B, true)
+    IR-->>MS: PASS_THROUGH
+    MS->>RA: injectKeyEvent(source = SOURCE_GAMEPAD)
+    RA->>H: OP_KEY(keyCode, ACTION_DOWN)
+    H->>IM: injectInputEvent(KeyEvent, INJECT_MODE_ASYNC)
+    IM->>FG: B 键系统原语义
+    MS->>MS: heldPassThrough += KEYCODE_BUTTON_B
+
+    Note over MS,H: ④ 停止：先补 UP 再解独占，避免卡键
+    MS->>EX: releaseAll()
+    MS->>RA: 对 heldPassThrough 中每个键 injectKeyEvent(UP)
+    MS->>GC: release()
+    GC->>RA: stopExclusive()
+    RA->>H: OP_UNGRAB
+    H->>K: ioctl(fd, EVIOCGRAB, 0) → close(fd)
+    H-->>RA: 事件通道 MSG_STATE(RELEASED)
+    GC-->>MS: InterceptState.IDLE
+
+    Note over H: 安全阀：事件 socket 抛异常（App 进程死亡）<br/>或 5s 未收到 OP_PING → 立即 EVIOCGRAB(fd,0) + close + exit

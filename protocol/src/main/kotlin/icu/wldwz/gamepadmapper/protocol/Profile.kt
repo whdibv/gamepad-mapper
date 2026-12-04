@@ -67,6 +67,14 @@ data class MappingProfile(
     val id: String,
     val name: String,
     val bindings: List<KeyBinding> = emptyList(),
+    /**
+     * 本方案的按键拦截策略（T3 新增）。
+     *
+     * 带默认值，因此**旧 JSON（无该字段）可解析**为 `InterceptPolicy()`；
+     * 旧 reader 靠 `ignoreUnknownKeys = true` 忽略它 —— 双向兼容，
+     * 所以 [ProfileBundle.CURRENT_VERSION] 保持 1，不要为新字段 bump 版本。
+     */
+    val intercept: InterceptPolicy = InterceptPolicy(),
 ) {
     /** 同一 keyCode 只允许一条绑定，后加入的覆盖先前的。 */
     fun upsert(binding: KeyBinding): MappingProfile =
@@ -76,6 +84,14 @@ data class MappingProfile(
         copy(bindings = bindings.filterNot { it.keyCode == keyCode })
 
     fun find(keyCode: Int): KeyBinding? = bindings.firstOrNull { it.keyCode == keyCode }
+
+    /**
+     * 绑定键集合，供拦截判定复用。
+     *
+     * 每帧按键都会问一次「这个键被映射了吗」，所以这里一次构造成 `Set`，
+     * 而不是每次 `bindings.map { }.toSet()`。
+     */
+    fun mappedKeys(): Set<Int> = bindings.mapTo(HashSet(bindings.size), KeyBinding::keyCode)
 }
 
 /**

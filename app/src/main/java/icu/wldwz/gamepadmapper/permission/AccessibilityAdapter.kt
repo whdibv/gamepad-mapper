@@ -17,7 +17,7 @@ import android.view.KeyEvent
  */
 class AccessibilityAdapter(
     private val service: AccessibilityService,
-) : PermissionAdapter {
+) : PermissionAdapter, KeyConsumer {
 
     private val tag = "AccessibilityAdapter"
 
@@ -69,8 +69,20 @@ class AccessibilityAdapter(
         return KeyListenerHandle { GamepadAccessibilityService.keyCallback = null }
     }
 
+    /**
+     * 决定哪些键在分发阶段被「吃掉」。
+     *
+     * 修 B2：旧实现只要挂了捕获回调就无条件 `return true`，把所有键全吃掉，
+     * 与需求「未被拦截的键保持系统原行为」直接冲突（启用无障碍后手柄全部失效）。
+     * 现在消费与否由决策函数决定，传 null 恢复系统默认行为。
+     */
+    override fun setKeyConsumeDecider(decider: ((KeyEvent) -> Boolean)?) {
+        GamepadAccessibilityService.consumeDecider = decider
+    }
+
     override fun release() {
         GamepadAccessibilityService.keyCallback = null
+        GamepadAccessibilityService.consumeDecider = null
     }
 
     companion object {
@@ -92,16 +104,24 @@ class GamepadAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         AccessibilityServiceHolder.service = null
         keyCallback = null
+        consumeDecider = null
         super.onDestroy()
     }
 
+    /**
+     * 按键分发入口。
+     *
+     * 修 B2：捕获（[keyCallback]）与消费（[consumeDecider]）是两件事 ——
+     * 捕获照常进行，但**是否吃掉由决策函数说了算**；无决策函数时交还系统。
+     * 注意：Home 键由 `PhoneWindowManager` 先处理，基本到不了这里，
+     * 所以本档位拦不住 Home（能力边界，UI 需标注）。
+     */
     override fun onKeyEvent(event: KeyEvent): Boolean {
-        val cb = keyCallback
-        if (cb != null) {
-            cb(event)
-            return true // 消费事件，实现 P0-2 的按键拦截
-        }
-        return super.onKeyEvent(event)
+        val decider = consumeDecider
+        val consume = decider != null && runCatching { decider(event) }.getOrDefault(false)
+        // 无论是否消费，都先让捕获方看到这个键（映射仍要生效）
+        runCatching { keyCallback?.invoke(event) }
+        return consume || super.onKeyEvent(event)
     }
 
     override fun onAccessibilityEvent(event: android.view.accessibility.AccessibilityEvent?) {
@@ -116,5 +136,9 @@ class GamepadAccessibilityService : AccessibilityService() {
         /** 全局唯一的回调槽：同一时刻只允许一个监听者。 */
         @Volatile
         var keyCallback: ((KeyEvent) -> Unit)? = null
+
+        /** 按键消费决策：返回 true = 吃掉。null = 全部交还系统（默认）。 */
+        @Volatile
+        var consumeDecider: ((KeyEvent) -> Boolean)? = null
     }
 }
