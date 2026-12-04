@@ -1,0 +1,50 @@
+# Gradle
+.gradle/
+build/
+*/build/
+**/build/
+local.properties
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# Android
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets — 严禁提交凭据
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+wbgh.txt
+*.token
+secrets/
+
+# 测试产物（按需归档到 test-reports/ 时用 git add -f）
+*.log
+*.hprof

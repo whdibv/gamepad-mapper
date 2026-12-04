@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手柄映射</string>
+    <string name="a11y_service_label">手柄映射 · 无障碍兜底</string>
+    <string name="a11y_service_description">在未激活 Shizuku 时，用于捕获手柄按键并模拟触摸手势。功能受限，建议优先使用 Shizuku。</string>
+
+    <string name="tier_shizuku">Shizuku</string>
+    <string name="tier_root">Root（仅模拟器调试）</string>
+    <string name="tier_accessibility">无障碍（功能受限）</string>
+    <string name="tier_none">未授权</string>
+
+    <string name="nav_status">状态</string>
+    <string name="nav_profiles">映射方案</string>
+    <string name="nav_crossfire">多端互射</string>
+</resources>
