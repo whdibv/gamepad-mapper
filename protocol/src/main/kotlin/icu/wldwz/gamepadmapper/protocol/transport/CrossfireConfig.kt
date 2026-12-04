@@ -33,6 +33,14 @@ data class CrossfireConfig(
     val listen: Boolean = false,
     /** 本端设备名，握手时告知对端，便于用户在 UI 上确认连的是谁。 */
     val deviceName: String = "Android",
+    /**
+     * 配对码（6 位数字）。
+     *
+     * 这是本协议**唯一**的鉴权手段：接收端生成并显示，发送端必须原样填进来，
+     * 握手时两端比对，不一致直接拒绝连接。
+     * 落在 JSON 里也是为了让验收/自动化能用 `run-as` 直接注入，不必在 UI 上敲。
+     */
+    val pairingCode: String = "",
     val heartbeatIntervalMs: Long = Protocol.HEARTBEAT_INTERVAL_MS,
     val heartbeatTimeoutCount: Int = Protocol.HEARTBEAT_TIMEOUT_COUNT,
     val handshakeTimeoutMs: Long = DEFAULT_HANDSHAKE_TIMEOUT_MS,
@@ -59,6 +67,15 @@ data class CrossfireConfig(
         peerHost.isBlank() -> "对端地址不能为空"
         effectivePeerPort !in 1..65535 -> "对端端口 $peerPort 不合法（应为 1–65535）"
         effectiveLocalPort !in 1..65535 -> "本机端口 $localPort 不合法（应为 1–65535）"
+        // 配对码是唯一的鉴权手段，没有码就不许连：宁可连不上，也不能裸奔
+        pairingCode.isBlank() ->
+            if (role == Role.SENDER) {
+                "请填写配对码（对端接收端界面上显示的 6 位数字）"
+            } else {
+                "本机配对码为空，请点「换一个」生成"
+            }
+
+        !PairingCode.isValid(pairingCode) -> "配对码必须是 6 位数字，当前是「$pairingCode」"
         heartbeatIntervalMs <= 0 -> "心跳间隔必须为正数"
         heartbeatTimeoutCount <= 0 -> "心跳超时次数必须为正数"
         handshakeTimeoutMs <= 0 -> "握手超时必须为正数"

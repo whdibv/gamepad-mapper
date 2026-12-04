@@ -38,9 +38,18 @@ internal object CrossfireText {
             "${config.peerHost}:${config.effectivePeerPort}"
     }
 
-    /** 计数器行。 */
+    /** 计数器行：按键与重连次数。测试包单独一行，避免混淆。 */
     fun countersLine(stats: LinkStats): String =
-        "已发送 ${stats.sentKeys} 条 · 已接收 ${stats.receivedKeys} 条 · 重连 ${stats.reconnectCount} 次"
+        "按键 已发送 ${stats.sentKeys} 条 · 已接收 ${stats.receivedKeys} 条 · 重连 ${stats.reconnectCount} 次"
+
+    /** 测试包行（连通性自检，绝不触发注入）。 */
+    fun testLine(stats: LinkStats): String =
+        if (stats.sentTests == 0 && stats.receivedTests == 0) {
+            "测试包 尚未发送 / 接收"
+        } else {
+            val seq = if (stats.lastTestSeq < 0) "—" else stats.lastTestSeq.toString()
+            "测试包 已发送 ${stats.sentTests} 条 · 已接收 ${stats.receivedTests} 条 · 最近序号 $seq"
+        }
 
     /**
      * 失败时的补充说明；非失败状态返回 `null`（不占版面）。
@@ -67,4 +76,14 @@ internal object CrossfireText {
         TransportKind.TCP -> "TCP 有序可靠，丢包会自动重传；默认端口 19527。"
         TransportKind.UDP -> "UDP 延迟更低但没有重传：丢包/乱序/重复都可能发生，只保证坏包不会拖垮链路。默认端口 19528。"
     }
+
+    /** 配对码说明。 */
+    fun pairingHint(role: Role): String = when (role) {
+        Role.SENDER -> "填对端接收端界面上显示的 6 位数字；填错会被明确拒绝，不会静默连上。"
+        Role.RECEIVER -> "把这 6 位数字告诉发送端。每次会话都能「换一个」，旧的连接不会受影响。"
+    }
+
+    /** 发现说明。 */
+    fun discoveryHint(): String =
+        "UDP 19529 端口广播扫描约 3 秒；点结果即填入地址。也可以像上面一样手动输入任意 host:port。"
 }

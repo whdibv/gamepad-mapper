@@ -6,6 +6,18 @@
 
 ### Added
 
+- **T4 第二步：局域网发现 + 配对码 + 测试包**：
+  - `Discovery.kt`（`protocol`）：UDP 19529 广播发现。`MsgType.DISCOVER` / `ANNOUNCE`；
+    **必须开 `SO_BROADCAST`**；广播地址优先取网卡 `InterfaceAddress.getBroadcast()`（子网定向广播），
+    拿不到才回落 `255.255.255.255`；收包超时、socket 必关、按 `IP + 设备名` 去重；版本不匹配应答忽略。
+    `DiscoveryResponder` 常驻运行（不只在互射页），发现后点结果行即填入地址，手动输入保留。
+  - **配对码**（唯一鉴权）：接收端 `SecureRandom` 生成 6 位数字并在 UI 大字显示，可「换一个」；
+    `HELLO` payload 追加 `codeLen + code` 字段；错误/空码直接 `FAILED` 并显示原因，不静默放行；
+    旧格式无该字段按空串处理并拒绝。
+  - `MsgType.TEST` 与「发送测试包」按钮：5 条带序号的时间戳包，对端**只计数不注入**；
+    计数拆成「按键」与「测试包」两行，UI 显示最近测试序号。
+  - 配置外部注入：`crossfire.json` 明文落盘，**每次连接前重读**（flush 待写 → load），
+    改完文件点连接即生效、不用重启；接收端首次生成配对码立刻落盘，避免 UI 与连接时用的码不一致。
 - **T4 多端互射（TCP/UDP 传输层 + 断线重连）**：
   - `protocol` 新增 `transport/` 包（纯 JVM，PC 端可直接复用）：
     - `FrameReader`：TCP 流的**增量分帧**。缓冲区跨调用保留，逐字节读（最坏半包）与一次读多条（粘包）行为一致；
@@ -53,9 +65,10 @@
 - **T4 协议编解码**：`protocol` 模块的消息编解码（magic/version/type/seq/payloadLen/CRC-8）、`KeyPayload` / `TouchPayload`，Android 与 PC 端共用（传输层见上方 T4 条目）。
 - **T6 界面骨架**：Material 3 三入口（状态 / 映射方案 / 多端互射），状态页显示手柄信息、权限档位徽标与探测顺序。
 - **T5 前台服务骨架**：`MappingForegroundService`（`specialUse` 类型）。
-- **单元测试**：`app` 222 项 + `protocol` 101 项。T4 新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
+- **单元测试**：`app` 228 项 + `protocol` 130 项。T4 第一步新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
   握手版本拒绝、心跳超时、真实 socket 100 条往返、断开后 3 秒内重连、UDP 坏包与重复包）与 `app` 23 项（互射文案诚实性、
-  接收事件→注入转换、配置持久化与损坏回落）。
+  接收事件→注入转换、配置持久化与损坏回落）；第二步再新增 `protocol` 29 项（发现编解码/广播地址/去重/真实 UDP 应答、
+  配对码正确/错误/空码/旧格式、测试包不进注入路径）与 `app` 5 项（测试包与按键分列、配对码生成）。
 - **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）、`test-reports/t4/REPORT.md`（互射设备侧取证）。
 
 ### Fixed

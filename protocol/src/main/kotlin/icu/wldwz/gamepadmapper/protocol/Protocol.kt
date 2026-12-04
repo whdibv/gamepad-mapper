@@ -10,6 +10,17 @@ object Protocol {
     const val DEFAULT_TCP_PORT = 19527
     const val DEFAULT_UDP_PORT = 19528
 
+    /**
+     * 局域网发现端口（T4 第二步）。
+     *
+     * 刻意与业务端口错开：发现走 UDP 广播，业务走 TCP 19527 / UDP 19528，
+     * 三者在同一台机器上互不抢端口。
+     */
+    const val DEFAULT_DISCOVERY_PORT = 19529
+
+    /** 配对码长度（6 位数字，人对人抄写的最短可用长度）。 */
+    const val PAIRING_CODE_LENGTH = 6
+
     /** 心跳间隔与超时：断线后 3 秒内自动重连（P0-3 验收判据）。 */
     const val HEARTBEAT_INTERVAL_MS = 1000L
     const val RECONNECT_DELAY_MS = 1000L
@@ -41,6 +52,20 @@ enum class MsgType(val code: Byte) {
     HEARTBEAT(0x05),
     ACK(0x06),
     BYE(0x07),
+
+    /**
+     * 连通性测试包（T4 第二步）。
+     *
+     * 存在的理由：没有 root 的档位注不进触摸、没有 evdev 的档位捕获不到按键，
+     * 那时「链路到底通不通」就无从证明。测试包只走链路、**绝不进注入路径**。
+     */
+    TEST(0x08),
+
+    /** 局域网发现请求（UDP 广播，端口 19529）。 */
+    DISCOVER(0x09),
+
+    /** 发现应答（收到 DISCOVER 后**单播**回给请求方）。 */
+    ANNOUNCE(0x0A),
     ;
 
     companion object {

@@ -1,0 +1,7 @@
+# A（发送端 192.168.0.105）
+12-05 05:39:31.518  3040  3480 D MappingSession: route=MAPPED keyCode=97 action=0 exclusive=true
+12-05 05:39:32.387  3040  3480 D MappingSession: route=MAPPED keyCode=97 action=1 exclusive=true
+
+# B（接收端 192.168.0.106）
+12-05 05:39:32.038  2993  3280 I CrossfireSession: [remote→inject] keyCode=97 down=true ok=true tier=ROOT
+12-05 05:39:32.881  2993  3280 I CrossfireSession: [remote→inject] keyCode=97 down=false ok=true tier=ROOT

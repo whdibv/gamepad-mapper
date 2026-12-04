@@ -193,7 +193,7 @@ class TcpLinkTest {
                     Message(
                         MsgType.HELLO,
                         1,
-                        HelloPayload(1, "dialer", Role.SENDER).toBytes(),
+                        HelloPayload(1, "dialer", Role.SENDER, TEST_PAIRING_CODE).toBytes(),
                     ).encode(),
                 )
                 out.flush()
@@ -238,6 +238,83 @@ class TcpLinkTest {
             assertEquals(0x134, key.keyCode)
             assertEquals(false, key.isDown)
             assertEquals(1, link.stats.value.receivedKeys)
+        } finally {
+            link.stop()
+            peer.close()
+        }
+    }
+
+    @Test
+    fun `配对码错误时明确拒绝并显示原因`() {
+        val peer = TestPeer(role = Role.RECEIVER, pairingCode = "999999")
+        val link = CrossfireLink(testConfig(peer.port, pairingCode = "123456"))
+        try {
+            link.start()
+            assertTrue(
+                "配对码不一致必须 FAILED，不能连上",
+                waitUntil { link.state.value is ConnectionState.FAILED },
+            )
+            val state = link.state.value as ConnectionState.FAILED
+            assertTrue("原因要点明配对码：${state.reason}", state.reason.contains("配对码"))
+        } finally {
+            link.stop()
+            peer.close()
+        }
+    }
+
+    @Test
+    fun `对端没给配对码时拒绝连接`() {
+        val peer = TestPeer(role = Role.RECEIVER, pairingCode = "")
+        val link = CrossfireLink(testConfig(peer.port, pairingCode = "123456"))
+        try {
+            link.start()
+            assertTrue(waitUntil { link.state.value is ConnectionState.FAILED })
+            val state = link.state.value as ConnectionState.FAILED
+            assertTrue("空码不能被当成匹配：${state.reason}", state.reason.contains("未提供配对码"))
+        } finally {
+            link.stop()
+            peer.close()
+        }
+    }
+
+    @Test
+    fun `配置里没有配对码时直接 FAILED`() {
+        val link = CrossfireLink(testConfig(port = freeTcpPort(), pairingCode = ""))
+        link.start()
+        val state = link.state.value
+        assertTrue("没配对码不许连，否则等于裸奔", state is ConnectionState.FAILED)
+        assertTrue((state as ConnectionState.FAILED).reason.contains("配对码"))
+    }
+
+    @Test
+    fun `测试包能双向计数且绝不进注入路径`() {
+        val peer = TestPeer(role = Role.SENDER)
+        val injected = java.util.concurrent.CopyOnWriteArrayList<Message>()
+        val link = CrossfireLink(
+            testConfig(peer.port, role = Role.RECEIVER),
+            onMessage = { injected += it },
+        )
+        try {
+            link.start()
+            assertTrue(waitUntil { link.state.value is ConnectionState.CONNECTED })
+            assertTrue(peer.awaitAccepted(1))
+
+            // 本端发 5 条测试包
+            repeat(5) { assertTrue(link.sendTestPacket()) }
+            assertEquals(5, link.stats.value.sentTests)
+            assertTrue(
+                "对端应收到 5 条 TEST",
+                waitUntil { peer.received.count { it.type == MsgType.TEST } >= 5 },
+            )
+
+            // 对端发 1 条测试包回来：只计数，不投给上层（= 不会触发注入）
+            peer.send(Message(MsgType.TEST, 77, java.nio.ByteBuffer.allocate(12).putInt(4242).putLong(0L).array()))
+            assertTrue(waitUntil { link.stats.value.receivedTests >= 1 })
+
+            assertEquals(1, link.stats.value.receivedTests)
+            assertEquals(4242, link.stats.value.lastTestSeq)
+            assertTrue("测试包绝不能进注入回调", injected.isEmpty())
+            assertEquals("测试包不该算进按键计数", 0, link.stats.value.receivedKeys)
         } finally {
             link.stop()
             peer.close()

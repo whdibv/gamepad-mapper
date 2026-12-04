@@ -144,6 +144,25 @@ class CrossfireLink(
     /** 发任意消息（供后续扩展 AXIS / TOUCH 用）。 */
     fun send(message: Message): Boolean = writeFrame(message)
 
+    /**
+     * 发一个连通性测试包（T4 第二步）。
+     *
+     * 负载 = `seq i32 + 发送时刻 i64`，对端只计数、**不注入**。
+     * 存在的理由：没有 root 的档位注不进触摸、没有 evdev 的档位捕获不到按键，
+     * 那时"链路到底通不通"用按键是证明不了的。
+     */
+    fun sendTestPacket(): Boolean {
+        val testSeq = nextSeq()
+        val payload = java.nio.ByteBuffer.allocate(TEST_PAYLOAD_SIZE)
+            .order(java.nio.ByteOrder.BIG_ENDIAN)
+            .putInt(testSeq)
+            .putLong(clock.nowMs())
+            .array()
+        val sent = writeFrame(Message(MsgType.TEST, testSeq, payload))
+        if (sent) _stats.update { it.copy(sentTests = it.sentTests + 1) }
+        return sent
+    }
+
     // ------------------------------------------------------------ 工作线程
 
     private fun runLoop() {
@@ -241,13 +260,19 @@ class CrossfireLink(
      */
     private fun handshake(ch: FrameChannel) {
         publish(ConnectionState.HANDSHAKING)
-        val local = HelloPayload(Protocol.VERSION, config.deviceName, config.role)
+        val local = HelloPayload(
+            version = Protocol.VERSION,
+            deviceName = config.deviceName,
+            role = config.role,
+            pairingCode = config.pairingCode,
+        )
         val hello = Message(MsgType.HELLO, nextSeq(), local.toBytes())
         ch.send(hello)
 
         val peer = awaitPeerHello(ch, hello)
-        // 版本/角色不合 = 配置错误，重连没有意义 → Fatal
-        Handshake.validate(config.role, Protocol.VERSION, peer)?.let { throw FatalLinkException(it) }
+        // 版本/角色/配对码不合 = 配置或安全问题，重连没有意义 → Fatal
+        Handshake.validate(config.role, Protocol.VERSION, config.pairingCode, peer)
+            ?.let { throw FatalLinkException(it) }
 
         _stats.update {
             it.copy(peerName = peer.deviceName, peerRole = peer.role, lastError = null)
@@ -361,7 +386,24 @@ class CrossfireLink(
                 onMessage(message)
             }
 
+            MsgType.TEST -> {
+                // 只计数、**不投给上层**：测试包绝不能触发注入，否则验收时等于乱按键
+                val testSeq = if (message.payload.size >= 4) {
+                    java.nio.ByteBuffer.wrap(message.payload)
+                        .order(java.nio.ByteOrder.BIG_ENDIAN)
+                        .int
+                } else {
+                    message.seq
+                }
+                _stats.update {
+                    it.copy(receivedTests = it.receivedTests + 1, lastTestSeq = testSeq)
+                }
+            }
+
             MsgType.BYE -> throw LinkLostException("对端主动断开（BYE）")
+
+            // 发现协议只走 UDP 19529，不该出现在业务链路上；真收到就忽略
+            MsgType.DISCOVER, MsgType.ANNOUNCE -> Unit
 
             MsgType.AXIS, MsgType.TOUCH -> onMessage(message)
         }
@@ -415,6 +457,9 @@ class CrossfireLink(
 
         /** 轮询上限：再长心跳会明显滞后，3 秒超时判据就守不住了。 */
         const val MAX_POLL_MS = 250L
+
+        /** 测试包负载：seq i32 + 发送时刻 i64。 */
+        const val TEST_PAYLOAD_SIZE = 12
     }
 }
 

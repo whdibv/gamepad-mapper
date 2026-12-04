@@ -12,7 +12,7 @@ class HelloPayloadTest {
 
     @Test
     fun `握手负载往返`() {
-        val original = HelloPayload(Protocol.VERSION, "Redmi K40", Role.SENDER)
+        val original = HelloPayload(Protocol.VERSION, "Redmi K40", Role.SENDER, "135790")
         val decoded = HelloPayload.fromBytes(original.toBytes())
 
         assertEquals(original, decoded)
@@ -20,11 +20,12 @@ class HelloPayloadTest {
 
     @Test
     fun `中文设备名按 UTF-8 往返`() {
-        val original = HelloPayload(Protocol.VERSION, "小米 · 手柄映射", Role.RECEIVER)
+        val original = HelloPayload(Protocol.VERSION, "小米 · 手柄映射", Role.RECEIVER, "000123")
         val decoded = HelloPayload.fromBytes(original.toBytes())
 
         assertEquals("小米 · 手柄映射", decoded!!.deviceName)
         assertEquals(Role.RECEIVER, decoded.role)
+        assertEquals("配对码可能以 0 开头，不能被吃掉", "000123", decoded.pairingCode)
     }
 
     @Test
@@ -32,7 +33,10 @@ class HelloPayloadTest {
         val longName = "设".repeat(200) // 每个汉字 3 字节 = 600 字节
         val bytes = HelloPayload(Protocol.VERSION, longName, Role.SENDER).toBytes()
 
-        assertTrue("整帧不应超过 4 + 255 字节", bytes.size <= HelloPayload.HEADER_SIZE + 255)
+        assertTrue(
+            "整帧不应超过 帧头 + 255 字节名字 + 1 字节码长 + 码上限",
+            bytes.size <= HelloPayload.HEADER_SIZE + 255 + 1 + HelloPayload.MAX_CODE_BYTES,
+        )
 
         val decoded = HelloPayload.fromBytes(bytes)
         assertNotNull(decoded)
@@ -72,8 +76,8 @@ class HelloPayloadTest {
 
     @Test
     fun `版本不一致被明确拒绝`() {
-        val remote = HelloPayload(Protocol.VERSION + 1, "pc", Role.RECEIVER)
-        val error = Handshake.validate(Role.SENDER, Protocol.VERSION, remote)
+        val remote = HelloPayload(Protocol.VERSION + 1, "pc", Role.RECEIVER, "123456")
+        val error = Handshake.validate(Role.SENDER, Protocol.VERSION, "123456", remote)
 
         assertNotNull("版本不一致必须失败，不能静默降级", error)
         assertTrue(error!!.contains("版本不匹配"))
@@ -82,8 +86,8 @@ class HelloPayloadTest {
 
     @Test
     fun `同角色被拒绝`() {
-        val remote = HelloPayload(Protocol.VERSION, "pc", Role.SENDER)
-        val error = Handshake.validate(Role.SENDER, Protocol.VERSION, remote)
+        val remote = HelloPayload(Protocol.VERSION, "pc", Role.SENDER, "123456")
+        val error = Handshake.validate(Role.SENDER, Protocol.VERSION, "123456", remote)
 
         assertNotNull("两端都是发送端等于没人收，必须拒绝", error)
         assertTrue(error!!.contains("角色"))
@@ -91,13 +95,14 @@ class HelloPayloadTest {
 
     @Test
     fun `版本一致且角色互补时通过`() {
-        val remote = HelloPayload(Protocol.VERSION, "pc", Role.RECEIVER)
-        assertNull(Handshake.validate(Role.SENDER, Protocol.VERSION, remote))
+        val remote = HelloPayload(Protocol.VERSION, "pc", Role.RECEIVER, "123456")
+        assertNull(Handshake.validate(Role.SENDER, Protocol.VERSION, "123456", remote))
         assertNull(
             Handshake.validate(
                 Role.RECEIVER,
                 Protocol.VERSION,
-                HelloPayload(Protocol.VERSION, "pc", Role.SENDER),
+                "123456",
+                HelloPayload(Protocol.VERSION, "pc", Role.SENDER, "123456"),
             ),
         )
     }

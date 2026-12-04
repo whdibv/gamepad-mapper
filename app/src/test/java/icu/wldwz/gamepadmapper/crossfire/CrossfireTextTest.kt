@@ -136,7 +136,39 @@ class CrossfireTextTest {
         assertEquals(TransportKind.TCP, config.transport)
         assertEquals(19527, config.effectivePeerPort)
         assertEquals(Role.SENDER, config.role)
-        assertNull(config.validate())
+        // 默认没有配对码，必须要求填写 —— 这是唯一鉴权，不能默认放行
+        assertTrue(config.validate()!!.contains("配对码"))
+    }
+
+    @Test
+    fun `测试包行与按键行分开`() {
+        val line = CrossfireText.countersLine(
+            LinkStats(sentKeys = 2, receivedKeys = 3, reconnectCount = 1, sentTests = 5, receivedTests = 4),
+        )
+        assertTrue(line.contains("按键"))
+        assertTrue(line.contains("已接收 3 条"))
+
+        val testLine = CrossfireText.testLine(
+            LinkStats(sentTests = 5, receivedTests = 4, lastTestSeq = 42),
+        )
+        assertTrue(testLine.contains("测试包"))
+        assertTrue(testLine.contains("已发送 5 条"))
+        assertTrue(testLine.contains("已接收 4 条"))
+        assertTrue("最近序号要看得见", testLine.contains("42"))
+        assertFalse("测试包行不能混进按键计数", testLine.contains("按键"))
+    }
+
+    @Test
+    fun `没发过测试包时也要诚实说明`() {
+        assertTrue(CrossfireText.testLine(LinkStats()).contains("尚未"))
+    }
+
+    @Test
+    fun `配对码与发现说明要写清能力边界`() {
+        assertTrue(CrossfireText.pairingHint(Role.RECEIVER).contains("告诉发送端"))
+        assertTrue(CrossfireText.pairingHint(Role.SENDER).contains("填"))
+        assertTrue(CrossfireText.discoveryHint().contains("19529"))
+        assertTrue("手动输入不能被发现功能取代", CrossfireText.discoveryHint().contains("手动输入"))
     }
 
     @Test

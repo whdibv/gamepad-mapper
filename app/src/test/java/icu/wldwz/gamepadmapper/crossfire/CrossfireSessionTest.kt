@@ -12,9 +12,11 @@ import icu.wldwz.gamepadmapper.protocol.Message
 import icu.wldwz.gamepadmapper.protocol.MsgType
 import icu.wldwz.gamepadmapper.protocol.transport.ConnectionState
 import icu.wldwz.gamepadmapper.protocol.transport.CrossfireConfig
+import icu.wldwz.gamepadmapper.protocol.transport.PairingCode
 import icu.wldwz.gamepadmapper.protocol.transport.Role
 import icu.wldwz.gamepadmapper.protocol.transport.TransportKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -173,6 +175,26 @@ class CrossfireSessionTest {
         val loaded = CrossfireConfigStore(context, fileName).load()
 
         assertEquals(CrossfireConfig(), loaded)
+    }
+
+    @Test
+    fun `接收端首次设置时自动生成配对码`() {
+        val session = newSession(RecordingAdapter())
+        session.updateConfig(CrossfireConfig(role = Role.RECEIVER))
+
+        assertTrue(PairingCode.isValid(session.config.value.pairingCode))
+    }
+
+    @Test
+    fun `换一个按钮会生成不同的配对码`() {
+        val session = newSession(RecordingAdapter())
+        session.updateConfig(CrossfireConfig(role = Role.RECEIVER, pairingCode = "111111"))
+
+        session.regeneratePairingCode()
+
+        assertTrue(PairingCode.isValid(session.config.value.pairingCode))
+        // 随机撞上同一个码的概率是百万分之一，忽略
+        assertNotEquals("111111", session.config.value.pairingCode)
     }
 
     @Test

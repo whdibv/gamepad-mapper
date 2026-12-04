@@ -20,6 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger
  * 这些问题恰恰只在真实字节流上才会暴露（半包怎么切、close 之后 read 返回什么、
  * accept 之后能否再 accept），mock 掉就全测不到。
  */
+/** 测试统一使用的配对码。协议里配对码是唯一鉴权手段，所以测试也必须带上。 */
+internal const val TEST_PAIRING_CODE = "123456"
+
 internal fun waitUntil(timeoutMs: Long = 3000, pollMs: Long = 5, condition: () -> Boolean): Boolean {
     val deadline = System.currentTimeMillis() + timeoutMs
     while (System.currentTimeMillis() < deadline) {
@@ -60,6 +63,7 @@ internal fun testConfig(
     reconnectBaseDelayMs: Long = 50,
     reconnectMaxDelayMs: Long = 200,
     reconnectMaxAttempts: Int = 10,
+    pairingCode: String = TEST_PAIRING_CODE,
 ) = CrossfireConfig(
     role = role,
     transport = transport,
@@ -68,6 +72,7 @@ internal fun testConfig(
     localPort = localPort,
     listen = listen,
     deviceName = "test-local",
+    pairingCode = pairingCode,
     heartbeatIntervalMs = heartbeatIntervalMs,
     heartbeatTimeoutCount = heartbeatTimeoutCount,
     handshakeTimeoutMs = 2000,
@@ -87,6 +92,7 @@ internal class TestPeer(
     private val version: Int = Protocol.VERSION,
     private val deviceName: String = "test-peer",
     private val replyHeartbeat: Boolean = true,
+    private val pairingCode: String = TEST_PAIRING_CODE,
 ) : AutoCloseable {
 
     private val server = ServerSocket(0, 16, InetAddress.getLoopbackAddress())
@@ -171,7 +177,7 @@ internal class TestPeer(
             received += message
             when (message.type) {
                 MsgType.HELLO -> send(
-                    Message(MsgType.HELLO, 0, HelloPayload(version, deviceName, role).toBytes()),
+                    Message(MsgType.HELLO, 0, HelloPayload(version, deviceName, role, pairingCode).toBytes()),
                 )
                 MsgType.HEARTBEAT -> if (replyHeartbeat) send(Message(MsgType.HEARTBEAT, message.seq))
                 else -> Unit
@@ -190,6 +196,7 @@ internal class UdpTestPeer(
     private val role: Role = Role.RECEIVER,
     private val version: Int = Protocol.VERSION,
     private val replyHeartbeat: Boolean = true,
+    private val pairingCode: String = TEST_PAIRING_CODE,
 ) : AutoCloseable {
 
     private val socket = DatagramSocket(port, InetAddress.getLoopbackAddress())
@@ -246,7 +253,7 @@ internal class UdpTestPeer(
             val from = InetSocketAddress(packet.address, packet.port)
             peerAddress = from
             if (message.type == MsgType.HELLO) {
-                send(Message(MsgType.HELLO, 0, HelloPayload(version, "udp-peer", role).toBytes()))
+                send(Message(MsgType.HELLO, 0, HelloPayload(version, "udp-peer", role, pairingCode).toBytes()))
                 continue
             }
             received += message

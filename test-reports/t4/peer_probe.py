@@ -14,8 +14,9 @@
 
 帧格式与 protocol/Protocol.kt 完全一致：
     magic 2B(0x4750) | version 1B | type 1B | seq 4B | len 2B | payload NB | crc8 1B
-HELLO 负载：version 2B | role 1B | nameLen 1B | name UTF-8
-KEY  负载：keyCode 2B | isDown 1B
+HELLO 负载：version 2B | role 1B | nameLen 1B | name UTF-8 | codeLen 1B | code
+KEY      负载：keyCode 2B | isDown 1B
+TEST     负载：seq 4B | timestamp 8B
 """
 import socket
 import struct
@@ -27,6 +28,7 @@ VERSION = 1
 TYPE_HELLO = 1
 TYPE_KEY = 2
 TYPE_HEARTBEAT = 5
+TYPE_TEST = 8
 ROLE_SENDER = 0
 ROLE_RECEIVER = 1
 ROLE_NAMES = {ROLE_SENDER: 'SENDER', ROLE_RECEIVER: 'RECEIVER'}
@@ -46,9 +48,11 @@ def frame(msg_type: int, seq: int, payload: bytes = b'') -> bytes:
             + struct.pack('>H', len(payload)) + payload + bytes([crc8(payload)]))
 
 
-def hello_payload(name: str, role: int) -> bytes:
+def hello_payload(name: str, role: int, pairing_code: str) -> bytes:
     encoded = name.encode('utf-8')
-    return struct.pack('>H', VERSION) + bytes([role, len(encoded)]) + encoded
+    code = pairing_code.encode('utf-8')
+    return (struct.pack('>H', VERSION) + bytes([role, len(encoded)]) + encoded
+            + bytes([len(code)]) + code)
 
 
 def key_payload(key_code: int, is_down: bool) -> bytes:
@@ -87,6 +91,7 @@ def main() -> int:
     host = sys.argv[1] if len(sys.argv) > 1 else '127.0.0.1'
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 19527
     key_code = int(sys.argv[3]) if len(sys.argv) > 3 else 96  # KEYCODE_BUTTON_A
+    pairing_code = sys.argv[4] if len(sys.argv) > 4 else '000000'  # 设备界面上显示的 6 位码
 
     sock = socket.create_connection((host, port), timeout=5)
     sock.settimeout(5)
@@ -98,8 +103,8 @@ def main() -> int:
     assert version == VERSION, '版本不匹配'
     assert role == ROLE_RECEIVER, '设备角色应为 RECEIVER'
 
-    sock.sendall(frame(TYPE_HELLO, 1, hello_payload('host-probe', ROLE_SENDER)))
-    print('[3] 已发 HELLO（SENDER），握手完成')
+    sock.sendall(frame(TYPE_HELLO, 1, hello_payload('host-probe', ROLE_SENDER, pairing_code)))
+    print('[3] 已发 HELLO（SENDER，配对码=%s）' % pairing_code)
 
     sock.sendall(frame(TYPE_KEY, 2, key_payload(key_code, True)))
     print('[4] 已发 KEY DOWN keyCode=%d' % key_code)
@@ -107,11 +112,16 @@ def main() -> int:
     sock.sendall(frame(TYPE_KEY, 3, key_payload(key_code, False)))
     print('[5] 已发 KEY UP   keyCode=%d' % key_code)
 
+    # 5 条连通性测试包：App 只计数，绝不注入
+    for index in range(5):
+        sock.sendall(frame(TYPE_TEST, 10 + index, struct.pack('>i', 1000 + index) + struct.pack('>q', 0)))
+    print('[6] 已发 5 条 TEST 包（不应触发按键注入）')
+
     # 保持连接 2 秒，让 App 有心跳交互的时间窗
-    sock.sendall(frame(TYPE_HEARTBEAT, 4))
+    sock.sendall(frame(TYPE_HEARTBEAT, 20))
     time.sleep(2)
     sock.close()
-    print('[6] 关闭连接（App 应转入重连并报「对端关闭连接」）')
+    print('[7] 关闭连接（App 应转入重连并报「对端关闭连接」）')
     return 0
 
 

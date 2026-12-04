@@ -87,6 +87,12 @@ sealed interface ConnectionState {
 data class LinkStats(
     val sentKeys: Int = 0,
     val receivedKeys: Int = 0,
+    /** 已发出的连通性测试包数（[icu.wldwz.gamepadmapper.protocol.MsgType.TEST]）。 */
+    val sentTests: Int = 0,
+    /** 已收到的测试包数。**测试包绝不进注入路径**，只用来证明链路通。 */
+    val receivedTests: Int = 0,
+    /** 最近一个收到的测试包里的序号（-1 表示还没收到过）。 */
+    val lastTestSeq: Int = -1,
     val reconnectCount: Int = 0,
     /** 被丢弃的坏包 / 重复包数（UDP 专用语义；TCP 上出现即说明协议有问题）。 */
     val droppedFrames: Int = 0,

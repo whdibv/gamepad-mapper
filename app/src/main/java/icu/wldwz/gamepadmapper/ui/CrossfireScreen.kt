@@ -34,10 +34,10 @@ import icu.wldwz.gamepadmapper.protocol.transport.Role
 import icu.wldwz.gamepadmapper.protocol.transport.TransportKind
 
 /**
- * 入口③：多端互射（需求书 P0-3 / P2-6）。
+ * 入口③：多端互射（需求书 P0-3 / P2-6，含 T4 第二步的发现与配对码）。
  *
- * 这个界面必须能**真的操作**：选角色、选传输、填对端地址与端口、连接/断开，
- * 并且把状态机当前态、收发条数、重连次数、最近错误原样显示出来。
+ * 这个界面必须能**真的操作**：选角色/传输/填料码/填地址、扫描局域网、连接/断开、
+ * 发送测试包，并把状态机当前态、按键与测试包分别计数、重连次数、最近错误原样显示。
  *
  * 文案全部来自 [CrossfireText]（纯函数、有单测），保证 `FAILED` 一定带着原因、
  * 且绝不会出现"连接失败却显示已连接"这种谎报。
@@ -50,8 +50,10 @@ fun CrossfireScreen(
     val config by session.config.collectAsState()
     val state by session.state.collectAsState()
     val stats by session.stats.collectAsState()
+    val discovered by session.discovered.collectAsState()
+    val scanning by session.scanning.collectAsState()
 
-    // 输入框用本地草稿：每次按键都回写 config 会带着光标乱跳，草稿只在合法时同步进配置
+    // 输入框用本地草稿：每次按键都回写 config 会带着光标乱跳
     var hostDraft by remember { mutableStateOf(config.peerHost) }
     var portDraft by remember { mutableStateOf(config.effectivePeerPort.toString()) }
 
@@ -90,6 +92,39 @@ fun CrossfireScreen(
             }
         }
 
+        // ------------------------------------------------------------ 配对码
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("配对码", style = MaterialTheme.typography.titleMedium)
+                if (config.role == Role.RECEIVER) {
+                    Text(
+                        config.pairingCode.ifBlank { "------" },
+                        style = MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    OutlinedButton(onClick = { session.regeneratePairingCode() }) { Text("换一个") }
+                } else {
+                    OutlinedTextField(
+                        value = config.pairingCode,
+                        onValueChange = { text ->
+                            session.updateConfig(
+                                config.copy(pairingCode = text.filter { it.isDigit() }.take(6)),
+                            )
+                        },
+                        label = { Text("对端的 6 位配对码") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Text(
+                    CrossfireText.pairingHint(config.role),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         // ------------------------------------------------------------ 传输
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,7 +135,6 @@ fun CrossfireScreen(
                             selected = config.transport == kind,
                             onClick = {
                                 val next = config.withTransport(kind)
-                                // 端口跟着传输方式走（TCP 19527 / UDP 19528），草稿也要同步
                                 portDraft = next.effectivePeerPort.toString()
                                 session.updateConfig(next)
                             },
@@ -181,17 +215,49 @@ fun CrossfireScreen(
             }
         }
 
-        // ------------------------------------------------------------ 操作
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = { if (state.isActive) session.disconnect() else session.connect() },
-            ) {
-                Text(if (state.isActive) "断开" else "连接")
+        // ------------------------------------------------------------ 局域网发现
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("局域网发现", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = { session.scanLan() }, enabled = !scanning) {
+                    Text(if (scanning) "扫描中…（约 3 秒）" else "扫描局域网")
+                }
+                Text(
+                    CrossfireText.discoveryHint(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (discovered.isEmpty() && !scanning) {
+                    Text(
+                        "暂无发现结果；手动输入仍然可用。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                discovered.forEach { peer ->
+                    OutlinedButton(
+                        onClick = {
+                            session.useDiscoveredPeer(peer)
+                            hostDraft = peer.address
+                            portDraft = peer.port.toString()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("${peer.display} · ${peer.role.label}")
+                    }
+                }
             }
-            OutlinedButton(onClick = { session.updateConfig(config) }) { Text("保存配置") }
         }
 
-        // 配置不合法时提前说清楚，别等点了连接才失败
+        // ------------------------------------------------------------ 操作
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { if (state.isActive) session.disconnect() else session.connect() }) {
+                Text(if (state.isActive) "断开" else "连接")
+            }
+            OutlinedButton(onClick = { session.sendTestPackets(5) }) { Text("发送测试包") }
+        }
+        OutlinedButton(onClick = { session.updateConfig(config) }) { Text("保存配置") }
+
         config.validate()?.let { reason ->
             Text(
                 "配置不可用：$reason",
@@ -216,6 +282,11 @@ fun CrossfireScreen(
                 )
 
                 Text(CrossfireText.countersLine(stats), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    CrossfireText.testLine(stats),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
                 stats.peerName?.let { name ->
                     Text(
@@ -265,11 +336,15 @@ fun CrossfireScreen(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
+                    "· 测试包只验证链路，绝不会变成按键或触摸；按键与测试包分别计数。",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
                     "· 断开后自动重连：300ms 起指数退避，间隔上限 3 秒；连续 3 个心跳周期收不到对端消息判超时。",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    "· 当前协议没有鉴权：同网段任何人都能连进来并注入按键，只在可信网络里使用。",
+                    "· 配对码是唯一鉴权：拿到码的人就能连进来注入按键，别透露给不可信的人。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
