@@ -97,6 +97,48 @@ getevent(root) / UserService(shizuku)
 回显测试板显示的是 `MotionEvent` 坐标，即**相对窗口**而非相对屏幕 —— 与注入坐标相差一个状态栏高度，
 这是正常的，不是映射错误。
 
+## 按键拦截（T3）
+
+只读捕获（`getevent`）拦不住按键——系统照样收到，于是映射键会"一边注入触摸、一边又触发系统动作"，Home 键直接把人带回桌面。要真正吃掉按键必须**独占设备**。
+
+### 三档位能力
+
+| 档位 | 独占手段 | 能拦 Home | 备注 |
+|---|---|---|---|
+| ROOT | `ioctl(fd, EVIOCGRAB, 1)`，在 root 常驻进程内 | 能 | 模拟器调试桩 |
+| SHIZUKU | 同一套 `EvdevIoctl`，跑在 UserService（uid=shell） | 能（需真机验 SELinux） | 实机唯一路径 |
+| ACCESSIBILITY | 无独占 API，只能 `onKeyEvent` 消费 | 基本不能（Home 被 `PhoneWindowManager` 先处理） | 兜底 |
+
+### 独占后必须回注
+
+一旦独占，这个手柄对系统就**完全沉默**了。所以未被拦截的键必须由 App 自己 `injectKeyEvent` 回注，否则手柄等于报废——比不拦截更糟。
+
+两条硬约束（代码里有注释与单测守着）：
+
+1. `exclusiveActive == false` 时**永不回注**，否则系统 + 回注双触发。
+2. ungrab 前必须给仍按住的回注键补发 UP，否则卡键。
+
+回注的 `KeyEvent` 必须 `deviceId = -1`（`KeyCharacterMap.VIRTUAL_KEYBOARD`）、`source = SOURCE_GAMEPAD`。用默认构造器的 `deviceId = 0` 不对应任何已注册设备，`PhoneWindowManager` 会**静默丢弃**——日志全绿但功能整体无效。
+
+### 三道护栏（都是踩坑加出来的）
+
+| 护栏 | 触发条件 | 作用 |
+|---|---|---|
+| 回环抑制 | 同 `(key, action)` 30ms 内重复 | 注入事件被 ROM/模拟器反射回 evdev 时防自激 |
+| 速率兜底 | 单键 20/s 或全局 100/s | 防任何未预料回环把 CPU 打满 |
+| 卡键看门狗 | 注入过 DOWN 且**已松手**、2s 仍无配对 UP | 补发 UP，防孤儿 DOWN 让按键永久按住 |
+
+三者的丢弃/修复次数都会显示在状态页（为 0 时不占版面），不静默。
+
+**为什么抑制窗口不放大**：回声 DOWN 延迟 90–150ms，要吃掉它窗口得放到 200ms 以上，那 200ms 内的第二次物理按键就全被吃了（人类连点 5 次/秒很正常）。宁可让偶发孤儿 DOWN 存在，交给看门狗兜底。实测连按 5 次（间隔 140–150ms）物理事件 **10/10 全部注入**，抑制 10 次全是回声。
+
+**看门狗为什么还要求"已松手"**：只按超时判定会误伤真机长按——用户按住开镜/蓄力超过 2s，`heldKeys` 里就是货真价实的未配对 DOWN，2s 一到就补假 UP，游戏里表现为"按住 2 秒自动松开"。这个误伤与有没有回声无关，是真机必现的。
+
+### 已知限制
+
+- **独占期间摇杆轴（EV_ABS）不转发**。Android 的注入 API 表达不了摇杆轴，所以独占时该手柄只服务映射，摇杆在游戏里不可用。要解决需做 uinput 透明代理（独占读 → 虚拟设备写出），属后续任务。UI 上已明写这一行。
+- 独占建立窗口期（约 0.6–8s，取决于 JVM 冷启动）内按 Home 仍会回桌面。
+
 ## 任务进度
 
 对照需求书 7.5 任务清单：
@@ -106,7 +148,7 @@ getevent(root) / UserService(shizuku)
 | T0 | 仓库初始化 + 多模块骨架 | ✅ 完成 |
 | T1 | PermissionAdapter 三档位 + 运行时探测 + 单测 | ✅ 完成（MuMu 实测 `tier=ROOT`） |
 | T2 | HID 按键捕获 → 坐标映射 → 注入链路 + 坐标回显 Demo | ✅ 完成（MuMu 实测端到端 p50=3ms / p95=19ms，坐标正确） |
-| T3 | 按键冲突拦截与重定向（含 Home 键） | ⬜ 待做 |
+| T3 | 按键冲突拦截与重定向（含 Home 键） | ✅ 完成（EVIOCGRAB 独占 + 未拦截键回注；Home 两态实测通过；详见 `test-reports/t3/`） |
 | T4 | 多端互射 TCP/UDP 协议层 + 断线重连 | 🟡 协议层编码/解码已完成并有单测，传输层待做 |
 | T5 | 前台服务保活、息屏防误触、防烧屏 | 🟡 前台服务已建，暂停/恢复逻辑待做 |
 | T6 | Material3 三入口界面 + 映射方案持久化 | 🟡 三入口骨架已建，持久化待做 |
@@ -120,7 +162,10 @@ getevent(root) / UserService(shizuku)
    已实证：向 `/dev/input/event5` 写按键后，**即使 App 内一条绑定都没有，前台 App 也会被打回桌面** ——
    MuMu 会把这个虚拟手柄的事件再翻译成系统动作。联调前必须在 MuMu 设置里关闭自定义按键方案与手柄映射。
 3. **MuMu Root 授权**：MuMu 的 su 授权策略存放在 `/data/superuser/root_config.xml`，格式为 `包名,策略`（`ask` / `allow`）。开发期可直接写 `allow` 免弹窗；手动授权则需在弹窗选「永久记住选择」。
-4. **abiFilters**：已含 `x86_64`，MuMu 安装正常（缺 x86_64 会表现为安装失败，易误判为签名问题）。
+4. **abiFilters**：`["x86_64", "arm64-v8a"]`，分别对应 MuMu 调试与真机 K40（缺 x86_64 会表现为安装失败，易误判为签名问题）。
+5. **MuMu 的 Home 类键是 `BTN_MODE = 316`**，不是 `BTN_SOUTH = 304`。做拦截验证时用 316；304 不会触发回桌面。
+6. **Home 键的真实 evdev 码在模拟器上验不了**：MuMu 的 `event5` KEY 位图里不含 `KEY_HOMEPAGE(172/0xAC)` 与 `KEY_HOME(102/0x66)`，`sendevent` 会被内核 `input_inject_event` 丢弃。Home 映射靠单测覆盖，实际拦截效果只能到真机验。同理 `KEY_BACK(158)` 也不能拿来当测试键。
+7. **`EVIOCGRAB` 的反射形状**：Android 12 起 `libcore.io.Os.ioctl(fd,int,int[])` 已被 AOSP 删除。当前实现用 `ioctlInetAddress(fd, EVIOCGRAB, "")`（evdev 只判参数指针非 NULL）+ `ioctlInt(fd, EVIOCGRAB)` 做 ungrab，并用"第二个 fd 再抢一次应得 EBUSY"自验证。若未来 AOSP 再改，会表现为 `UNSUPPORTED` 并降级为只读捕获，不会静默假装拦住。
 5. **ShizukuProvider**：`android:multiprocess` 必须为 `false`，否则启动即崩（`IllegalStateException`）。
 
 ## License

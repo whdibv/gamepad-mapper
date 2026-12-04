@@ -6,6 +6,16 @@
 
 ### Added
 
+- **T3 按键冲突拦截与重定向**：
+  - `InterceptPolicy`（`protocol`，随方案落盘，PC 端共用）：`InterceptMode{NONE,MAPPED,MAPPED_AND_EXTRA,ALL}` + `interceptHome` + `passThrough` + `extraKeys`。默认 `MAPPED` + `interceptHome=true`，用户零配置即不会双触发。
+  - **`EVIOCGRAB` 设备独占**：`EvdevIoctl` 反射 `libcore.io` 做 ioctl（Android 12 已无 3 参 `ioctl`，改用 `ioctlInetAddress` + `ioctlInt`），并用"第二个 fd 再抢应得 EBUSY"自验证，防静默失效。
+  - root 常驻进程新增 `OP_GRAB`/`OP_UNGRAB`/`OP_STATE` 与**第二条事件 socket**，独占后由 helper 自己成为 reader 并按定长帧推送；三重安全阀（App 死亡、5s 无心跳、进程退出）确保不会把手柄锁死。
+  - `InterceptRouter`（唯一决策点，纯函数）：`MAPPED` / `PASS_THROUGH` / `SWALLOWED` / `IGNORED` 四态，六行真值表逐行单测。
+  - `EvdevDeviceScanner`：解析 `/proc/bus/input/devices` 定位手柄，KEY 位图按高位字在前。
+  - `GrabController`：独占启停闸门 + `InterceptState{IDLE,ACQUIRING,ACTIVE,UNSUPPORTED,FAILED}` + 原因文案，全程后台线程。
+  - `PassThroughEvent`：回注事件统一重建为 `deviceId=-1` + `SOURCE_GAMEPAD`。
+  - **三道护栏**：回环抑制（同键同动作 30ms）、速率兜底（单键 20/s、全局 100/s）、卡键看门狗（孤儿 DOWN 且已松手、2s 补 UP）。次数均显示在状态页。
+  - 界面：状态页「按键拦截」三态卡片（独占中 / 未拦截+原因 / 本方案无需独占），方案页可编辑拦截策略。
 - **T2 捕获→映射→注入链路**：
   - `protocol` 新增 `KeyBinding` / `MappingProfile` / `ProfileBundle`（kotlinx.serialization），坐标为归一化比例，手机与 PC 共用同一份 JSON 格式。
   - `MappingEngine` 侧 `InjectionExecutor`：把一条绑定编排成 MotionEvent 序列，支持 TAP（按下保持后抬起）、HOLD（抬键才释放）、SWIPE（分 10 步插值）。
@@ -32,6 +42,13 @@
 
 ### Fixed
 
+- **Home 键码写错（0x172 → 0xAC）**：`KEY_HOMEPAGE = 172 = 0xAC`，原先两处都写成 `0x172`(=370，不存在的键码)。因为解析表与映射表用的是同一个错值，文本路径自洽能跑；但独占通道读的是数值 evCode，`map(172)` 返回 null 会 100% 漏报 Home。
+- **回注事件 `deviceId` 必须是 -1**：默认构造器给 `deviceId=0`，不对应任何已注册设备，`PhoneWindowManager` 静默丢弃 → "未拦截键回注"整体无效且日志全绿。改用 `KeyCharacterMap.VIRTUAL_KEYBOARD`。
+- **回注无限自激**：注入事件被 ROM/模拟器反射回被独占的 evdev → 读回 → 再注入，实测 41s 内 25,781 条。加回环抑制 + 速率兜底后降到 4 条且不再增长。
+- **`MainActivity.onResume` 拆掉正在生效的独占**：原调 `detectAsync()` → `releaseCurrent()` 会释放适配器连带 ungrab。改 `refreshAsync()`（档位仍可用就不重建）。
+- **无障碍无条件吞键**：`onKeyEvent` 原先挂上回调就 `return true`，把所有键吃掉。改为由 `InterceptRouter` 决定，仅 `MAPPED`/`SWALLOWED` 才消费。
+- **`abiFilters` 含非法 ABI 名**：`armeabi-v7a` 等乱码值会让 arm64 真机构建失败，改为 `["x86_64", "arm64-v8a"]`。
+- 计数口径不一致：`eventCount`/`passedThroughCount` 跨会话累积而护栏计数按会话重置，UI 上两个数字对不上。统一在 `start()` 归零。
 - **面键映射错位**：原先 `BTN_EAST`(0x131) 被映射成 `KEYCODE_BUTTON_A`，但标准布局里 A 是 `BTN_SOUTH`(0x130)、EAST 是 B、WEST 是 X、NORTH 是 Y。原映射会让真机全键位测试整体错位，已按标准修正并补 `BTN_SOUTH` 常量。
 - 未映射的 evdev code 现在也会打日志（门禁①「无漏报」需要靠日志发现漏报）。
 - 常驻注入通道握手：`readByte()` 有符号，`0xAA` 读出 -86，改为 `and 0xFF` 比较。
