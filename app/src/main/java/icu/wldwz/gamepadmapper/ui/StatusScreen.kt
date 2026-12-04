@@ -227,6 +227,20 @@ private fun InterceptCard(session: MappingSession) {
                 )
             }
 
+            // 回注自激抑制 / 限流的痕迹：只在真的发生时出现，零计数不占版面，
+            // 但发生了就绝不藏 —— 这是「回注可能被反射回设备」的唯一可见信号。
+            if (state.suppressedEchoCount > 0 || state.rateLimitedCount > 0) {
+                Text(
+                    stringResource(
+                        R.string.intercept_guard_fmt,
+                        state.suppressedEchoCount,
+                        state.rateLimitedCount,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             OutlinedButton(onClick = { session.reapplyIntercept() }) {
                 Text(stringResource(R.string.intercept_reapply))
             }

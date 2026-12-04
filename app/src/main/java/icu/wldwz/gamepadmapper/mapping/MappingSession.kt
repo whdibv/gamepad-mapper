@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import icu.wldwz.gamepadmapper.intercept.GrabController
 import icu.wldwz.gamepadmapper.intercept.InterceptRouter
 import icu.wldwz.gamepadmapper.intercept.InterceptState
+import icu.wldwz.gamepadmapper.intercept.PassThroughGuard
 import icu.wldwz.gamepadmapper.intercept.Route
 import icu.wldwz.gamepadmapper.permission.KeyConsumer
 import icu.wldwz.gamepadmapper.permission.PassThroughEvent
@@ -77,6 +78,13 @@ class MappingSession(
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
+    /**
+     * 回注自激抑制 / 速率兜底（D1）。
+     *
+     * 只在 [keyDispatcher] 单线程上使用，因此内部用普通集合即可，无需加锁。
+     */
+    private val passThroughGuard = PassThroughGuard()
+
     /** 无障碍档位的消费决策装到了哪个 adapter 上（停止时要摘掉）。 */
     @Volatile
     private var consumerAdapter: KeyConsumer? = null
@@ -105,6 +113,8 @@ class MappingSession(
         }
 
         // 捕获回调由 GrabController 统一挂载（它同时负责独占，避免两处 registerKeyListener 打架）
+        // 新一轮会话从零开始统计，避免上一轮的抑制窗口影响开局第一下按键
+        passThroughGuard.reset()
         grabController.sync(router.needsExclusiveGrab())
 
         val profile = activeProfile()
@@ -238,7 +248,7 @@ class MappingSession(
             }
 
             Route.PASS_THROUGH -> {
-                passed = passThrough(event)
+                passed = passThrough(event) == PassThroughOutcome.INJECTED
             }
 
             Route.SWALLOWED -> {
@@ -262,6 +272,8 @@ class MappingSession(
                     binding != null,
                 passedThroughCount = current.passedThroughCount + if (passed) 1 else 0,
                 swallowedCount = current.swallowedCount + if (swallowed) 1 else 0,
+                suppressedEchoCount = passThroughGuard.suppressedEchoCount,
+                rateLimitedCount = passThroughGuard.rateLimitedCount,
                 interceptState = grabController.state.value,
                 interceptDevice = grabController.deviceDescription,
                 interceptReason = grabController.reason,
@@ -272,19 +284,38 @@ class MappingSession(
     /**
      * 把未拦截键原样回注给系统。
      *
-     * 事件必须用 [PassThroughEvent.build] 构造：`deviceId` 为 -1 + `source=SOURCE_GAMEPAD`。
-     * 直接用 `KeyEvent(action, keyCode)` 会得到 `deviceId=0`，系统会**静默丢弃**（T3 现场实测）。
+     * 两道防线（顺序固定，见 [PassThroughGuard]）：
+     * 1. 回环抑制 —— 注入事件在部分环境会被反射回我们独占的 evdev，不挡住就是无限自激；
+     * 2. 速率兜底 —— 任何未预料的高频来源都不许把 CPU 打满。
+     *
+     * 事件本身必须用 [PassThroughEvent.build] 构造：`deviceId=-1` + `source=SOURCE_GAMEPAD`。
      */
-    private fun passThrough(event: KeyEvent): Boolean {
-        val adapter = permissionManager.current ?: return false
-        val copy = PassThroughEvent.build(event.action, event.keyCode)
-        val ok = adapter.injectKeyEvent(copy)
-        if (ok) {
-            grabController.recordPassThrough(copy)
-        } else {
-            Log.w(tag, "回注失败 keyCode=${event.keyCode} action=${event.action}")
+    private fun passThrough(event: KeyEvent): PassThroughOutcome {
+        val adapter = permissionManager.current ?: return PassThroughOutcome.FAILED
+        val isDown = event.action == KeyEvent.ACTION_DOWN
+        val now = android.os.SystemClock.uptimeMillis()
+
+        when (passThroughGuard.shouldInject(event.keyCode, isDown, now)) {
+            PassThroughGuard.Decision.SuppressedEcho -> {
+                Log.d(tag, "回环抑制 keyCode=${event.keyCode} isDown=$isDown")
+                return PassThroughOutcome.SUPPRESSED_ECHO
+            }
+
+            PassThroughGuard.Decision.RateLimited -> {
+                Log.w(tag, "回注限流 keyCode=${event.keyCode} isDown=$isDown")
+                return PassThroughOutcome.RATE_LIMITED
+            }
+
+            PassThroughGuard.Decision.Inject -> Unit
         }
-        return ok
+
+        val copy = PassThroughEvent.build(event.action, event.keyCode)
+        if (adapter.injectKeyEvent(copy)) {
+            grabController.recordPassThrough(copy)
+            return PassThroughOutcome.INJECTED
+        }
+        Log.w(tag, "回注失败 keyCode=${event.keyCode} action=${event.action}")
+        return PassThroughOutcome.FAILED
     }
 
     private fun activeProfile(): MappingProfile? = profileStore.load().active
@@ -328,5 +359,17 @@ class MappingSession(
         val passedThroughCount: Int = 0,
         /** 被静音的按键事件数（SWALLOWED）。 */
         val swallowedCount: Int = 0,
+        /** 被判定为回环回声而丢弃的回注次数（[PassThroughGuard] 闸 1）。 */
+        val suppressedEchoCount: Int = 0,
+        /** 被速率上限丢弃的回注次数（[PassThroughGuard] 闸 2）。 */
+        val rateLimitedCount: Int = 0,
     )
+
+    /** 一次回注尝试的结果（用于计数与日志区分，不对外暴露）。 */
+    private enum class PassThroughOutcome {
+        INJECTED,
+        SUPPRESSED_ECHO,
+        RATE_LIMITED,
+        FAILED,
+    }
 }

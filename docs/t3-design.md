@@ -306,13 +306,16 @@ class InterceptRouter(
 | shouldIntercept | 有绑定 | exclusiveActive | Route |
 |---|---|---|---|
 | true | true | 任意 | `MAPPED` |
-| true | false | 任意 | `SWALLOWED` |
+| true | false | true | `SWALLOWED` |
+| true | false | false | `IGNORED` |
 | false | false/true | true + `passThrough=true` | `PASS_THROUGH` |
 | false | 任意 | true + `passThrough=false` | `SWALLOWED` |
 | false | 任意 | false | `IGNORED` |
 
 > 注意第一行：被拦且**有绑定时不回注**——这就是"不再让系统同时响应"的全部含义。
-> 第二行：被拦但未绑定 = 该键被"静音"（例如 Home 开关打开、用户只想防误触回桌面）。
+> 第二行：被拦但未绑定 + **独占中** = 该键被"静音"（例如 Home 开关打开、用户只想防误触回桌面）。
+> 第三行：被拦但未绑定 + **没独占** = `IGNORED`。没有独占就根本收不到也吃不掉这个键，
+> 报"静音"是虚报——`SWALLOWED` 只在独占时成立，实现按这张表（T3 复审修正）。
 
 ```kotlin
 // app/.../intercept/EvdevDeviceScanner.kt

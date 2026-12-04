@@ -28,6 +28,8 @@
     <string name="intercept_all_keys">全部按键</string>
     <string name="intercept_key_count_fmt">%1$d 个键</string>
     <string name="intercept_reapply">重新应用</string>
+    <!-- 回注自激抑制 / 限流（仅计数 > 0 时显示） -->
+    <string name="intercept_guard_fmt">已抑制回环 %1$d 次 · 限流 %2$d 次</string>
     <string name="intercept_policy_button">拦截策略</string>
     <string name="intercept_mode_title">拦截模式</string>
     <string name="intercept_mode_none">不拦截</string>

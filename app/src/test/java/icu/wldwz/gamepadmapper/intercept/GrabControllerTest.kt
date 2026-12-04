@@ -127,7 +127,10 @@ class GrabControllerTest {
     fun `no adapter at all degrades to IDLE with a reason`() {
         val gc = GrabController({ null }, scanner(), onEvent = {})
         gc.sync(needGrab = true)
-        await("状态变为 IDLE") { gc.state.value == InterceptState.IDLE }
+        // 注意：_state 的初始值就是 IDLE，直接 await(state == IDLE) 会立刻返回，
+        // 那时 doSync 还没跑、reason 还是 null —— 必须等 reason 被写入再断言。
+        await("reason 被写入") { gc.reason != null }
+        assertEquals(InterceptState.IDLE, gc.state.value)
         assertFalse(gc.isGrabbing)
         assertTrue("原因=${gc.reason}", gc.reason!!.contains("当前无可用权限档位"))
         gc.release()

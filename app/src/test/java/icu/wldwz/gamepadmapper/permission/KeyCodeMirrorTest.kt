@@ -1,5 +1,6 @@
 package icu.wldwz.gamepadmapper.permission
 
+import android.view.InputDevice
 import android.view.KeyEvent
 import icu.wldwz.gamepadmapper.protocol.GamepadKeyCodes
 import icu.wldwz.gamepadmapper.protocol.InterceptPolicy
@@ -110,10 +111,45 @@ class KeyCodeMirrorTest {
 
     @Test
     fun `pass through events use the virtual keyboard device id`() {
-        // 回归护栏：deviceId 必须 -1。用 KeyEvent(action, code) 得到 0，
-        // 系统会静默丢弃（T3 实测：回注 Home 完全不生效），是最容易误判的坑。
+        // 回归护栏：deviceId 必须 -1。0 不是已注册设备，系统会静默丢弃
+        // （T3 实测：回注 Home 完全不生效），是最容易误判的坑。
         // KeyEvent 在纯 JVM 单测里是桩实现（getter 返回 0），所以这里只能钉常量，
         // 真实行为由设备验证兜底（见 T05 报告）。
         assertEquals(-1, PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID)
+    }
+
+    @Test
+    fun `normalize rebuilds when device id is wrong`() {
+        assertTrue(PassThroughEvent.needsRebuild(deviceId = 0, source = InputDevice.SOURCE_GAMEPAD))
+        assertTrue(PassThroughEvent.needsRebuild(deviceId = 7, source = InputDevice.SOURCE_GAMEPAD))
+    }
+
+    @Test
+    fun `normalize rebuilds when source is wrong`() {
+        // R5 的潜在复现点：deviceId 对但 source 错，事件同样会被部分 App 忽略，
+        // 所以校验必须覆盖 source，不能只看 deviceId。
+        assertTrue(
+            PassThroughEvent.needsRebuild(
+                deviceId = PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID,
+                source = InputDevice.SOURCE_KEYBOARD,
+            ),
+        )
+        assertTrue(
+            PassThroughEvent.needsRebuild(
+                deviceId = PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID,
+                source = InputDevice.SOURCE_UNKNOWN,
+            ),
+        )
+    }
+
+    @Test
+    fun `normalize keeps a correctly built event`() {
+        assertEquals(
+            false,
+            PassThroughEvent.needsRebuild(
+                deviceId = PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID,
+                source = InputDevice.SOURCE_GAMEPAD,
+            ),
+        )
     }
 }

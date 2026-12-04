@@ -86,16 +86,21 @@ interface KeyConsumer {
 /**
  * 回注（PASS_THROUGH）按键事件的构造规则。
  *
- * ## 为什么不能直接 `KeyEvent(action, keyCode)`
+ * ## 为什么统一重建，而不是原样透传
  *
- * 该构造器把 `deviceId` 置为 **0**，而 0 不是任何已注册的输入设备。
- * 系统侧 `PhoneWindowManager` 在处理系统键（Home 等）时会按 deviceId 过滤，
- * 结果是**注入成功（`injectInputEvent` 返回 true）但系统毫无反应**。
- * T3 现场实测：grab 后回注 `KEYCODE_BUTTON_MODE` 不回桌面，
- * 换成 `deviceId = -1`（`KeyCharacterMap.VIRTUAL_KEYBOARD`，与 `input keyevent` 一致）
- * 立刻恢复正常 —— 这是最容易误判成「拦截把系统搞坏了」的坑。
+ * 系统侧对 `deviceId` 与 `source` 都有要求，而 `KeyEvent` 的各条构造路径**不保证**这两者正确：
  *
- * `source` 用 `SOURCE_GAMEPAD`（风险 R5：部分 App 只认带 source 的按键事件）。
+ * - **`deviceId` 必须是 -1**（`KeyCharacterMap.VIRTUAL_KEYBOARD`，与 `input keyevent` 一致）。
+ *   `deviceId = 0` 不是任何已注册的输入设备，`PhoneWindowManager` 处理系统键（Home 等）时
+ *   会按 deviceId 过滤 → **注入成功（`injectInputEvent` 返回 true）但系统毫无反应**。
+ *   T3 现场实测：grab 后回注 `KEYCODE_BUTTON_MODE` 不回桌面，换成 -1 立刻恢复。
+ *   注意 2 参构造器 `KeyEvent(action, code)` 在 API 34 上实测已给出 -1，
+ *   所以 0 只可能来自 10 参构造器显式传 0、或别的 ROM/调用路径的实现差异 ——
+ *   结论不变：**不要依赖默认值，一律显式指定**。
+ * - **`source` 必须是 `SOURCE_GAMEPAD`**（风险 R5：部分 App 只认带正确 source 的事件）。
+ *   source 错误时同样会被静默忽略，所以校验必须覆盖它，不能只看 deviceId。
+ *
+ * 因此 [build] 是唯一的构造入口，[normalize] 只负责判断「是否需要重建」。
  */
 internal object PassThroughEvent {
 
@@ -119,13 +124,26 @@ internal object PassThroughEvent {
     }
 
     /**
+     * 是否需要重建。
+     *
+     * 抽成纯函数（只吃两个 Int）以便纯 JVM 单测覆盖 —— `KeyEvent` 在 JVM 单测里是桩实现，
+     * getter 一律返回 0，无法直接断言 `normalize()` 的行为。
+     */
+    internal fun needsRebuild(deviceId: Int, source: Int): Boolean =
+        deviceId != VIRTUAL_KEYBOARD_DEVICE_ID || source != InputDevice.SOURCE_GAMEPAD
+
+    /**
      * 兜底修正跨越 AIDL 传过来的事件。
      *
-     * Shizuku 路径收到的是 parceled `KeyEvent`，若调用方用了 2 参构造器，
-     * deviceId 仍是 0 —— 这里统一重建，避免「同一份策略在两个档位表现不同」。
+     * Shizuku 路径收到的是 parceled `KeyEvent`，其 `deviceId`/`source` 由调用方决定；
+     * 这里统一校验并重建，避免「同一份策略在两个档位表现不同」。
      */
     fun normalize(event: KeyEvent): KeyEvent =
-        if (event.deviceId == VIRTUAL_KEYBOARD_DEVICE_ID) event else build(event.action, event.keyCode)
+        if (needsRebuild(event.deviceId, event.source)) {
+            build(event.action, event.keyCode)
+        } else {
+            event
+        }
 }
 
 /**

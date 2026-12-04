@@ -4,6 +4,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -119,10 +120,9 @@ class PassThroughEventTest {
     }
 
     @Test
-    fun `normalize does not correct a wrong source when device id is already right`() {
-        // 已记录的低危缺口（见 QA 报告）：normalize 只校验 deviceId，不校验 source。
-        // 现状下没有调用方会产出「deviceId=-1 但 source=KEYBOARD」的事件（build() 自带 GAMEPAD），
-        // 所以这里断言**当前行为**并留痕，而不是判它失败 —— 否则会掩盖真正的回归。
+    fun `normalize rebuilds a keyboard sourced event even when device id is right`() {
+        // D2 已修：normalize 现在**同时**校验 deviceId 与 source。
+        // 只校验 deviceId 会让「deviceId 对但 source 错」的事件原样透传 —— 那是风险 R5 的复现点。
         val keyboardSourced = KeyEvent(
             0L, 0L,
             KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_B,
@@ -132,11 +132,14 @@ class PassThroughEventTest {
             InputDevice.SOURCE_KEYBOARD,
         )
         val normalized = PassThroughEvent.normalize(keyboardSourced)
-        assertSame("deviceId 已合规时直接原样返回", keyboardSourced, normalized)
+        assertNotSame("source 不合规必须重建，不能原样透传", keyboardSourced, normalized)
         assertEquals(
-            "source 未被纠正：如果将来有调用方传出 KEYBOARD 事件，风险 R5 会复现",
-            InputDevice.SOURCE_KEYBOARD,
+            "重建后 source 必须是 SOURCE_GAMEPAD",
+            InputDevice.SOURCE_GAMEPAD,
             normalized.source,
         )
+        assertEquals(PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID, normalized.deviceId)
+        assertEquals(KeyEvent.KEYCODE_BUTTON_B, normalized.keyCode)
+        assertEquals(KeyEvent.ACTION_DOWN, normalized.action)
     }
 }
