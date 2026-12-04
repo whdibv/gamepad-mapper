@@ -1,0 +1,1 @@
+{"version":1,"profiles":[{"id":"t3qa","name":"T3-QA","bindings":[],"intercept":{"mode":"none","extraKeys":[],"interceptHome":false,"passThrough":true}}],"activeId":"t3qa"}

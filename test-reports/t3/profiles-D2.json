@@ -1,0 +1,1 @@
+{"version":1,"profiles":[{"id":"t3qa","name":"T3-QA","bindings":[{"keyCode":110,"action":"tap","x":0.144,"y":0.482,"x2":0.144,"y2":0.482,"holdMs":50,"durationMs":200}],"intercept":{"mode":"mapped","extraKeys":[],"interceptHome":true,"passThrough":true}}],"activeId":"t3qa"}
