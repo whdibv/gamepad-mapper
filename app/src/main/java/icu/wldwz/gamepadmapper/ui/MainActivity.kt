@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import icu.wldwz.gamepadmapper.GamepadMapperApp
 import icu.wldwz.gamepadmapper.R
+import icu.wldwz.gamepadmapper.crossfire.CrossfireSession
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.mapping.ProfileStore
 import icu.wldwz.gamepadmapper.permission.PermissionManager
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
                     manager = app.permissionManager,
                     session = app.mappingSession,
                     store = app.profileStore,
+                    crossfire = app.crossfireSession,
                 )
             }
         }
@@ -52,7 +54,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         // 界面销毁时停止监听，避免监听句柄泄漏；服务常驻场景走前台服务
-        (application as GamepadMapperApp).mappingSession.stop()
+        val app = application as GamepadMapperApp
+        app.mappingSession.stop()
+        // 互射链路持有 socket 与线程，同样要收掉（T4）
+        app.crossfireSession.disconnect()
         super.onDestroy()
     }
 }
@@ -68,6 +73,7 @@ private fun MainScreen(
     manager: PermissionManager,
     session: MappingSession,
     store: ProfileStore,
+    crossfire: CrossfireSession,
 ) {
     var tab by remember { mutableStateOf(Tab.STATUS) }
 
@@ -88,7 +94,7 @@ private fun MainScreen(
         when (tab) {
             Tab.STATUS -> StatusScreen(manager, session, Modifier.padding(inner))
             Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
-            Tab.CROSSFIRE -> CrossfireScreen(Modifier.padding(inner))
+            Tab.CROSSFIRE -> CrossfireScreen(crossfire, Modifier.padding(inner))
         }
     }
 }

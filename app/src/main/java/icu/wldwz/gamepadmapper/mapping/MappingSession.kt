@@ -96,6 +96,21 @@ class MappingSession(
     @Volatile
     private var consumerAdapter: KeyConsumer? = null
 
+    /**
+     * T4 互射出口：把「被映射的按键」转发给对端。
+     *
+     * 为空表示未启用互射（默认），此时整条链路与 T3 完全一致，零副作用。
+     * 实现方（[icu.wldwz.gamepadmapper.crossfire.CrossfireSession]）必须自己保证非阻塞 ——
+     * 这个回调是在 [keyDispatcher] 上执行的，阻塞会直接拖慢注入。
+     */
+    @Volatile
+    private var crossfireSink: ((keyCode: Int, isDown: Boolean) -> Unit)? = null
+
+    /** 装上/摘掉互射出口。传 `null` 即关闭转发。 */
+    fun setCrossfireSink(sink: ((keyCode: Int, isDown: Boolean) -> Unit)?) {
+        crossfireSink = sink
+    }
+
     /** 开始监听。重复调用安全。 */
     fun start(): Boolean {
         if (_state.value.running) return true
@@ -258,6 +273,10 @@ class MappingSession(
                 } else {
                     executor.onKeyUp(event.keyCode)
                 }
+                // T4：同时转给互射对端。只转 MAPPED 是刻意的：
+                // PASS_THROUGH 的键在本机已经原样回注给系统，再转出去会让对端重复触发；
+                // 而回注回声即使被捕获到，其路由也不是 MAPPED，天然不会被转出去（防自激）。
+                crossfireSink?.invoke(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
             }
 
             Route.PASS_THROUGH -> {

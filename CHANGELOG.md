@@ -6,6 +6,22 @@
 
 ### Added
 
+- **T4 多端互射（TCP/UDP 传输层 + 断线重连）**：
+  - `protocol` 新增 `transport/` 包（纯 JVM，PC 端可直接复用）：
+    - `FrameReader`：TCP 流的**增量分帧**。缓冲区跨调用保留，逐字节读（最坏半包）与一次读多条（粘包）行为一致；
+      magic 不匹配时逐字节滑动重同步（吃掉垃圾前缀）；payload 超过 4KB 上限**在读之前**就判协议错误（防 OOM）。
+    - `FrameChannel` / `TcpFrameChannel` / `UdpFrameChannel`：把两种传输的差异收敛在一层。
+      UDP 一包一帧、坏包只丢一包、从收到的包学习对端真实地址（容忍 NAT 与端口不对称）。
+    - `HelloPayload` + `Handshake`：握手带 `version / deviceName / role`；版本不匹配与角色相同**明确失败**，不静默降级。
+    - `CrossfireLink`：状态机 `IDLE → CONNECTING → HANDSHAKING → CONNECTED → RECONNECTING → FAILED/CLOSED`，
+      对外暴露 `StateFlow<ConnectionState>` 与 `StateFlow<LinkStats>`；单工作线程 + `soTimeout` 轮询，心跳与超时判定在同一线程完成。
+    - `Backoff` / `HeartbeatPolicy`：退避与超时判定的**纯函数**，可逐毫秒断言；`Clock` / `Sleeper` 可注入，单测不真等。
+  - `CrossfireConfig`（`@Serializable`）+ `CrossfireConfigStore`：角色/传输/地址/端口/监听开关全部持久化到 `crossfire.json`。
+  - `CrossfireSession`（app 侧）：转发与注入各走独立单线程，socket 写与 `su` 注入都不会阻塞按键链路；
+    接收事件经 `PassThroughEvent.build` 注入（`deviceId=-1` + `SOURCE_GAMEPAD`），**复用既有回注通道**。
+  - `MappingSession.setCrossfireSink`：`SENDER` 时把**被映射**的按键同时转发出去；为空时链路与 T3 完全一致，零副作用。
+  - 界面 `CrossfireScreen` 从占位改为可操作：角色/传输/地址/端口/监听开关、连接/断开、保存配置，
+    实时显示状态机当前态、已发送/已接收条数、重连次数、最近错误、对端设备名；文案抽到 `CrossfireText` 纯函数并有单测。
 - **T3 按键冲突拦截与重定向**：
   - `InterceptPolicy`（`protocol`，随方案落盘，PC 端共用）：`InterceptMode{NONE,MAPPED,MAPPED_AND_EXTRA,ALL}` + `interceptHome` + `passThrough` + `extraKeys`。默认 `MAPPED` + `interceptHome=true`，用户零配置即不会双触发。
   - **`EVIOCGRAB` 设备独占**：`EvdevIoctl` 反射 `libcore.io` 做 ioctl（Android 12 已无 3 参 `ioctl`，改用 `ioctlInetAddress` + `ioctlInt`），并用"第二个 fd 再抢应得 EBUSY"自验证，防静默失效。
@@ -34,11 +50,13 @@
   - `PermissionManager`：按 Shizuku > su > 无障碍 > 未授权 探测，后台线程执行，结果经 `StateFlow` 推送。
   - `EvKeyToAndroidKeyCode`：Linux EV_KEY → Android KeyCode 映射，覆盖 A/B/X/Y、十字键、LB/RB、LT/RT、摇杆下压、M 键、Home 键。
   - `InputInjectorService`：shell 进程内的注入实现，含 `getevent -lt` 事件流解析与 `input` 命令降级。
-- **T4 协议层（部分）**：`protocol` 模块的消息编解码（magic/version/type/seq/payloadLen/CRC-8）、`KeyPayload` / `TouchPayload`，Android 与 PC 端共用。
+- **T4 协议编解码**：`protocol` 模块的消息编解码（magic/version/type/seq/payloadLen/CRC-8）、`KeyPayload` / `TouchPayload`，Android 与 PC 端共用（传输层见上方 T4 条目）。
 - **T6 界面骨架**：Material 3 三入口（状态 / 映射方案 / 多端互射），状态页显示手柄信息、权限档位徽标与探测顺序。
 - **T5 前台服务骨架**：`MappingForegroundService`（`specialUse` 类型）。
-- **单元测试**：`app` 21 项（档位优先级、切换释放、getevent 解析、键位映射全覆盖）+ `protocol` 15 项（编解码往返、粘包拆分、CRC 校验、非法输入拒绝）。
-- **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）。
+- **单元测试**：`app` 222 项 + `protocol` 101 项。T4 新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
+  握手版本拒绝、心跳超时、真实 socket 100 条往返、断开后 3 秒内重连、UDP 坏包与重复包）与 `app` 23 项（互射文案诚实性、
+  接收事件→注入转换、配置持久化与损坏回落）。
+- **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）、`test-reports/t4/REPORT.md`（互射设备侧取证）。
 
 ### Fixed
 

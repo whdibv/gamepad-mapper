@@ -14,6 +14,22 @@ object Protocol {
     const val HEARTBEAT_INTERVAL_MS = 1000L
     const val RECONNECT_DELAY_MS = 1000L
     const val RECONNECT_MAX_ATTEMPTS = 5
+
+    /**
+     * 连续多少个心跳周期收不到对端**任何**消息即判超时。
+     *
+     * 3 个周期 = 3 秒（默认间隔下），与"3 秒内必须发现断线"的判据一致。
+     */
+    const val HEARTBEAT_TIMEOUT_COUNT = 3
+
+    /**
+     * 重连退避：首次 300ms，之后指数翻倍，**上限 3 秒**。
+     *
+     * 上限的由来：需求书判据是"断开后 3 秒内自动重连成功"，退避间隔一旦超过 3 秒，
+     * 即使第一次尝试就能连上，也已经超出判据。序列：300 → 600 → 1200 → 2400 → 3000 → 3000…
+     */
+    const val RECONNECT_BASE_DELAY_MS = 300L
+    const val RECONNECT_MAX_DELAY_MS = 3000L
 }
 
 /** 消息类型。 */
