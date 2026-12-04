@@ -1,0 +1,23 @@
+--------- beginning of main
+12-05 04:10:27.125 12189 12315 I GrabController: ungrab 前补发 1 个回注键 UP（防卡键）
+12-05 04:10:27.219 12189 12315 I RootAdapter: OP_UNGRAB 已确认
+12-05 04:10:27.219 12189 12408 I RootAdapter: MSG_STATE(RELEASED) code=0 → SUCCESS
+12-05 04:10:27.220 12189 12315 I GrabController: 已解除独占
+12-05 04:10:27.220 12189 12315 I GrabController: 无需独占（策略没有可拦截的键），保持只读捕获
+12-05 04:10:27.221 12189 12618 W RootAdapter: getevent loop ended
+12-05 04:10:27.221 12189 12618 W RootAdapter: java.io.IOException: Stream closed
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:172)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:291)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:355)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at sun.nio.cs.StreamDecoder.read(StreamDecoder.java:181)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.InputStreamReader.read(InputStreamReader.java:184)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.BufferedReader.fill(BufferedReader.java:172)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.BufferedReader.readLine(BufferedReader.java:335)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.io.BufferedReader.readLine(BufferedReader.java:400)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at kotlin.io.LinesSequence$iterator$1.hasNext(ReadWrite.kt:79)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at kotlin.io.TextStreamsKt.forEachLine(ReadWrite.kt:154)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.RootAdapter.startGetEventCapture$lambda$44(RootAdapter.kt:554)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.RootAdapter.$r8$lambda$-yMkQSPWIYDgSfct_trvT8nfcK8(Unknown Source:0)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.RootAdapter$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-05 04:10:27.221 12189 12618 W RootAdapter: 	at java.lang.Thread.run(Thread.java:920)

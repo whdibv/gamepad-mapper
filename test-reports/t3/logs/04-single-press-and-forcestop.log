@@ -1,0 +1,10 @@
+--------- beginning of main
+12-05 04:06:25.711 11585 11585 I MappingSession: 监听已启动，档位=ROOT needGrab=true
+12-05 04:06:25.712 11585 11710 I GrabController: 已挂载按键回调（档位 ROOT）
+12-05 04:06:26.021 11585 11710 I GrabController: 选中设备 Xiaomi Joystick (/dev/input/event5)（共扫描到 6 个）
+12-05 04:06:26.051 11585 11710 I GrabController: 独占生效 Xiaomi Joystick (/dev/input/event5)
+12-05 04:06:32.142 11585 11825 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:06:32.212 11585 11825 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:06:32.214 11585 11825 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:06:32.215 11585 11825 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:06:32.215 11585 11825 D MappingSession: 回环抑制 keyCode=96 isDown=false

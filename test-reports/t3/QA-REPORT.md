@@ -6,6 +6,8 @@
 - 环境：MuMu 模拟器（Android 12 / x86_64 / root，`127.0.0.1:7555`），屏幕 720×1280（应用 `displayMetrics` = 720×1216）
 - 设备手柄节点：`/dev/input/event5`（`Xiaomi Joystick`）
 - 结论：**26 条判据中 25 条通过、1 条部分通过（牵出 P0 缺陷 D1）；另 4 项本环境无法验证**
+- **第二轮（P0 修复回归，针对 `fcd8519`）**：6 条判据全部通过，D1 已修复（25,781 → 4 条/10s，CPU 0%）；
+  另记录一条**观察 D4（P2，用户可见影响未证实）**：回环回声仍有一次 DOWN 逃逸注入，序列不对称；详见文末「第二轮」章节
 
 ---
 
@@ -184,4 +186,104 @@ test-reports/t3/
     ├── 05-double-trigger-touch.png    # 双触发：触摸侧点中桌面图标
     ├── 06-idle-no-need.png            # IDLE「本方案无需独占」
     └── 07-all-mode-sentinel.png       # ALL 模式「被拦 全部按键」
+```
+
+---
+
+# 第二轮：P0 修复回归（commit `fcd8519`）
+
+> 工程师针对 D1 新增 `intercept/PassThroughGuard.kt`（闸 1 同键同动作 30ms 抑制窗口、闸 2 单键 20/s + 全局 100/s 速率兜底），
+> 并修了 D2（`normalize` 同时校验 source）、D3（真值表文档）。本轮**只验修复面**，不重跑第一轮 26 条。
+> 方案仍用 `test-reports/t3/profiles-A.json`（`BTN_EAST(97)→tap(0.25,0.75)`，`interceptHome=true`，`passThrough=true`），
+> 被测键 `BTN_SOUTH=304`（未绑定、不在 Home 集合 → `PASS_THROUGH`）。
+
+## R0. 结论表
+
+| # | 判据 | 结论 | 实测数字 / 证据 |
+|---|---|---|---|
+| R1 | **抑制窗口不吃正常连按**（同键连按 5 次，间隔 100–150ms） | **通过** | 5 次物理按键的 DOWN/UP **全部注入**，时间线 5 组 DOWN/UP、同向间隔 **140–150ms**；`route=PASS_THROUGH` 25 条 / 5 次按键（含回声），`已回注 15 次`（10 物理 + 5 回声 DOWN）；`logs/06-burst-140ms.log` |
+| R1a | `suppressedEchoCount` 不该随连按暴涨 | **通过（口径需说明）** | 10 次抑制 / 5 次按键 ≈ 2 次/按键，且抑制对象都是**回声**（紧跟物理事件 1–18ms 到达），物理事件一条都没被抑制 |
+| R2 | 正常操作不触发速率兜底 | **通过** | `已抑制回环 10 次 · **限流 0 次**`（连按全程）；两次连按实验（120ms 脚本 / 140ms 脚本）限流均为 0 |
+| R3 | **D1 原缺陷用原参数复现** | **通过（已修复）** | 单次 304 → 10 秒内 `route=PASS_THROUGH` **4 条**（第一轮同路径 25,781 条），再等 20 秒仍 **4 条**（无慢速泄漏），App/helper CPU **0.0%**；`logs/04-single-press-and-forcestop.log` |
+| R4 | D2 修复语义是否正确 / 是否「改测试迁就代码」 | **通过** | 语义正确（见 R4 说明）；另加**独立契约测试** `PassThroughNormalizeContractTest`（5 例）交叉验证，不依赖被改写的用例 |
+| R5 | 设备未变砖 | **通过** | `force-stop` → 等 8s → 无残留 `app_process` → 单次 `sendevent 316` → **Lawnchair**（未触发 10s 去抖问题） |
+| R6 | 全量测试 + lint | **通过** | `:protocol:test` **52** + `:app:testDebugUnitTest` **186** = **238 全绿**（工程师报 226 = 52+174，本轮 QA 追加 12 个后为 238）；`:app:lintDebug` **0 Error** / 8 Warning / 4 Info（与修复前同一批既有告警） |
+
+## R1/R2. 连按实验细节（团队最关心的数字）
+
+设备侧每次 `sendevent` 都要 fork 一个进程（实测 ~40ms），直接用 `sendevent` 连按只能做到 ~500ms 间隔。
+为真正打到 100–150ms，改用**单进程写 24 字节 `input_event`**（`cat down.bin syn.bin > /dev/input/event5`，x86_64 结构体 = 24 字节，已实测 16 字节会被 EINVAL 拒绝）：
+
+```bash
+# 5 次连按，DOWN→UP 约 70ms，同向间隔约 140–150ms
+adb shell "su -c 'for i in 1 2 3 4 5; do \
+  cat /data/local/tmp/down24.bin /data/local/tmp/syn24.bin > /dev/input/event5; usleep 30000; \
+  cat /data/local/tmp/up24.bin   /data/local/tmp/syn24.bin > /dev/input/event5; usleep 30000; done'"
+```
+
+实测时间线（`logs/06-burst-140ms.log`，节选，`action=0` 为 DOWN、`action=1` 为 UP）：
+
+```
+50.228 action=0        ← 第 1 次物理 DOWN（注入）
+50.229 action=0 ×5     ← 回声 DOWN 突发，其中 5 条被抑制（isDown=true）
+50.310 action=1        ← 物理 UP（注入）
+50.323 action=0        ← 回声 DOWN（注入，因距上次 DOWN 已 94ms > 30ms）
+50.323 action=1 SUPPRESSED isDown=false
+50.378 action=0        ← 第 2 次物理 DOWN（注入）
+…（第 3/4/5 次同样，间隔 153/153/160ms）
+```
+
+**结论**：物理按键 10/10 全部注入，抑制窗口**没有**吃掉连按；速率兜底**没有**误触发。
+另记录一条观察（D4，见下）：回声仍有一次 DOWN 逃逸注入，序列不对称（**未证实用户可见影响**）。
+
+## R4. D2 的测试改写是否合理
+
+工程师把我上一轮那条「断言旧行为」的用例改成了 `normalize rebuilds a keyboard sourced event even when device id is right`。判断：**合理，不是迁就代码**。
+
+1. **语义上确实该重建**：`PassThroughEvent.build` 是回注事件的唯一合法构造入口，固定给出 `deviceId=-1 + SOURCE_GAMEPAD`；source 错等于「注入成功但 App 不认」（风险 R5），与 deviceId=0 是同一类静默失效。重建只丢合成时间戳，而回注事件本来就是每次新建，无信息损失。
+2. **新断言更强，且能挡住回退**：`assertNotSame` + `assertEquals(SOURCE_GAMEPAD)`；若把 `normalize` 改回「只校验 deviceId」，该用例立刻变红。
+3. **不是唯一防线**：本轮另加 `PassThroughNormalizeContractTest`（Robolectric，5 例）独立钉住 `(deviceId, source)` 四种组合的期望行为，不依赖被改写的用例。
+4. 无障碍路径不受影响：`AccessibilityAdapter.injectKeyEvent` 把 keyCode 翻成 GLOBAL_ACTION，不经过 `normalize()`；`normalize` 唯一调用点是 `InputInjectorService`（Shizuku/AIDL 路径）。
+
+## 新发现缺陷
+
+### D4（P2，观察；用户可见影响**未证实**）回环回声仍有一次 DOWN 逃逸注入，注入序列不对称
+
+**事实（可复现）**：`passThrough=true` 时，每按一次未绑定键，App 注入的序列是
+`DOWN(物理) → UP(物理) → DOWN(回声) → UP(回声，被抑制)` —— 末尾是一个**没有配对 UP 的 DOWN**。
+
+- 计数：5 次连按 → `已回注 15 次`（10 物理 + 5 回声 DOWN）、`已抑制回环 10 次`、`限流 0 次`
+- App 侧台账：停止监听时打印 `ungrab 前补发 1 个回注键 UP（防卡键）`（`logs/05`、`logs/07`），
+  说明兜底逻辑认为有 1 个键仍按住 —— 这是**兜底在正常工作**，不是缺陷本身
+
+**为什么把等级降为 P2 并标注「未证实」**：
+- 我最初用 `dumpsys input` 看到 `KeyDowns: 1 keys currently down` 并据此判「系统侧卡键」。
+  **复查后该证据无效**：`KeyDowns` 属于 InputReader 侧 mapper，而 `injectInputEvent` 绕开 InputReader；
+  实测单次按键/5 次连按后，所有 mapper 的 `KeyDowns` 均为 **0**。
+- 那一次的 `1 keys down` 是我自己做实验的污染：为验证「16/24 字节结构体」我在**没有 grab** 的情况下
+  用 raw write 写过一个只有 DOWN 没有 UP 的 `BTN_SOUTH`，系统（joystick mapper）如实记下了它，
+  补一个 UP 后归零 —— 与产品无关。**此处更正第一版结论，避免误伤。**
+- 目前无法证明聚焦 App 会因此看到「持续按住」（`dumpsys` 不暴露 dispatcher 侧按键状态，本机也没有按键监听 App）。
+
+**仍然建议修**（成本低、语义更干净，且**不需要放大 30ms 窗口**）：
+- 方案 A：抑制判据改为**按 key 的最近一次注入时刻**（不分 action）。回声 DOWN 会与 1–18ms 前的物理 UP 比较 → 被抑制。
+  安全性：要误伤必须在 30ms 内完成 `DOWN→UP→DOWN`（33Hz），人类不可能。
+- 方案 B：每次成功注入后对该 key 置一个**一次性 echo token**，下一个同键事件无论 action 都视为回声。
+
+### D5（P3，观察）会话计数与护栏计数作用域不一致
+
+`SessionState.eventCount` / `passedThroughCount` 在 `start()` 时**不重置**，而 `PassThroughGuard.reset()` 会重置抑制/限流计数。
+结果 UI 上出现「已回注 33 次 · 已抑制回环 10 次」这种**两个口径不同**的并列数字（33 跨两轮会话、10 只算本轮）。建议 `start()` 里一并清零会话计数。
+
+## 本轮证据文件
+
+```
+test-reports/t3/logs/
+├── 03-burst5.log                    # 连按 5 次（sendevent 版，间隔约 500ms）
+├── 04-single-press-and-forcestop.log# 单次按键 10s/30s 计数（4 条）+ force-stop
+├── 05-stuck-key-flush.log           # 停止监听补发 1 个 UP（卡键证据）
+├── 06-burst-140ms.log               # 连按 5 次（140–150ms，团队最关心那组）
+└── 07-stuck-key-flush.log           # 140ms 连按后的卡键补发证据
+test-reports/t3/shots/
+└── 08-burst5-counters.png           # UI：已回注 18 次 · 已抑制回环 6 次 · 限流 0 次
 ```

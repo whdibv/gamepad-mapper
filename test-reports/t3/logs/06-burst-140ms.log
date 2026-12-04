@@ -1,0 +1,37 @@
+--------- beginning of main
+12-05 04:12:42.830 12189 12189 I MappingSession: 监听已启动，档位=ROOT needGrab=true
+12-05 04:12:50.228 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.229 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.229 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=true
+12-05 04:12:50.229 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.229 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=true
+12-05 04:12:50.230 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.230 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=true
+12-05 04:12:50.230 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.230 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=true
+12-05 04:12:50.230 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.230 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=true
+12-05 04:12:50.310 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.323 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.323 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.324 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=false
+12-05 04:12:50.378 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.457 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.461 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.462 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.462 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=false
+12-05 04:12:50.531 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.605 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.609 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.610 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.610 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=false
+12-05 04:12:50.684 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.767 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.770 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.770 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.770 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=false
+12-05 04:12:50.844 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.922 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.926 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-05 04:12:50.927 12189 12433 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-05 04:12:50.927 12189 12433 D MappingSession: 回环抑制 keyCode=96 isDown=false
