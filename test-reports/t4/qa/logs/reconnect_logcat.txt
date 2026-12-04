@@ -1,0 +1,6 @@
+=== A logcat (threadtime) ===
+=== B logcat (threadtime) ===
+12-05 06:53:17.869  7907  7907 I CrossfireSession: 互射链路已停止
+12-05 06:53:21.060  7907  7907 I CrossfireSession: 互射链路已启动：接收端 · TCP · 监听 19527 → 192.168.0.105:19527
+12-05 06:54:12.658  7907  7907 I CrossfireSession: 互射链路已停止
+12-05 06:54:12.995  7907  7907 I CrossfireSession: 互射链路已启动：接收端 · TCP · 监听 19527 → 192.168.0.105:19527

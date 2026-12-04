@@ -1,0 +1,1 @@
+{"role":"sender","transport":"tcp","peerHost":"192.168.0.106","peerPort":19527,"localPort":0,"listen":false,"deviceName":"QA-A","pairingCode":"123456","heartbeatIntervalMs":1000,"heartbeatTimeoutCount":3,"handshakeTimeoutMs":3000,"connectTimeoutMs":3000,"reconnectBaseDelayMs":300,"reconnectMaxDelayMs":3000,"reconnectMaxAttempts":5,"maxPayloadBytes":4096}

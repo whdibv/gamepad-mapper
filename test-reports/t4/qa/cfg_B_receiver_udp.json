@@ -1,0 +1,1 @@
+{"role":"receiver","transport":"udp","peerHost":"192.168.0.105","peerPort":19528,"localPort":19528,"listen":true,"deviceName":"QA-B","pairingCode":"123456","heartbeatIntervalMs":1000,"heartbeatTimeoutCount":3,"handshakeTimeoutMs":3000,"connectTimeoutMs":3000,"reconnectBaseDelayMs":300,"reconnectMaxDelayMs":3000,"reconnectMaxAttempts":5,"maxPayloadBytes":4096}

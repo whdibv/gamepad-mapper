@@ -1,0 +1,3 @@
+baseline A: ('已连接 · QA-B', '按键 已发送 0 条 · 已接收 0 条 · 重连 4 次')
+B restored at +452ms
+RECONNECTED at +2751ms state=已连接 · QA-B counter=按键 已发送 0 条 · 已接收 0 条 · 重连 6 次
