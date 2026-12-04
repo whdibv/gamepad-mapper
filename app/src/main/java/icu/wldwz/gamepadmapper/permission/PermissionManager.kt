@@ -76,6 +76,17 @@ class PermissionManager(
         executor.execute { runCatching { detect() } }
     }
 
+    /**
+     * 在后台线程**按需**重新探测。
+     *
+     * 与 [detectAsync] 的区别：档位仍然可用时**不动现有适配器**。
+     * 界面每次 `onResume` 都无条件 `detect()` 会 `releaseCurrent()` 掉正在独占的适配器，
+     * 把已建立的内核独占顺手拆掉（现象：切回主界面后拦截莫名失效）。
+     */
+    fun refreshAsync() {
+        executor.execute { runCatching { refreshIfNeeded() } }
+    }
+
     /** 释放当前适配器（后台线程调用）。 */
     fun releaseAsync() {
         executor.execute { releaseCurrent() }

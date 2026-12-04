@@ -16,6 +16,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,11 +25,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import icu.wldwz.gamepadmapper.R
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.mapping.ProfileStore
 import icu.wldwz.gamepadmapper.protocol.ActionType
+import icu.wldwz.gamepadmapper.protocol.InterceptMode
+import icu.wldwz.gamepadmapper.protocol.InterceptPolicy
 import icu.wldwz.gamepadmapper.protocol.KeyBinding
 import icu.wldwz.gamepadmapper.protocol.MappingProfile
 
@@ -46,6 +51,7 @@ fun ProfilesScreen(
 ) {
     var bundle by remember { mutableStateOf(store.load()) }
     var editing by remember { mutableStateOf<MappingProfile?>(null) }
+    var editingPolicy by remember { mutableStateOf<MappingProfile?>(null) }
 
     Column(
         modifier = modifier
@@ -85,6 +91,7 @@ fun ProfilesScreen(
                     session.onProfileChanged()
                 },
                 onEdit = { editing = profile },
+                onEditPolicy = { editingPolicy = profile },
                 onDelete = {
                     bundle = store.deleteProfile(profile.id)
                     session.onProfileChanged()
@@ -104,6 +111,18 @@ fun ProfilesScreen(
             },
         )
     }
+
+    editingPolicy?.let { profile ->
+        InterceptPolicyDialog(
+            profile = profile,
+            onDismiss = { editingPolicy = null },
+            onSave = { updated ->
+                bundle = store.saveProfile(updated)
+                session.onProfileChanged()
+                editingPolicy = null
+            },
+        )
+    }
 }
 
 @Composable
@@ -112,6 +131,7 @@ private fun ProfileCard(
     active: Boolean,
     onActivate: () -> Unit,
     onEdit: () -> Unit,
+    onEditPolicy: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(Modifier.fillMaxWidth()) {
@@ -142,9 +162,19 @@ private fun ProfileCard(
                 }
             }
 
+            val modeName = interceptModeName(profile.intercept.mode)
+            Text(
+                "拦截：$modeName" + if (profile.intercept.interceptHome) " · 含 Home" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!active) OutlinedButton(onClick = onActivate) { Text("设为生效") }
                 OutlinedButton(onClick = onEdit) { Text("编辑绑定") }
+                OutlinedButton(onClick = onEditPolicy) {
+                    Text(stringResource(R.string.intercept_policy_button))
+                }
                 TextButton(onClick = onDelete) { Text("删除方案") }
             }
         }
@@ -295,4 +325,110 @@ private fun actionName(action: ActionType): String = when (action) {
     ActionType.TAP -> "点击"
     ActionType.HOLD -> "长按"
     ActionType.SWIPE -> "滑动"
+}
+
+@Composable
+private fun interceptModeName(mode: InterceptMode): String = stringResource(
+    when (mode) {
+        InterceptMode.NONE -> R.string.intercept_mode_none
+        InterceptMode.MAPPED -> R.string.intercept_mode_mapped
+        InterceptMode.MAPPED_AND_EXTRA -> R.string.intercept_mode_mapped_extra
+        InterceptMode.ALL -> R.string.intercept_mode_all
+    },
+)
+
+/**
+ * 拦截策略编辑（T04）。
+ *
+ * 只编辑 `mode` / `interceptHome` / `passThrough`；`extraKeys` 暂只读展示
+ * （P2 再做「手动挑键」），避免这一版引入键位选择器的复杂度。
+ *
+ * 保存后由调用方走 `ProfileStore` 落盘并 `session.onProfileChanged()` 触发 `sync()`，
+ * 所以**下一次按键**就按新策略路由，不需要重启服务。
+ */
+@Composable
+private fun InterceptPolicyDialog(
+    profile: MappingProfile,
+    onDismiss: () -> Unit,
+    onSave: (MappingProfile) -> Unit,
+) {
+    var policy by remember { mutableStateOf(profile.intercept) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text("${stringResource(R.string.intercept_policy_button)}：${profile.name}")
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.intercept_mode_title),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                InterceptMode.entries.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { mode ->
+                            FilterChip(
+                                selected = policy.mode == mode,
+                                onClick = { policy = policy.copy(mode = mode) },
+                                label = { Text(interceptModeName(mode)) },
+                            )
+                        }
+                    }
+                }
+
+                ToggleRow(
+                    label = stringResource(R.string.intercept_home),
+                    checked = policy.interceptHome,
+                    onCheckedChange = { policy = policy.copy(interceptHome = it) },
+                )
+                ToggleRow(
+                    label = stringResource(R.string.intercept_pass_through),
+                    checked = policy.passThrough,
+                    onCheckedChange = { policy = policy.copy(passThrough = it) },
+                )
+
+                Text(
+                    stringResource(R.string.intercept_extra_keys),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Text(
+                    if (policy.extraKeys.isEmpty()) {
+                        stringResource(R.string.intercept_extra_keys_empty)
+                    } else {
+                        policy.extraKeys.joinToString { keyName(it) }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+
+                Text(
+                    stringResource(R.string.intercept_policy_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(profile.copy(intercept = policy)) }) { Text("保存") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("取消") }
+        },
+    )
+}
+
+@Composable
+private fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
 }

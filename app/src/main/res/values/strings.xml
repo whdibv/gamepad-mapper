@@ -12,4 +12,31 @@
     <string name="nav_status">状态</string>
     <string name="nav_profiles">映射方案</string>
     <string name="nav_crossfire">多端互射</string>
+
+    <!-- T3 按键拦截 -->
+    <string name="intercept_title">按键拦截</string>
+    <string name="intercept_state_active">独占中</string>
+    <string name="intercept_state_acquiring">正在独占…（可能需要数秒）</string>
+    <string name="intercept_state_unsupported">未拦截（本机不支持内核独占）</string>
+    <string name="intercept_state_failed">未拦截</string>
+    <string name="intercept_state_idle">未独占</string>
+    <string name="intercept_abs_warning">独占期间该手柄仅服务映射，摇杆轴（EV_ABS）不转发</string>
+    <string name="intercept_degraded_hint">系统键仍会同时响应（可能回桌面）</string>
+    <string name="intercept_no_need">本方案无需独占（没有需要拦截的键）</string>
+    <string name="intercept_reason_fmt">未拦截：%1$s</string>
+    <string name="intercept_counts_fmt">被拦 %1$s · 已回注 %2$d 次 · 已静音 %3$d 次</string>
+    <string name="intercept_all_keys">全部按键</string>
+    <string name="intercept_key_count_fmt">%1$d 个键</string>
+    <string name="intercept_reapply">重新应用</string>
+    <string name="intercept_policy_button">拦截策略</string>
+    <string name="intercept_mode_title">拦截模式</string>
+    <string name="intercept_mode_none">不拦截</string>
+    <string name="intercept_mode_mapped">只拦已绑定</string>
+    <string name="intercept_mode_mapped_extra">绑定 + 额外</string>
+    <string name="intercept_mode_all">全部</string>
+    <string name="intercept_home">拦截 Home 类系统键（Home / M 键）</string>
+    <string name="intercept_pass_through">未拦截的键回注给系统</string>
+    <string name="intercept_extra_keys">额外拦截键（只读展示）</string>
+    <string name="intercept_extra_keys_empty">无</string>
+    <string name="intercept_policy_hint">拦截生效需要内核独占（Shizuku / Root）。改动后下一次按键即生效。</string>
 </resources>

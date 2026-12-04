@@ -2,7 +2,6 @@ package icu.wldwz.gamepadmapper.permission
 
 import android.os.SystemClock
 import android.util.Log
-import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -47,21 +46,21 @@ class InputInjectorService : IInputInjector.Stub() {
     // ------------------------------------------------------------ 注入
 
     override fun injectKeyEvent(event: KeyEvent): Boolean {
-        // 回注未拦截键时必须标 SOURCE_GAMEPAD，否则部分 App 会忽略（风险 R5）。
-        // 跨进程传过来的是本地副本，就地改不会影响调用方。
-        runCatching { event.source = InputDevice.SOURCE_GAMEPAD }
+        // 跨进程传过来的是本地副本。这里统一走 PassThroughEvent.normalize：
+        // deviceId=0 的事件会被系统静默丢弃（见 PassThroughEvent 注释），source 也一并补齐。
+        val normalized = PassThroughEvent.normalize(event)
 
         val mgr = inputManager
         val method = injectMethod
         if (mgr != null && method != null) {
             return try {
-                method.invoke(mgr, event, INJECT_INPUT_EVENT_MODE_ASYNC) as Boolean
+                method.invoke(mgr, normalized, INJECT_INPUT_EVENT_MODE_ASYNC) as Boolean
             } catch (t: Throwable) {
                 Log.w(tag, "injectKeyEvent reflection failed, fallback to input cmd", t)
-                fallbackKey(event)
+                fallbackKey(normalized)
             }
         }
-        return fallbackKey(event)
+        return fallbackKey(normalized)
     }
 
     override fun injectMotionEvent(action: Int, x: Float, y: Float): Boolean {

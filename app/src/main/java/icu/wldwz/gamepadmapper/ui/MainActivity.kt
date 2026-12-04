@@ -44,8 +44,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 从 Shizuku / 无障碍设置页返回时刷新档位（异步，不阻塞主线程）
-        (application as GamepadMapperApp).permissionManager.detectAsync()
+        // 从 Shizuku / 无障碍设置页返回时刷新档位（异步，不阻塞主线程）。
+        // 用 refreshAsync 而非 detectAsync：档位仍可用时不能重建适配器，
+        // 否则会把已建立的 EVIOCGRAB 一起拆掉（T3 实测踩到）。
+        (application as GamepadMapperApp).permissionManager.refreshAsync()
     }
 
     override fun onDestroy() {

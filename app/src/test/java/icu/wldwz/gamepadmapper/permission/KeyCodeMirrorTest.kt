@@ -105,4 +105,15 @@ class KeyCodeMirrorTest {
         val tracker = HeldKeyTracker()
         assertEquals(0, tracker.flushUps { })
     }
+
+    // ------------------------------------------------------------ 回注事件
+
+    @Test
+    fun `pass through events use the virtual keyboard device id`() {
+        // 回归护栏：deviceId 必须 -1。用 KeyEvent(action, code) 得到 0，
+        // 系统会静默丢弃（T3 实测：回注 Home 完全不生效），是最容易误判的坑。
+        // KeyEvent 在纯 JVM 单测里是桩实现（getter 返回 0），所以这里只能钉常量，
+        // 真实行为由设备验证兜底（见 T05 报告）。
+        assertEquals(-1, PassThroughEvent.VIRTUAL_KEYBOARD_DEVICE_ID)
+    }
 }

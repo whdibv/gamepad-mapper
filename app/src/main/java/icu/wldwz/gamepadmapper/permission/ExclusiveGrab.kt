@@ -1,5 +1,7 @@
 package icu.wldwz.gamepadmapper.permission
 
+import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyEvent
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -79,6 +81,51 @@ interface KeyConsumer {
      * @param decider 返回 true = 吃掉该键（系统不再处理）；传 null 恢复系统默认行为。
      */
     fun setKeyConsumeDecider(decider: ((KeyEvent) -> Boolean)?)
+}
+
+/**
+ * 回注（PASS_THROUGH）按键事件的构造规则。
+ *
+ * ## 为什么不能直接 `KeyEvent(action, keyCode)`
+ *
+ * 该构造器把 `deviceId` 置为 **0**，而 0 不是任何已注册的输入设备。
+ * 系统侧 `PhoneWindowManager` 在处理系统键（Home 等）时会按 deviceId 过滤，
+ * 结果是**注入成功（`injectInputEvent` 返回 true）但系统毫无反应**。
+ * T3 现场实测：grab 后回注 `KEYCODE_BUTTON_MODE` 不回桌面，
+ * 换成 `deviceId = -1`（`KeyCharacterMap.VIRTUAL_KEYBOARD`，与 `input keyevent` 一致）
+ * 立刻恢复正常 —— 这是最容易误判成「拦截把系统搞坏了」的坑。
+ *
+ * `source` 用 `SOURCE_GAMEPAD`（风险 R5：部分 App 只认带 source 的按键事件）。
+ */
+internal object PassThroughEvent {
+
+    /** `KeyCharacterMap.VIRTUAL_KEYBOARD`：系统认可的虚拟输入设备 id。 */
+    const val VIRTUAL_KEYBOARD_DEVICE_ID = -1
+
+    fun build(action: Int, keyCode: Int): KeyEvent {
+        val now = SystemClock.uptimeMillis()
+        return KeyEvent(
+            now,
+            now,
+            action,
+            keyCode,
+            0, // repeat
+            0, // metaState
+            VIRTUAL_KEYBOARD_DEVICE_ID,
+            0, // scanCode
+            0, // flags
+            InputDevice.SOURCE_GAMEPAD,
+        )
+    }
+
+    /**
+     * 兜底修正跨越 AIDL 传过来的事件。
+     *
+     * Shizuku 路径收到的是 parceled `KeyEvent`，若调用方用了 2 参构造器，
+     * deviceId 仍是 0 —— 这里统一重建，避免「同一份策略在两个档位表现不同」。
+     */
+    fun normalize(event: KeyEvent): KeyEvent =
+        if (event.deviceId == VIRTUAL_KEYBOARD_DEVICE_ID) event else build(event.action, event.keyCode)
 }
 
 /**

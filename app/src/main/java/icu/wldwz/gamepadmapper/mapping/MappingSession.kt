@@ -2,26 +2,36 @@ package icu.wldwz.gamepadmapper.mapping
 
 import android.util.Log
 import android.view.KeyEvent
-import icu.wldwz.gamepadmapper.permission.KeyListenerHandle
-import icu.wldwz.gamepadmapper.permission.PermissionAdapter
+import icu.wldwz.gamepadmapper.intercept.GrabController
+import icu.wldwz.gamepadmapper.intercept.InterceptRouter
+import icu.wldwz.gamepadmapper.intercept.InterceptState
+import icu.wldwz.gamepadmapper.intercept.Route
+import icu.wldwz.gamepadmapper.permission.KeyConsumer
+import icu.wldwz.gamepadmapper.permission.PassThroughEvent
 import icu.wldwz.gamepadmapper.permission.PermissionManager
 import icu.wldwz.gamepadmapper.permission.PermissionTier
+import icu.wldwz.gamepadmapper.protocol.InterceptMode
+import icu.wldwz.gamepadmapper.protocol.InterceptPolicy
 import icu.wldwz.gamepadmapper.protocol.KeyBinding
 import icu.wldwz.gamepadmapper.protocol.MappingProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.Executors
 
 /**
- * 映射会话 —— 把「按键捕获」和「注入执行」串起来（需求书 P0-1 链路）。
+ * 映射会话 —— 把「按键捕获」「拦截路由」「注入执行」串起来（需求书 P0-1 / P0-2）。
  *
- * 数据流：
+ * 数据流（T3 后）：
  * ```
- * getevent(root)/UserService(shizuku) → KeyEvent
- *      → PermissionManager.current（当前档位适配器）
- *      → InjectionExecutor.onKeyDown / onKeyUp
- *      → MotionEvent 注入前台应用
+ * getevent(root) / UserService(shizuku) / 独占事件通道
+ *      → KeyEvent
+ *      → InterceptRouter.route(keyCode, grabController.isGrabbing)   ← 唯一决策点
+ *          MAPPED       → InjectionExecutor（只注入触摸，不回注）
+ *          PASS_THROUGH → adapter.injectKeyEvent（回注给系统，保持原行为）
+ *          SWALLOWED    → 丢弃（系统也收不到）
+ *          IGNORED      → 什么都不做（系统本来就会收到）
  * ```
  *
  * 这里不持有 Activity，服务在后台也能工作；界面通过 [state] 观察。
@@ -30,6 +40,7 @@ class MappingSession(
     private val profileStore: ProfileStore,
     private val permissionManager: PermissionManager,
     private val screenSize: () -> Pair<Int, Int>,
+    private val grabController: GrabController,
 ) {
 
     private val tag = "MappingSession"
@@ -57,15 +68,22 @@ class MappingSession(
         scheduler = TimerScheduler(timer),
     )
 
+    /** 单一决策点。策略与绑定键集合都是现取，方案切换后下一次按键立刻生效。 */
+    private val router = InterceptRouter(
+        policyProvider = { activeProfile()?.intercept ?: InterceptPolicy() },
+        mappedKeysProvider = { activeProfile()?.mappedKeys() ?: emptySet() },
+    )
+
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
+    /** 无障碍档位的消费决策装到了哪个 adapter 上（停止时要摘掉）。 */
     @Volatile
-    private var handle: KeyListenerHandle? = null
+    private var consumerAdapter: KeyConsumer? = null
 
     /** 开始监听。重复调用安全。 */
     fun start(): Boolean {
-        if (handle != null) return true
+        if (_state.value.running) return true
 
         val adapter = permissionManager.current
         if (adapter == null) {
@@ -77,28 +95,49 @@ class MappingSession(
             Log.w(tag, "无障碍档位无法监听 HID 按键，只能被动接收 onKeyEvent")
         }
 
-        handle = adapter.registerKeyListener { event ->
-            // 捕获线程到达的事件统一丢给调度线程，注入不占用 UI 线程
-            keyDispatcher.execute { onKeyEvent(event) }
+        // 无障碍档位（T04）：只吃 router 判定要拦的键，其余交还系统
+        (adapter as? KeyConsumer)?.let { consumer ->
+            consumer.setKeyConsumeDecider { event ->
+                val route = router.route(event.keyCode, grabController.isGrabbing)
+                route == Route.MAPPED || route == Route.SWALLOWED
+            }
+            consumerAdapter = consumer
         }
-        // Root 档位预热常驻注入进程（异步，期间自动走 input 降级）
-        (adapter as? icu.wldwz.gamepadmapper.permission.RootAdapter)?.prepareHelper()
 
-        _state.value = _state.value.copy(
-            running = true,
-            tier = adapter.tier,
-            profileName = profileStore.load().active?.name,
-            bindingCount = profileStore.load().active?.bindings?.size ?: 0,
+        // 捕获回调由 GrabController 统一挂载（它同时负责独占，避免两处 registerKeyListener 打架）
+        grabController.sync(router.needsExclusiveGrab())
+
+        val profile = activeProfile()
+        _state.update {
+            it.copy(
+                running = true,
+                tier = adapter.tier,
+                profileName = profile?.name,
+                bindingCount = profile?.bindings?.size ?: 0,
+            )
+        }
+        refreshInterceptState()
+        Log.i(
+            tag,
+            "监听已启动，档位=${adapter.tier} needGrab=${router.needsExclusiveGrab()}",
         )
-        Log.i(tag, "监听已启动，档位=${adapter.tier}")
         return true
     }
 
     fun stop() {
-        handle?.unregister()
-        handle = null
+        runCatching { consumerAdapter?.setKeyConsumeDecider(null) }
+        consumerAdapter = null
+        // 关键：停止时必须 ungrab（内部含卡键补 UP），否则手柄对该用户永久失灵
+        grabController.release()
         executor.releaseAll()
-        _state.value = _state.value.copy(running = false)
+        _state.update {
+            it.copy(
+                running = false,
+                interceptState = InterceptState.IDLE,
+                interceptDevice = null,
+                interceptReason = null,
+            )
+        }
         Log.i(tag, "监听已停止")
     }
 
@@ -108,48 +147,158 @@ class MappingSession(
         runCatching { keyDispatcher.shutdownNow() }
     }
 
-    /** 方案变更后调用，让下一次按键用新配置。 */
+    /**
+     * 捕获线程到达的按键入口（由 [GrabController] 的回调转来）。
+     *
+     * 统一丢到 [keyDispatcher]，注入不占用 UI 线程，也不占用捕获线程。
+     */
+    fun dispatchCapturedKey(event: KeyEvent) {
+        keyDispatcher.execute { onKeyEvent(event) }
+    }
+
+    /**
+     * [GrabController] 的状态变化回调。
+     *
+     * 可能在 grab 线程上调用，因此内部统一走 [MutableStateFlow.update]（原子读改写），
+     * 否则会和 keyDispatcher 上的按键计数互相覆盖。
+     */
+    fun onInterceptStateChanged() {
+        refreshInterceptState()
+    }
+
+    /** 方案变更后调用，让下一次按键用新配置，并重新评估是否需要独占。 */
     fun onProfileChanged() {
-        _state.value = _state.value.copy(
-            profileName = profileStore.load().active?.name,
-            bindingCount = profileStore.load().active?.bindings?.size ?: 0,
-        )
+        val profile = activeProfile()
+        _state.update {
+            it.copy(
+                profileName = profile?.name,
+                bindingCount = profile?.bindings?.size ?: 0,
+            )
+        }
+        grabController.sync(router.needsExclusiveGrab())
+        refreshInterceptState()
+    }
+
+    /** 状态页「重新应用」：重新扫描 + 重试独占（ACQUIRING/FAILED 后手动重试的入口）。 */
+    fun reapplyIntercept() {
+        grabController.sync(router.needsExclusiveGrab())
+        refreshInterceptState()
+    }
+
+    /** 把 [GrabController] 的状态镜像进 [SessionState]（无按键时 UI 也能看到迁移）。 */
+    private fun refreshInterceptState() {
+        val count = interceptedKeyCount()
+        _state.update {
+            it.copy(
+                interceptState = grabController.state.value,
+                interceptDevice = grabController.deviceDescription,
+                interceptReason = grabController.reason,
+                interceptKeyCount = count,
+            )
+        }
+    }
+
+    /**
+     * 当前策略下「被拦的已知键数」。
+     *
+     * [InterceptMode.ALL] 无法枚举（语义就是「全部」），返回 `-1` 作哨兵，UI 显示「全部按键」。
+     */
+    private fun interceptedKeyCount(): Int {
+        val policy = router.policy()
+        if (policy.mode == InterceptMode.ALL) return -1
+        val keys = HashSet<Int>()
+        if (policy.mode != InterceptMode.NONE) keys += router.mappedKeys()
+        if (policy.mode == InterceptMode.MAPPED_AND_EXTRA) keys += policy.extraKeys
+        if (policy.interceptHome) keys += InterceptPolicy.SYSTEM_HOME_KEYS
+        return keys.size
     }
 
     private fun onKeyEvent(event: KeyEvent) {
         val captureUptime = android.os.SystemClock.uptimeMillis()
         val profile = activeProfile()
         val binding = profile?.find(event.keyCode)
+        val exclusive = grabController.isGrabbing
+        val route = router.route(event.keyCode, exclusive)
+        // 每次分派都留痕：T3 的现场问题几乎都能靠这一行定位（路由 + 是否独占 + 是否回注）
+        Log.d(
+            tag,
+            "route=$route keyCode=${event.keyCode} action=${event.action} exclusive=$exclusive",
+        )
 
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            executor.onKeyDown(profile, event.keyCode, captureUptime)
-        } else {
-            executor.onKeyUp(event.keyCode)
+        var passed = false
+        var swallowed = false
+        when (route) {
+            Route.MAPPED -> {
+                // 被拦 + 有绑定：只注入触摸，**不回注** —— 这就是「系统不再同时响应」
+                if (event.action == KeyEvent.ACTION_DOWN) {
+                    executor.onKeyDown(profile, event.keyCode, captureUptime)
+                } else {
+                    executor.onKeyUp(event.keyCode)
+                }
+            }
+
+            Route.PASS_THROUGH -> {
+                passed = passThrough(event)
+            }
+
+            Route.SWALLOWED -> {
+                swallowed = true
+                Log.d(tag, "swallowed keyCode=${event.keyCode} action=${event.action}")
+            }
+
+            Route.IGNORED -> Unit
         }
 
-        _state.value = _state.value.copy(
-            lastKeyCode = event.keyCode,
-            lastKeyName = KeyEvent.keyCodeToString(event.keyCode).removePrefix("KEYCODE_"),
-            lastBinding = binding,
-            lastCaptureUptime = captureUptime,
-            eventCount = _state.value.eventCount + 1,
-            lastInjected = event.action == KeyEvent.ACTION_DOWN && binding != null,
-        )
+        val current = _state.value
+        _state.update {
+            it.copy(
+                lastKeyCode = event.keyCode,
+                lastKeyName = KeyEvent.keyCodeToString(event.keyCode).removePrefix("KEYCODE_"),
+                lastBinding = binding,
+                lastCaptureUptime = captureUptime,
+                eventCount = current.eventCount + 1,
+                lastInjected = route == Route.MAPPED &&
+                    event.action == KeyEvent.ACTION_DOWN &&
+                    binding != null,
+                passedThroughCount = current.passedThroughCount + if (passed) 1 else 0,
+                swallowedCount = current.swallowedCount + if (swallowed) 1 else 0,
+                interceptState = grabController.state.value,
+                interceptDevice = grabController.deviceDescription,
+                interceptReason = grabController.reason,
+            )
+        }
+    }
+
+    /**
+     * 把未拦截键原样回注给系统。
+     *
+     * 事件必须用 [PassThroughEvent.build] 构造：`deviceId` 为 -1 + `source=SOURCE_GAMEPAD`。
+     * 直接用 `KeyEvent(action, keyCode)` 会得到 `deviceId=0`，系统会**静默丢弃**（T3 现场实测）。
+     */
+    private fun passThrough(event: KeyEvent): Boolean {
+        val adapter = permissionManager.current ?: return false
+        val copy = PassThroughEvent.build(event.action, event.keyCode)
+        val ok = adapter.injectKeyEvent(copy)
+        if (ok) {
+            grabController.recordPassThrough(copy)
+        } else {
+            Log.w(tag, "回注失败 keyCode=${event.keyCode} action=${event.action}")
+        }
+        return ok
     }
 
     private fun activeProfile(): MappingProfile? = profileStore.load().active
 
     /**
-     * 仅调试用：绕过 getevent 直接喂一个按键事件。
+     * 仅调试用：绕过 evdev 直接喂一个按键事件。
      *
      * 目的是在没有实体手柄（或模拟器的输入虚拟化会干扰 evdev 注入）时，
-     * 单独验证「按键 → 映射 → 注入 → 落地」这一段链路与延迟。
-     * 它不覆盖 evdev 捕获那一段，那一段由 [icu.wldwz.gamepadmapper.permission.RootAdapter]
-     * 的捕获日志单独取证。
+     * 单独验证「按键 → 路由 → 映射 → 注入 → 落地」这一段链路与延迟。
+     * 它不覆盖 evdev 捕获那一段，那一段由捕获日志单独取证。
      */
     fun debugFeedKey(keyCode: Int, down: Boolean) {
         val event = KeyEvent(if (down) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, keyCode)
-        keyDispatcher.execute { onKeyEvent(event) }
+        dispatchCapturedKey(event)
     }
 
     /** 供回显面板读取当前生效绑定。 */
@@ -166,5 +315,18 @@ class MappingSession(
         val lastCaptureUptime: Long = -1,
         val eventCount: Int = 0,
         val lastInjected: Boolean = false,
+        // ---- T3 新增 6 字段 ----
+        /** 拦截链路状态。 */
+        val interceptState: InterceptState = InterceptState.IDLE,
+        /** 已独占设备的展示名（`Xiaomi Joystick (/dev/input/event5)`）。 */
+        val interceptDevice: String? = null,
+        /** 未拦截/失败的人类可读原因，直接上 UI。 */
+        val interceptReason: String? = null,
+        /** 当前策略下被拦的已知键数；`-1` 表示 [InterceptMode.ALL]（全部，无法枚举）。 */
+        val interceptKeyCount: Int = 0,
+        /** 已回注给系统的按键事件数（PASS_THROUGH）。 */
+        val passedThroughCount: Int = 0,
+        /** 被静音的按键事件数（SWALLOWED）。 */
+        val swallowedCount: Int = 0,
     )
 }

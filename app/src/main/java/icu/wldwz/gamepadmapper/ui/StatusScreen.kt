@@ -20,7 +20,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import icu.wldwz.gamepadmapper.R
+import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.permission.PermissionManager
 import icu.wldwz.gamepadmapper.permission.PermissionTier
@@ -28,7 +31,7 @@ import icu.wldwz.gamepadmapper.permission.PermissionTier
 /**
  * 入口①：连接状态与权限检测（需求书 P2-6）。
  *
- * 显示手柄连接信息、当前权限档位徽标、映射服务运行状态，
+ * 显示手柄连接信息、当前权限档位徽标、映射服务运行状态、**按键拦截状态**，
  * 并提供进入坐标回显测试板的入口（门禁③实测工具）。
  */
 @Composable
@@ -104,6 +107,8 @@ fun StatusScreen(
             }
         }
 
+        InterceptCard(session)
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("坐标回显测试板", style = MaterialTheme.typography.titleMedium)
@@ -126,6 +131,104 @@ fun StatusScreen(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 「按键拦截」状态卡片（T04）。
+ *
+ * 措辞必须诚实 —— 这是本需求最容易撒谎的地方：
+ * - `ACTIVE` 必须写明「摇杆轴不转发」，否则用户会以为摇杆坏了；
+ * - `UNSUPPORTED` / `FAILED` 必须显示原因，并明说「系统键仍会同时响应」；
+ * - `IDLE` 且无需独占时说清「本方案无需独占」，避免用户以为功能没生效。
+ */
+@Composable
+private fun InterceptCard(session: MappingSession) {
+    val state by session.state.collectAsState()
+    val countText = when {
+        state.interceptKeyCount < 0 -> stringResource(R.string.intercept_all_keys)
+        else -> stringResource(R.string.intercept_key_count_fmt, state.interceptKeyCount)
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.intercept_title), style = MaterialTheme.typography.titleMedium)
+
+            val headline = when (state.interceptState) {
+                InterceptState.ACTIVE -> buildString {
+                    append(stringResource(R.string.intercept_state_active))
+                    state.interceptDevice?.let { append(" · ").append(it) }
+                }
+
+                InterceptState.ACQUIRING -> stringResource(R.string.intercept_state_acquiring)
+                InterceptState.UNSUPPORTED -> stringResource(R.string.intercept_state_unsupported)
+                InterceptState.FAILED -> stringResource(R.string.intercept_state_failed)
+                InterceptState.IDLE -> stringResource(R.string.intercept_state_idle)
+            }
+            Text(
+                headline,
+                style = MaterialTheme.typography.bodyLarge,
+                color = when (state.interceptState) {
+                    InterceptState.ACTIVE -> MaterialTheme.colorScheme.primary
+                    InterceptState.UNSUPPORTED, InterceptState.FAILED -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+
+            when (state.interceptState) {
+                InterceptState.ACTIVE -> {
+                    // 取舍必须写在脸上：独占 = 该设备只服务映射
+                    Text(
+                        stringResource(R.string.intercept_abs_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.intercept_counts_fmt,
+                            countText,
+                            state.passedThroughCount,
+                            state.swallowedCount,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+
+                InterceptState.UNSUPPORTED, InterceptState.FAILED -> {
+                    state.interceptReason?.let {
+                        Text(
+                            stringResource(R.string.intercept_reason_fmt, it),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.intercept_degraded_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+
+                InterceptState.IDLE -> {
+                    Text(
+                        if (state.interceptKeyCount == 0) {
+                            stringResource(R.string.intercept_no_need)
+                        } else {
+                            stringResource(R.string.intercept_counts_fmt, countText, 0, 0)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+
+                InterceptState.ACQUIRING -> Text(
+                    stringResource(R.string.intercept_counts_fmt, countText, 0, 0),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            OutlinedButton(onClick = { session.reapplyIntercept() }) {
+                Text(stringResource(R.string.intercept_reapply))
             }
         }
     }

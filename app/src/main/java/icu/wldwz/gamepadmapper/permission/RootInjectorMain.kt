@@ -70,6 +70,9 @@ object RootInjectorMain {
 
     private const val INJECT_MODE_ASYNC = 0
 
+    /** `KeyCharacterMap.VIRTUAL_KEYBOARD`：`input keyevent` 用的就是这个 deviceId。 */
+    private const val VIRTUAL_KEYBOARD_DEVICE_ID = -1
+
     private const val CONNECT_RETRIES = 150
     private const val CONNECT_INTERVAL_MS = 100L
 
@@ -402,10 +405,19 @@ object RootInjectorMain {
             )
         }.getOrNull()
 
+        /**
+         * 回注一个按键。
+         *
+         * `deviceId` 必须是 [VIRTUAL_KEYBOARD_DEVICE_ID](-1)：用 `KeyEvent(action, keyCode)`
+         * 得到的 deviceId=0 不是已注册设备，系统会**静默丢弃**（T3 现场实测：
+         * 回注 Home 键毫无反应，换 -1 后立刻生效）。规则来源见 [PassThroughEvent]。
+         */
         fun key(action: Int, keyCode: Int): Boolean {
-            val event = KeyEvent(action, keyCode)
-            // 回注未拦截键时必须标 SOURCE_GAMEPAD，否则部分 App 会忽略（风险 R5）
-            runCatching { event.source = InputDevice.SOURCE_GAMEPAD }
+            val now = SystemClock.uptimeMillis()
+            val event = KeyEvent(
+                now, now, action, keyCode, 0, 0, VIRTUAL_KEYBOARD_DEVICE_ID, 0, 0,
+                InputDevice.SOURCE_GAMEPAD,
+            )
             return inject(event)
         }
 
