@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 /**
  * 映射会话 —— 把「按键捕获」「拦截路由」「注入执行」串起来（需求书 P0-1 / P0-2）。
@@ -79,11 +81,16 @@ class MappingSession(
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
     /**
-     * 回注自激抑制 / 速率兜底（D1）。
+     * 回注自激抑制 / 速率兜底 / 卡键看门狗（D1 + D4）。
      *
      * 只在 [keyDispatcher] 单线程上使用，因此内部用普通集合即可，无需加锁。
+     * 看门狗虽然由 [timer] 触发，但会 `keyDispatcher.execute` 回到该线程执行，不破坏这个前提。
      */
     private val passThroughGuard = PassThroughGuard()
+
+    /** 卡键看门狗句柄：[start] 时装上、[stop] 时撤销。 */
+    @Volatile
+    private var stuckKeyWatchdog: ScheduledFuture<*>? = null
 
     /** 无障碍档位的消费决策装到了哪个 adapter 上（停止时要摘掉）。 */
     @Volatile
@@ -113,8 +120,11 @@ class MappingSession(
         }
 
         // 捕获回调由 GrabController 统一挂载（它同时负责独占，避免两处 registerKeyListener 打架）
-        // 新一轮会话从零开始统计，避免上一轮的抑制窗口影响开局第一下按键
+        // 新一轮会话从零开始统计：guard 的抑制台账与 SessionState 的所有计数必须同时归零，
+        // 否则 UI 上「已回注 N 次」跨两轮累加、「已抑制回环 M 次」只算本轮，两个数字对不上（D5）
         passThroughGuard.reset()
+        _state.update { it.resetCounters() }
+        startStuckKeyWatchdog()
         grabController.sync(router.needsExclusiveGrab())
 
         val profile = activeProfile()
@@ -137,6 +147,7 @@ class MappingSession(
     fun stop() {
         runCatching { consumerAdapter?.setKeyConsumeDecider(null) }
         consumerAdapter = null
+        stopStuckKeyWatchdog()
         // 关键：停止时必须 ungrab（内部含卡键补 UP），否则手柄对该用户永久失灵
         grabController.release()
         executor.releaseAll()
@@ -229,6 +240,8 @@ class MappingSession(
         val binding = profile?.find(event.keyCode)
         val exclusive = grabController.isGrabbing
         val route = router.route(event.keyCode, exclusive)
+        // 让看门狗知道用户是不是还按着这个键 —— 只超时判断会误伤真机长按（见 PassThroughGuard）
+        passThroughGuard.onCapturedKey(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
         // 每次分派都留痕：T3 的现场问题几乎都能靠这一行定位（路由 + 是否独占 + 是否回注）
         Log.d(
             tag,
@@ -274,6 +287,7 @@ class MappingSession(
                 swallowedCount = current.swallowedCount + if (swallowed) 1 else 0,
                 suppressedEchoCount = passThroughGuard.suppressedEchoCount,
                 rateLimitedCount = passThroughGuard.rateLimitedCount,
+                stuckKeyRepairedCount = passThroughGuard.stuckKeyRepairedCount,
                 interceptState = grabController.state.value,
                 interceptDevice = grabController.deviceDescription,
                 interceptReason = grabController.reason,
@@ -312,10 +326,62 @@ class MappingSession(
         val copy = PassThroughEvent.build(event.action, event.keyCode)
         if (adapter.injectKeyEvent(copy)) {
             grabController.recordPassThrough(copy)
+            // 台账只记「真的发出去了」的事件：被抑制/限流的不能进，否则会凭空造出卡键
+            passThroughGuard.onInjected(event.keyCode, isDown, now)
             return PassThroughOutcome.INJECTED
         }
         Log.w(tag, "回注失败 keyCode=${event.keyCode} action=${event.action}")
         return PassThroughOutcome.FAILED
+    }
+
+    // ------------------------------------------------------------ 卡键看门狗（D4）
+
+    /**
+     * 装上看门狗。复用既有的 `gpm-inject-timer`，**不新起线程**；
+     * 每 [STUCK_WATCHDOG_PERIOD_MS] 把一次检查丢到 [keyDispatcher]，
+     * 保证 [PassThroughGuard] 始终只在单线程上被访问。
+     */
+    private fun startStuckKeyWatchdog() {
+        stuckKeyWatchdog?.cancel(false)
+        stuckKeyWatchdog = timer.scheduleWithFixedDelay(
+            {
+                runCatching {
+                    keyDispatcher.execute { runCatching { repairStuckKeys() } }
+                }
+            },
+            STUCK_WATCHDOG_PERIOD_MS,
+            STUCK_WATCHDOG_PERIOD_MS,
+            TimeUnit.MILLISECONDS,
+        )
+    }
+
+    private fun stopStuckKeyWatchdog() {
+        runCatching { stuckKeyWatchdog?.cancel(false) }
+        stuckKeyWatchdog = null
+    }
+
+    /**
+     * 对「注入过 DOWN 但没注入 UP」且用户已松手的键补发 UP。
+     *
+     * 为什么需要它：闸 1 只按 `(keyCode, isDown)` 分别抑制，回声链会留下
+     * 「回声 DOWN 注入成功、回声 UP 被判回声吞掉」的组合，系统视角该键永远按下。
+     *
+     * 补发的 UP **不经过** [PassThroughGuard.shouldInject]：否则可能被自己的抑制闸吞掉，
+     * 卡键就永远修不掉。
+     */
+    private fun repairStuckKeys() {
+        val stuck = passThroughGuard.collectStuckKeys(android.os.SystemClock.uptimeMillis())
+        if (stuck.isEmpty()) return
+        val adapter = permissionManager.current
+        for (keyCode in stuck) {
+            Log.w(tag, "看门狗：keyCode=$keyCode 注入过 DOWN 却没有 UP，补发 UP 防卡键")
+            if (adapter == null) continue
+            val up = PassThroughEvent.build(KeyEvent.ACTION_UP, keyCode)
+            if (adapter.injectKeyEvent(up)) {
+                grabController.recordPassThrough(up)
+            }
+        }
+        _state.update { it.copy(stuckKeyRepairedCount = passThroughGuard.stuckKeyRepairedCount) }
     }
 
     private fun activeProfile(): MappingProfile? = profileStore.load().active
@@ -363,7 +429,31 @@ class MappingSession(
         val suppressedEchoCount: Int = 0,
         /** 被速率上限丢弃的回注次数（[PassThroughGuard] 闸 2）。 */
         val rateLimitedCount: Int = 0,
-    )
+        /** 看门狗补发 UP 的次数（[PassThroughGuard] 卡键兜底）。 */
+        val stuckKeyRepairedCount: Int = 0,
+    ) {
+
+        /**
+         * 计数归零（保留 running / tier / 方案信息）。
+         *
+         * **所有计数一律按会话统计**：`start()` 时统一归零。
+         * 否则 UI 上「已回注 N 次」会跨会话累加，而 guard 的「已抑制回环 M 次」只算本轮，
+         * 两个数字口径不一致，看的人会误判（D5）。
+         */
+        fun resetCounters(): SessionState = copy(
+            eventCount = 0,
+            passedThroughCount = 0,
+            swallowedCount = 0,
+            suppressedEchoCount = 0,
+            rateLimitedCount = 0,
+            stuckKeyRepairedCount = 0,
+            lastKeyCode = -1,
+            lastKeyName = "",
+            lastBinding = null,
+            lastCaptureUptime = -1,
+            lastInjected = false,
+        )
+    }
 
     /** 一次回注尝试的结果（用于计数与日志区分，不对外暴露）。 */
     private enum class PassThroughOutcome {
@@ -371,5 +461,10 @@ class MappingSession(
         SUPPRESSED_ECHO,
         RATE_LIMITED,
         FAILED,
+    }
+
+    private companion object {
+        /** 看门狗周期：500ms 足够快（卡键多挂半秒不会有人察觉），又不至于空转耗电。 */
+        const val STUCK_WATCHDOG_PERIOD_MS = 500L
     }
 }

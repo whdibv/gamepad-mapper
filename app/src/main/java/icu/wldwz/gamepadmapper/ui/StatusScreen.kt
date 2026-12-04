@@ -240,6 +240,14 @@ private fun InterceptCard(session: MappingSession) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // 看门狗补过 UP 说明确实出现过「注入了 DOWN 却没有 UP」，同样只在 >0 时显示
+            if (state.stuckKeyRepairedCount > 0) {
+                Text(
+                    stringResource(R.string.intercept_stuck_fixed_fmt, state.stuckKeyRepairedCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             OutlinedButton(onClick = { session.reapplyIntercept() }) {
                 Text(stringResource(R.string.intercept_reapply))
