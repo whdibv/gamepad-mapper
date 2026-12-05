@@ -1,6 +1,8 @@
 package icu.wldwz.gamepadmapper.ui
 
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,32 +14,47 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import icu.wldwz.gamepadmapper.R
 import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.permission.PermissionManager
 import icu.wldwz.gamepadmapper.permission.PermissionTier
+import icu.wldwz.gamepadmapper.settings.AppSettings
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * 入口①：连接状态与权限检测（需求书 P2-6）。
  *
  * 显示手柄连接信息、当前权限档位徽标、映射服务运行状态、**按键拦截状态**，
  * 并提供进入坐标回显测试板的入口（门禁③实测工具）。
+ * T5 新增：暂停态展示（不能让用户以为还在注入）与悬浮窗设置卡片。
  */
 @Composable
 fun StatusScreen(
     manager: PermissionManager,
     session: MappingSession,
+    settings: StateFlow<AppSettings>,
+    onUpdateSettings: (AppSettings) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tier by manager.tier.collectAsState()
@@ -82,11 +99,21 @@ fun StatusScreen(
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("映射服务", style = MaterialTheme.typography.titleMedium)
+                // T5（规格二.6）：暂停时必须明确显示「已暂停（息屏）」，
+                // 不能让用户以为还在注入 —— 措辞与通知文案（notificationText）保持一致。
+                val statusText = when {
+                    !state.running -> "已停止"
+                    state.paused -> "已暂停（${state.pausedReason ?: "未知"}）"
+                    else -> "运行中"
+                }
                 Text(
-                    if (state.running) "运行中" else "已停止",
+                    statusText,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (state.running) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = when {
+                        !state.running -> MaterialTheme.colorScheme.onSurfaceVariant
+                        state.paused -> MaterialTheme.colorScheme.tertiary
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                 )
                 Text(
                     "当前方案：${state.profileName ?: "未选择"}（${state.bindingCount} 条绑定）",
@@ -96,6 +123,13 @@ fun StatusScreen(
                     Text(
                         "最近按键：${state.lastKeyName}　累计 ${state.eventCount} 个事件",
                         style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (state.pausedSkippedCount > 0) {
+                    Text(
+                        "暂停期间已跳过注入 ${state.pausedSkippedCount} 次",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -108,6 +142,11 @@ fun StatusScreen(
         }
 
         InterceptCard(session)
+
+        OverlayCard(
+            settings = settings,
+            onUpdateSettings = onUpdateSettings,
+        )
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -254,4 +293,103 @@ private fun InterceptCard(session: MappingSession) {
             }
         }
     }
+}
+
+/**
+ * 「状态悬浮窗」设置卡片（T5，规格三.4/3.5）。
+ *
+ * - `showOverlay` 开关与角位选择，经 [onUpdateSettings] 落盘（settings.json）；
+ * - 悬浮窗权限入口：未授权时跳 `ACTION_MANAGE_OVERLAY_PERMISSION`（带包名 URI），
+ *   已授权时显示状态；从系统设置页返回时经 ON_RESUME 重新求值，状态不会撒谎。
+ */
+@Composable
+private fun OverlayCard(
+    settings: StateFlow<AppSettings>,
+    onUpdateSettings: (AppSettings) -> Unit,
+) {
+    val current by settings.collectAsState()
+    val context = LocalContext.current
+    var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+
+    // 用户从系统设置页授权回来时，ON_RESUME 重新读取授权状态
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                canDrawOverlays = Settings.canDrawOverlays(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("状态悬浮窗", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "屏幕角落的小角标，实时显示「运行 / 暂停」。纯展示，不拦截任何触摸操作。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("显示悬浮角标", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = current.showOverlay,
+                    onCheckedChange = { checked ->
+                        onUpdateSettings(current.copy(showOverlay = checked))
+                    },
+                )
+            }
+
+            if (current.showOverlay) {
+                Text("角标位置", style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AppSettings.CORNERS.forEach { corner ->
+                        FilterChip(
+                            selected = current.overlayCorner == corner,
+                            onClick = { onUpdateSettings(current.copy(overlayCorner = corner)) },
+                            label = { Text(cornerName(corner)) },
+                        )
+                    }
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (canDrawOverlays) "悬浮窗权限：已授权" else "悬浮窗权限：未授权",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (canDrawOverlays) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!canDrawOverlays) {
+                    OutlinedButton(onClick = {
+                        // 规格三.5：跳系统悬浮窗授权页并带上本包名
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}"),
+                        )
+                        runCatching { context.startActivity(intent) }
+                            .onFailure { /* 个别 ROM 不支持该 action：静默失败，不打断用户 */ }
+                    }) { Text("去授权") }
+                }
+            }
+        }
+    }
+}
+
+private fun cornerName(corner: String): String = when (corner) {
+    AppSettings.CORNER_TOP_LEFT -> "左上"
+    AppSettings.CORNER_BOTTOM_RIGHT -> "右下"
+    AppSettings.CORNER_BOTTOM_LEFT -> "左下"
+    else -> "右上"
 }

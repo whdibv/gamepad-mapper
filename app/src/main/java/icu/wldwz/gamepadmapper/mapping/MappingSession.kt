@@ -23,6 +23,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
+/** T5：暂停原因 —— 前台服务的息屏 receiver 触发 [MappingSession.pause] 时传入。 */
+const val PAUSE_REASON_SCREEN_OFF = "息屏"
+
 /**
  * 映射会话 —— 把「按键捕获」「拦截路由」「注入执行」串起来（需求书 P0-1 / P0-2）。
  *
@@ -111,6 +114,47 @@ class MappingSession(
         crossfireSink = sink
     }
 
+    // ------------------------------------------------------------ T5：前台服务生命周期钩子
+
+    /**
+     * [start] 成功后的回调。App 层装配它去启动 [icu.wldwz.gamepadmapper.service.MappingForegroundService]，
+     * 让「开始监听」的三个入口（状态页、通知按钮恢复、服务自恢复）不必各自拼装服务启动逻辑。
+     */
+    @Volatile
+    var onSessionStarted: (() -> Unit)? = null
+
+    /** [stop] 之后的回调（App 层停止前台服务）。 */
+    @Volatile
+    var onSessionStopped: (() -> Unit)? = null
+
+    // ------------------------------------------------------------ T5：暂停（只停注入，不停捕获）
+
+    /**
+     * 暂停注入。语义（规格二.3）：
+     * - **只停注入**：被映射的键不再转成触摸/按键注入，改记 [MappingSession.SessionState.pausedSkippedCount]；
+     * - **不停捕获**：拦截路由、事件统计、延迟台账照常 —— 亮屏要立即恢复，日志还能帮助诊断；
+     * - **互射转发照常**：对端注入不受本机息屏影响（是否该跟随暂停见交付说明的遗留风险）。
+     *
+     * 未运行时调用是 no-op（暂停是运行态的属性）；重复暂停幂等，但会更新原因。
+     */
+    fun pause(reason: String) {
+        if (!_state.value.running) {
+            Log.d(tag, "pause() 忽略：会话未在运行（reason=$reason）")
+            return
+        }
+        val current = _state.value
+        if (current.paused && current.pausedReason == reason) return
+        _state.update { it.copy(paused = true, pausedReason = reason) }
+        Log.i(tag, "已暂停：$reason（只停注入，捕获与互射照常）")
+    }
+
+    /** 恢复注入。未暂停时调用是 no-op。 */
+    fun resume() {
+        if (!_state.value.paused) return
+        _state.update { it.copy(paused = false, pausedReason = null) }
+        Log.i(tag, "已恢复注入")
+    }
+
     /** 开始监听。重复调用安全。 */
     fun start(): Boolean {
         if (_state.value.running) return true
@@ -149,6 +193,9 @@ class MappingSession(
                 tier = adapter.tier,
                 profileName = profile?.name,
                 bindingCount = profile?.bindings?.size ?: 0,
+                // 新一轮会话不得继承上一轮的暂停态
+                paused = false,
+                pausedReason = null,
             )
         }
         refreshInterceptState()
@@ -156,6 +203,9 @@ class MappingSession(
             tag,
             "监听已启动，档位=${adapter.tier} needGrab=${router.needsExclusiveGrab()}",
         )
+        onSessionStarted?.let { hook ->
+            runCatching { hook() }.onFailure { t -> Log.w(tag, "onSessionStarted 回调失败", t) }
+        }
         return true
     }
 
@@ -169,12 +219,19 @@ class MappingSession(
         _state.update {
             it.copy(
                 running = false,
+                // 暂停是运行态的属性：停了就不存在「暂停中」，但 pausedSkippedCount 归计数口径，
+                // 与其他计数一样只在下一次 start() 时归零（D5 一致精神）
+                paused = false,
+                pausedReason = null,
                 interceptState = InterceptState.IDLE,
                 interceptDevice = null,
                 interceptReason = null,
             )
         }
         Log.i(tag, "监听已停止")
+        onSessionStopped?.let { hook ->
+            runCatching { hook() }.onFailure { t -> Log.w(tag, "onSessionStopped 回调失败", t) }
+        }
     }
 
     fun release() {
@@ -205,6 +262,17 @@ class MappingSession(
     /** 方案变更后调用，让下一次按键用新配置，并重新评估是否需要独占。 */
     fun onProfileChanged() {
         val profile = activeProfile()
+        // T5（规格二.5）：方案切换/编辑保存后，暂停行为立即按新方案生效。
+        // 若正因息屏暂停、而新方案明确不要息屏暂停 → 立即恢复（屏幕仍灭着，语义上不该继续暂停）；
+        // 反方向无需动作：新方案要求息屏暂停时，等下一次 SCREEN_OFF 才触发。
+        if (
+            _state.value.paused &&
+            _state.value.pausedReason == PAUSE_REASON_SCREEN_OFF &&
+            profile?.pauseOnScreenOff == false
+        ) {
+            Log.i(tag, "新方案 pauseOnScreenOff=false，解除息屏暂停")
+            resume()
+        }
         _state.update {
             it.copy(
                 profileName = profile?.name,
@@ -265,10 +333,19 @@ class MappingSession(
 
         var passed = false
         var swallowed = false
+        var pausedSkipped = false
         when (route) {
             Route.MAPPED -> {
-                // 被拦 + 有绑定：只注入触摸，**不回注** —— 这就是「系统不再同时响应」
-                if (event.action == KeyEvent.ACTION_DOWN) {
+                if (_state.value.paused) {
+                    // T5：暂停期间不执行注入（规格二.3）。该键既不注入也不回注 ——
+                    // 独占下系统本来就收不到，等价于被吞，等亮屏恢复后继续服务。
+                    pausedSkipped = true
+                    Log.d(
+                        tag,
+                        "暂停中跳过注入 keyCode=${event.keyCode} action=${event.action}",
+                    )
+                } else if (event.action == KeyEvent.ACTION_DOWN) {
+                    // 被拦 + 有绑定：只注入触摸，**不回注** —— 这就是「系统不再同时响应」
                     executor.onKeyDown(profile, event.keyCode, captureUptime)
                 } else {
                     executor.onKeyUp(event.keyCode)
@@ -276,6 +353,7 @@ class MappingSession(
                 // T4：同时转给互射对端。只转 MAPPED 是刻意的：
                 // PASS_THROUGH 的键在本机已经原样回注给系统，再转出去会让对端重复触发；
                 // 而回注回声即使被捕获到，其路由也不是 MAPPED，天然不会被转出去（防自激）。
+                // T5：暂停期间转发照常（规格二.3 明确「互射转发照常」）。
                 crossfireSink?.invoke(event.keyCode, event.action == KeyEvent.ACTION_DOWN)
             }
 
@@ -301,7 +379,9 @@ class MappingSession(
                 eventCount = current.eventCount + 1,
                 lastInjected = route == Route.MAPPED &&
                     event.action == KeyEvent.ACTION_DOWN &&
-                    binding != null,
+                    binding != null &&
+                    !pausedSkipped,
+                pausedSkippedCount = current.pausedSkippedCount + if (pausedSkipped) 1 else 0,
                 passedThroughCount = current.passedThroughCount + if (passed) 1 else 0,
                 swallowedCount = current.swallowedCount + if (swallowed) 1 else 0,
                 suppressedEchoCount = passThroughGuard.suppressedEchoCount,
@@ -417,6 +497,17 @@ class MappingSession(
         dispatchCapturedKey(event)
     }
 
+    /**
+     * 测试钩子：同步派发一个按键事件并等待其处理完成。
+     *
+     * [dispatchCapturedKey] 是异步的（丢进 [keyDispatcher] 队列就返回），
+     * 单测里没法在紧随其后的断言中读到确定的计数；`submit().get()` 阻塞到
+     * [onKeyEvent] 真正跑完，让「暂停跳过 N 次」这类断言无需轮询。
+     */
+    internal fun dispatchCapturedKeyAndWait(event: KeyEvent) {
+        keyDispatcher.submit { onKeyEvent(event) }.get()
+    }
+
     /** 供回显面板读取当前生效绑定。 */
     fun currentBinding(keyCode: Int): KeyBinding? = activeProfile()?.find(keyCode)
 
@@ -450,6 +541,13 @@ class MappingSession(
         val rateLimitedCount: Int = 0,
         /** 看门狗补发 UP 的次数（[PassThroughGuard] 卡键兜底）。 */
         val stuckKeyRepairedCount: Int = 0,
+        // ---- T5 新增 3 字段 ----
+        /** 是否处于暂停（只停注入、不停捕获，规格二.3）。 */
+        val paused: Boolean = false,
+        /** 暂停原因（如 [PAUSE_REASON_SCREEN_OFF]），直接上 UI 与通知。 */
+        val pausedReason: String? = null,
+        /** 暂停期间被跳过的注入事件数（DOWN 与 UP 各计一次）。 */
+        val pausedSkippedCount: Int = 0,
     ) {
 
         /**
@@ -466,6 +564,7 @@ class MappingSession(
             suppressedEchoCount = 0,
             rateLimitedCount = 0,
             stuckKeyRepairedCount = 0,
+            pausedSkippedCount = 0,
             lastKeyCode = -1,
             lastKeyName = "",
             lastBinding = null,

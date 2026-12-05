@@ -22,6 +22,8 @@ import icu.wldwz.gamepadmapper.crossfire.CrossfireSession
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.mapping.ProfileStore
 import icu.wldwz.gamepadmapper.permission.PermissionManager
+import icu.wldwz.gamepadmapper.settings.AppSettings
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * 主界面（需求书 P2-6）：Material 3 三入口。
@@ -39,6 +41,8 @@ class MainActivity : ComponentActivity() {
                     session = app.mappingSession,
                     store = app.profileStore,
                     crossfire = app.crossfireSession,
+                    settings = app.settings,
+                    onUpdateSettings = app::updateSettings,
                 )
             }
         }
@@ -74,6 +78,8 @@ private fun MainScreen(
     session: MappingSession,
     store: ProfileStore,
     crossfire: CrossfireSession,
+    settings: StateFlow<AppSettings>,
+    onUpdateSettings: (AppSettings) -> Unit,
 ) {
     var tab by remember { mutableStateOf(Tab.STATUS) }
 
@@ -92,7 +98,13 @@ private fun MainScreen(
         },
     ) { inner ->
         when (tab) {
-            Tab.STATUS -> StatusScreen(manager, session, Modifier.padding(inner))
+            Tab.STATUS -> StatusScreen(
+                manager = manager,
+                session = session,
+                settings = settings,
+                onUpdateSettings = onUpdateSettings,
+                modifier = Modifier.padding(inner),
+            )
             Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
             Tab.CROSSFIRE -> CrossfireScreen(crossfire, Modifier.padding(inner))
         }

@@ -92,6 +92,12 @@ fun ProfilesScreen(
                 },
                 onEdit = { editing = profile },
                 onEditPolicy = { editingPolicy = profile },
+                onPauseToggle = { enabled ->
+                    // T5（规格二.5）：切换后立即落盘并让会话按新方案生效
+                    // （正在因息屏暂停时，onProfileChanged 会按新配置决定是否解除）
+                    bundle = store.saveProfile(profile.copy(pauseOnScreenOff = enabled))
+                    session.onProfileChanged()
+                },
                 onDelete = {
                     bundle = store.deleteProfile(profile.id)
                     session.onProfileChanged()
@@ -132,6 +138,7 @@ private fun ProfileCard(
     onActivate: () -> Unit,
     onEdit: () -> Unit,
     onEditPolicy: () -> Unit,
+    onPauseToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(Modifier.fillMaxWidth()) {
@@ -167,6 +174,13 @@ private fun ProfileCard(
                 "拦截：$modeName" + if (profile.intercept.interceptHome) " · 含 Home" else "",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // T5：息屏暂停（只停注入、不停捕获，亮屏立即恢复）
+            ToggleRow(
+                label = "息屏时暂停注入",
+                checked = profile.pauseOnScreenOff,
+                onCheckedChange = onPauseToggle,
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

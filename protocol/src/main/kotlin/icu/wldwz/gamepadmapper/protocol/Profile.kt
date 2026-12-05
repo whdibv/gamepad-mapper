@@ -75,6 +75,14 @@ data class MappingProfile(
      * 所以 [ProfileBundle.CURRENT_VERSION] 保持 1，不要为新字段 bump 版本。
      */
     val intercept: InterceptPolicy = InterceptPolicy(),
+    /**
+     * 息屏暂停（T5 新增）。true（默认）：屏幕熄灭时自动暂停注入。
+     *
+     * 暂停语义 = 只停注入、不停捕获（亮屏立即恢复，暂停期间的按键统计照常）。
+     * 与 `intercept` 同理带默认值：旧 JSON（无该字段）解析出 `true`，
+     * 旧 reader 靠 `ignoreUnknownKeys` 忽略它 —— 双向兼容，版本号不 bump。
+     */
+    val pauseOnScreenOff: Boolean = true,
 ) {
     /** 同一 keyCode 只允许一条绑定，后加入的覆盖先前的。 */
     fun upsert(binding: KeyBinding): MappingProfile =

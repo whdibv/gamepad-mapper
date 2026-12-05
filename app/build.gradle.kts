@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    // T5：AppSettings（settings.json 的数据类）声明在 app 模块，@Serializable 需要本模块
+    // 应用序列化插件生成 serializer；此前只有 protocol 模块声明过可序列化类。
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
