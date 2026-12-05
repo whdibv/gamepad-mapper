@@ -1,0 +1,8 @@
+QA 证据 — P0-3.5 未授权态设置页（uiautomator dump 摘录，设备 105）
+时间: 2026-12-05 14:20（deny 后经 HOME→重进触发 ON_RESUME 刷新）
+
+text="悬浮窗权限：未授权"
+text="去授权"
+
+（对照：授权态时同一行显示 text="悬浮窗权限：已授权"，无「去授权」按钮，
+ 见 p02_scroll_test2 时刻之前的 dump 与 p03_overlay_running.png 右上角标共存状态）

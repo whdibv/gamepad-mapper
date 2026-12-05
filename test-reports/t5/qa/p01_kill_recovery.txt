@@ -1,0 +1,39 @@
+QA 独立验收证据 — P0-1 保活与恢复（设备 192.168.0.105:5555，commit 4103384）
+采集人: software-qa-engineer (Edward)  时间: 2026-12-05 13:46
+
+== 场景：监听中（pid 13755，通知「监听中 · T4验证」，独占 GRABBED）强杀进程 ==
+
+13:46:04  su 0 kill -9 13755
+
+杀后立刻连续 3 次轮询（间隔 1s）:
+poll1 t+1s: pid=14069    ← 新进程 1s 内已被系统拉起（START_STICKY）
+poll2 t+2s: pid=14069
+poll3 t+3s: pid=14069
+
+新进程 14069 的 logcat（关键序列，竞态修复路径）:
+12-05 13:46:06.705 14069 I GpmApp          : 已发起档位探测（异步）
+12-05 13:46:06.731 14069 I MappingFgService: 屏幕开关 receiver 已动态注册
+12-05 13:46:06.746 14069 I MappingFgService: 前台服务已创建
+12-05 13:46:06.747 14069 W MappingFgService: 服务被系统回收后重启（intent == null），尝试恢复监听
+12-05 13:46:06.747 14069 I MappingFgService: 档位探测尚未完成，等待探测结果后重试恢复
+12-05 13:46:07.135 14069 I MappingSession  : 监听已启动，档位=ROOT needGrab=true
+12-05 13:46:07.136 14069 I MappingFgService: 档位探测完成后监听已恢复
+
+杀进程 → 恢复监听总耗时 ≈ 1.1s（13:46:06.7 进程起 → 13:46:07.135 监听已启动）。
+未出现「杀一次就丢监听」；未卡在档位 NONE；未出现恢复失败/服务退出。
+
+== 恢复后独占与通知复核 ==
+12-05 13:46:07.673 14069 I GrabController: 选中设备 Xiaomi Joystick (/dev/input/event5)（共扫描到 6 个）
+12-05 13:46:08.649 14069 I RootAdapter   : MSG_STATE(GRABBED) code=0 → SUCCESS
+12-05 13:46:08.650 14069 I GrabController: 独占生效 Xiaomi Joystick (/dev/input/event5)
+通知文案: 监听中 · T4验证
+
+== 通知「停止」按钮（13:49）==
+点击通知 action「停止」（坐标 1104,424）后:
+12-05 13:49:14.555 14069 I MappingFgService: 用户从通知请求停止监听
+12-05 13:49:14.573 14069 I MappingSession  : 监听已停止
+12-05 13:49:14.633 14069 I MappingFgService: 前台服务已销毁（不主动停止监听 —— 会话生命周期归调用方管，规格一.4）
+复核:
+- dumpsys activity services → ServiceRecord 数 = 0（服务销毁）
+- dumpsys window → app 自己的 overlay 窗口消失（仅剩 systemui）
+- 系统为 overlay 发的 AlertWindowNotification 通知 mDeleted=true

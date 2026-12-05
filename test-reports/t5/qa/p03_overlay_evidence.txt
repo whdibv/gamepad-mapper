@@ -1,0 +1,59 @@
+QA 独立验收证据 — P0-3 悬浮窗（穿透 / 防烧屏 / 未授权 / 退出清理）（设备 105，commit 4103384）
+采集人: software-qa-engineer (Edward)  时间: 2026-12-05 13:45–14:22
+
+== 1) 窗口属性（dumpsys window，证据文件 p03_dumpsys_window_full.txt / p03_echopad_overlay_frame.txt）==
+mAttrs={(9,57)(105x49) gr=TOP RIGHT CENTER sim={adjust=pan} ty=APPLICATION_OVERLAY fmt=TRANSLUCENT
+  fl=NOT_FOCUSABLE NOT_TOUCHABLE NOT_TOUCH_MODAL HARDWARE_ACCELERATED
+  pfl=USE_BLAST INSET_PARENT_FRAME_BY_IME}
+- ty=APPLICATION_OVERLAY ✓
+- fl 含 NOT_TOUCHABLE + NOT_FOCUSABLE + NOT_TOUCH_MODAL（与代码 StatusOverlay.kt:137-139 一致）✓
+- 尺寸 105×49px = 60×28dp（density 1.75）✓ 规格 60×28dp
+
+== 2) 穿透（硬约束）实测 ==
+EchoPad 全屏在下层，角标 mFrame=[1806,99][1911,148]（中心 1858,123）。
+对角标中心 input tap 1858 123 →
+EchoPad 收到（证据 p03_passthrough_after_tap.xml）:
+  落点: 1858.0, 81.0   动作: UP
+  DOWN  (1858.0, 81.0) e=31781631 / UP (1858.0, 81.0)（收到事件数 2）
+  （81 = 123 - EchoPad 窗口顶 42，坐标自洽）
+tap 后角标窗口仍在（Window{243f49e ...} appop=SYSTEM_ALERT_WINDOW）。
+→ 点击穿透到下层、角标不吃事件、也不消失：PASS。
+
+== 3) 防烧屏位移（8 个样本，跨 ~30 分钟，全部在半径圆内）==
+半径 = 8dp × 1.75 = 14px；基准（右上）: frame_left = 1794 - dx → dx = left-1794；frame_top = 105 + dy → dy = top-105
+时间     mFrame(left,top)         (dx,dy)          |offset|
+13:49    mAttrs x=33,y=57          (-12,-6)         13.4px ✓
+13:50    mAttrs x=14,y=52          (7,-11)          13.0px ✓
+13:53    mAttrs x=24,y=76          (-3,13)          13.3px ✓
+14:15    mAttrs x=34,y=63          (-13,0)          13.0px ✓
+14:17    mAttrs x=9,y=57           (12,-6)          13.4px ✓
+14:15:47 mFrame=[1781,109]         (-13,4)          13.6px ✓（frame A，date=14:15:47）
+14:17    mFrame=[1806,99]          (12,-6)          13.4px ✓
+14:21:45 mFrame=[1807,105]         (13,0)           13.0px ✓（frame B，距 A ≈5min58s ≥2min）
+A→B 中心位移 26.4px ≈ 2×半径（相位差≈半圈，约束「单点偏移≤半径」两侧均满足）。
+全部样本 |offset| ≤ 14px = 8dp 半径约束 ✓。纯函数侧另有 7 例 BurnInOffsetTest 单测钉死。
+
+== 4) 未授权路径（cmd appops set ... SYSTEM_ALERT_WINDOW deny）==
+停止监听后 deny → 再开始监听:
+- 会话正常启动: 监听已启动，档位=ROOT（App 不崩，无 FATAL）
+- 只打一条日志: I StatusOverlay: 未授予悬浮窗权限（SYSTEM_ALERT_WINDOW），角标不显示；可在设置页跳转授权
+  （重复 show 不再刷屏 —— permissionWarned 去重生效）
+- dumpsys window: 无 app 的 overlay 窗口（正确不显示）
+设置页: 权限行显示「悬浮窗权限：未授权」+「去授权」按钮；
+HOME→重进（ON_RESUME）后文案即时刷新为「未授权」（证据 p03_unauthorized_ui.txt）。
+恢复 allow 后 pause/resume 触发一次 show → 角标重新出现（mFrame=[1807,105]）。
+
+== 5) 退出清理（两处独立验证）==
+a) 通知「停止」按钮停 session（13:49）→ overlay 窗口消失，
+   系统 AlertWindowNotification 通道 mDeleted=true（见 p01_kill_recovery.txt）。
+b) 状态页「停止监听」（14:17）→ dumpsys: NO overlay window（clean）。
+两处均无窗口残留。
+
+== 6) 状态色（截图证据）==
+p03_overlay_running.png: 绿点 + 「● 运行」
+p03_overlay_paused.png : 琥珀点 + 「● 暂停」（息屏暂停态，截图时系统时间 2:22 为模拟器时钟显示）
+
+== 观察项（非缺陷）==
+基准点含状态栏高度后，WindowManager 又以状态栏下方的 containing frame（top=42）为锚，
+最终 top = 42 + (inset42+margin7+radius14) = 105px，状态栏高度被计了两次 ——
+角标比规格意图低 ~42px，纯视觉偏差，不会顶进状态栏、不影响任何功能。

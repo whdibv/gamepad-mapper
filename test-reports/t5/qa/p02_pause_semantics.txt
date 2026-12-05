@@ -1,0 +1,64 @@
+QA 独立验收证据 — P0-2 息屏暂停两态 + 互射语义（设备 105 / 106，commit 4103384）
+采集人: software-qa-engineer (Edward)  时间: 2026-12-05 13:50–14:12
+
+说明：MuMu 无法真实息屏（mWakefulness 恒 Awake）。息屏/亮屏用
+  su 0 am broadcast -a android.intent.action.SCREEN_OFF / SCREEN_ON
+打到 App 动态注册的 receiver（与真实息屏同一代码路径：registerScreenReceiver）。
+PowerManager/Doze 层未覆盖，真机需补按 POWER 键验证。
+
+== 1) 默认开（pauseOnScreenOff=true）：SCREEN_OFF → 暂停 ==
+13:50:33.896 I MappingSession: 已暂停：息屏（只停注入，捕获与互射照常）
+通知文案变为: 已暂停（息屏）
+
+== 2) SCREEN_ON → 恢复 ==
+13:50:49.350 I MappingSession: 已恢复注入
+通知文案恢复: 监听中 · T4验证
+
+== 3) 暂停期间真实按键被跳过并计数（sendevent 注入真实 evdev 键 BTN_EAST/BUTTON_B ×3）==
+13:51:59.694 D MappingSession: 暂停中跳过注入 keyCode=97 action=0
+13:51:59.930 D MappingSession: 暂停中跳过注入 keyCode=97 action=1
+13:52:01.138 D MappingSession: 暂停中跳过注入 keyCode=97 action=0
+13:52:01.394 D MappingSession: 暂停中跳过注入 keyCode=97 action=1
+13:52:02.675 D MappingSession: 暂停中跳过注入 keyCode=97 action=0
+13:52:02.966 D MappingSession: 暂停中跳过注入 keyCode=97 action=1
+状态页实测显示: 「暂停期间已跳过注入 6 次」（DOWN+UP 各计一次 → 6，与日志一致）
+（p02_status_after_resume.xml 证据: text="暂停期间已跳过注入 6 次"）
+
+== 4) 恢复后注入链路真恢复（EchoPad 落地）==
+恢复后 sendevent BTN_EAST 一次 → EchoPad 实测:
+  落点: 480.0, 768.0   动作: UP
+  最近一次端到端: 3ms   收到事件数: 2
+（480=0.25×1920、768=0.75×1024，与方案绑定 B→(0.25,0.75) 一致；
+ 证据文件 p02_echopad_after_inject.xml）
+
+== 5) 关掉方案开关: 息屏不暂停（UI 开关「息屏时暂停注入」OFF，JSON 落盘 pauseOnScreenOff=false）==
+14:00:36.994 D MappingFgService: 息屏：当前方案 pauseOnScreenOff=false，不暂停
+通知文案保持: 监听中 · T4验证（未暂停）
+且息屏状态下真实按键照常注入: route=MAPPED keyCode=97（0 条「暂停中跳过」）
+→ 配置即时生效（同一进程同一会话，未重启 App）。
+之后把开关切回 true，JSON 复核 "pauseOnScreenOff": true。
+
+== 6) 互射语义（用户拍板: 息屏暂停只停本机注入，转发继续、对端照常注入）==
+前提: 105=发送端 / 106=接收端 UDP 已连接（105 状态卡「已连接 · FIX-B」）。
+105 SCREEN_OFF 暂停后，从 105 用 sendevent 发 BTN_EAST ×2:
+
+105（本机已暂停）:
+  暂停中跳过注入 keyCode=97 action=0/1   ×4（本机注入确实停了）
+  [local→peer] keyCode=97 down=true/false ×4（转发照常）
+106（对端照常注入）:
+  14:12:02.020 I CrossfireSession: [remote→inject] keyCode=97 down=true  ok=true tier=ROOT
+  14:12:02.271 I CrossfireSession: [remote→inject] keyCode=97 down=false ok=true tier=ROOT
+  14:12:03.183 I CrossfireSession: [remote→inject] keyCode=97 down=true  ok=true tier=ROOT
+  14:12:03.434 I CrossfireSession: [remote→inject] keyCode=97 down=false ok=true tier=ROOT
+→ 本机暂停 + 对端仍收到并注入 = 预期行为（用户确认过的语义，非遗留缺陷）。
+
+== 7) 通知三态全记录 ==
+监听中:            监听中 · T4验证
+暂停中:            已暂停（息屏）
+互射已连接:        监听中 · T4验证 · 互射:已连接
+暂停+互射已连接:   已暂停（息屏） · 互射:已连接
+
+== 备注（测试过程发现，非 T5 缺陷）==
+互射两侧若启动时间相差 > ~15s（5 次重连耗尽），后连的一方握手超时
+「握手超时：3000ms 内未收到对端 HELLO」。先连的一端监听也会随之停止。
+操作上需两侧几乎同时点「连接」（本次 14:11:04/14:11:08 成功）。属 T4 既有行为。
