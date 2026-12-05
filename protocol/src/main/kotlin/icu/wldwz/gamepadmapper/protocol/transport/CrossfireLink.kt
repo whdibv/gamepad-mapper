@@ -86,6 +86,14 @@ class CrossfireLink(
     private val pollIntervalMs: Long =
         (config.heartbeatIntervalMs / 2).coerceIn(MIN_POLL_MS, MAX_POLL_MS)
 
+    /**
+     * 本会话的 HELLO 帧（含**已校验过的同一份配对码**）。
+     *
+     * 进入 CONNECTED 后的补发一律**原样复用**这个对象：
+     * 既不重新生成码（不会把已连接的对端踢掉），seq 也保持不变（UDP 弱去重按 seq 生效）。
+     */
+    private var sessionHello: Message? = null
+
     /** 当前状态快照（非 Flow 访问，便于日志）。 */
     val currentState: ConnectionState get() = _state.value
 
@@ -267,7 +275,8 @@ class CrossfireLink(
             pairingCode = config.pairingCode,
         )
         val hello = Message(MsgType.HELLO, nextSeq(), local.toBytes())
-        ch.send(hello)
+        sessionHello = hello
+        sendHello(hello)
 
         val peer = awaitPeerHello(ch, hello)
         // 版本/角色/配对码不合 = 配置或安全问题，重连没有意义 → Fatal
@@ -305,7 +314,7 @@ class CrossfireLink(
 
                 ReceiveResult.NoData -> {
                     if (now - lastHelloAt >= config.heartbeatIntervalMs) {
-                        ch.send(hello)
+                        sendHello(hello)
                         lastHelloAt = now
                     }
                 }
@@ -324,18 +333,39 @@ class CrossfireLink(
         var lastHeartbeatAt = 0L
         var lastSeq = Int.MIN_VALUE
 
+        // ---- UDP 握手补发的窗口（D-T4-UDP-1）----
+        // 进入 CONNECTED 后仍短暂发 HELLO：晚 bind / 重连窗口内漏掉首轮 HELLO 的对端
+        // 只有收到我们的 HELLO 才能完成握手，否则它会一直 HANDSHAKING，而我们已经"假连接"。
+        val connectedAt = clock.nowMs()
+        var lastHelloAt = connectedAt
+        var helloBoostLeft = HELLO_BOOST_COUNT
+
         while (running) {
             val result = ch.receive()
 
             if (result is ReceiveResult.Frame) {
-                lastReceivedAt = clock.nowMs()
+                val now = clock.nowMs()
+                lastReceivedAt = now
                 val message = result.message
-                // UDP 弱去重：只丢"紧接着重复的同一个 seq"，不做重排序
-                val duplicate = config.transport == TransportKind.UDP && message.seq == lastSeq
+                // UDP 弱去重：只丢"紧接着重复的同一个 seq"，不做重排序。
+                // **HELLO 例外**：晚 bind 的对端会重发同一个 HELLO 对象（seq 不变），
+                // 若这里把重复 HELLO 当成重复帧丢掉，我们就永远不会回发，缺陷依旧。
+                val duplicate = config.transport == TransportKind.UDP &&
+                    message.seq == lastSeq &&
+                    message.type != MsgType.HELLO
                 lastSeq = message.seq
                 if (duplicate) {
                     _stats.update { it.copy(droppedFrames = it.droppedFrames + 1) }
                 } else {
+                    // 对端还在握手期？回一条自己的 HELLO 帮它完成（UDP 专用、有节流与窗口）。
+                    if (config.transport == TransportKind.UDP &&
+                        message.type == MsgType.HELLO &&
+                        now - connectedAt <= HELLO_REPLY_WINDOW_MS &&
+                        now - lastHelloAt >= HELLO_REPLY_THROTTLE_MS
+                    ) {
+                        val hello = sessionHello
+                        if (hello != null && sendHello(hello)) lastHelloAt = now
+                    }
                     handle(message)
                 }
                 continue
@@ -370,7 +400,27 @@ class CrossfireLink(
                 ch.send(Message(MsgType.HEARTBEAT, nextSeq()))
                 lastHeartbeatAt = now
             }
+            // 额外保险：主动补发 3 个心跳周期的 HELLO，覆盖对端首轮全丢的情况。
+            // 与上面的"收到 HELLO 才回"共用 lastHelloAt 节流，因此不会形成风暴。
+            if (config.transport == TransportKind.UDP &&
+                helloBoostLeft > 0 &&
+                now - connectedAt <= HELLO_REPLY_WINDOW_MS &&
+                now - lastHelloAt >= config.heartbeatIntervalMs
+            ) {
+                val hello = sessionHello
+                if (hello != null && sendHello(hello)) {
+                    lastHelloAt = now
+                    helloBoostLeft--
+                }
+            }
         }
+    }
+
+    /** 统一发 HELLO 并计数：补发必须走这里，便于单测断言"有上限、不成风暴"。 */
+    private fun sendHello(hello: Message): Boolean {
+        val sent = writeFrame(hello)
+        if (sent) _stats.update { it.copy(sentHellos = it.sentHellos + 1) }
+        return sent
     }
 
     private fun handle(message: Message) {
@@ -378,7 +428,14 @@ class CrossfireLink(
             MsgType.HEARTBEAT, MsgType.ACK -> Unit
 
             MsgType.HELLO -> HelloPayload.fromBytes(message.payload)?.let { peer ->
-                _stats.update { it.copy(peerName = peer.deviceName, peerRole = peer.role) }
+                // 只更新展示信息，**不改状态**：重复 HELLO 绝不能把 CONNECTED 拖回 HANDSHAKING
+                _stats.update {
+                    it.copy(
+                        peerName = peer.deviceName,
+                        peerRole = peer.role,
+                        receivedHellos = it.receivedHellos + 1,
+                    )
+                }
             }
 
             MsgType.KEY -> {
@@ -460,6 +517,15 @@ class CrossfireLink(
 
         /** 测试包负载：seq i32 + 发送时刻 i64。 */
         const val TEST_PAYLOAD_SIZE = 12
+
+        /** UDP 收到 HELLO 后的回发节流：500ms 内不重复回，防 ping-pong 风暴。 */
+        const val HELLO_REPLY_THROTTLE_MS = 500L
+
+        /** 只在进入 CONNECTED 后前 5 秒内补发 HELLO，窗口一过彻底安静。 */
+        const val HELLO_REPLY_WINDOW_MS = 5000L
+
+        /** 进 CONNECTED 后按心跳周期主动补发的 HELLO 次数（额外保险）。 */
+        const val HELLO_BOOST_COUNT = 3
     }
 }
 

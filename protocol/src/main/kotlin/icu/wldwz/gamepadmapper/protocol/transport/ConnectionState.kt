@@ -93,6 +93,14 @@ data class LinkStats(
     val receivedTests: Int = 0,
     /** 最近一个收到的测试包里的序号（-1 表示还没收到过）。 */
     val lastTestSeq: Int = -1,
+    /**
+     * 发出过的 HELLO 帧数（含握手首发、握手重发、UDP 握手补发）。
+     *
+     * 用来在单测里钉住"补发有上限、不会 ping-pong 风暴"这条约束。
+     */
+    val sentHellos: Int = 0,
+    /** 收到过的 HELLO 帧数。 */
+    val receivedHellos: Int = 0,
     val reconnectCount: Int = 0,
     /** 被丢弃的坏包 / 重复包数（UDP 专用语义；TCP 上出现即说明协议有问题）。 */
     val droppedFrames: Int = 0,

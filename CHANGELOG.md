@@ -65,13 +65,23 @@
 - **T4 协议编解码**：`protocol` 模块的消息编解码（magic/version/type/seq/payloadLen/CRC-8）、`KeyPayload` / `TouchPayload`，Android 与 PC 端共用（传输层见上方 T4 条目）。
 - **T6 界面骨架**：Material 3 三入口（状态 / 映射方案 / 多端互射），状态页显示手柄信息、权限档位徽标与探测顺序。
 - **T5 前台服务骨架**：`MappingForegroundService`（`specialUse` 类型）。
-- **单元测试**：`app` 228 项 + `protocol` 130 项。T4 第一步新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
+- **单元测试**：`app` 228 项 + `protocol` 137 项。T4 第一步新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
   握手版本拒绝、心跳超时、真实 socket 100 条往返、断开后 3 秒内重连、UDP 坏包与重复包）与 `app` 23 项（互射文案诚实性、
   接收事件→注入转换、配置持久化与损坏回落）；第二步再新增 `protocol` 29 项（发现编解码/广播地址/去重/真实 UDP 应答、
-  配对码正确/错误/空码/旧格式、测试包不进注入路径）与 `app` 5 项（测试包与按键分列、配对码生成）。
+  配对码正确/错误/空码/旧格式、测试包不进注入路径）与 `app` 5 项（测试包与按键分列、配对码生成）；
+  D-T4-UDP-1 修复另加 `protocol` 5 项与 QA 的 2 项双链路回归。
 - **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）、`test-reports/t4/REPORT.md`（互射设备侧取证）。
 
 ### Fixed
+
+- **D-T4-UDP-1 UDP 晚 bind 造成"假连接"**：原先任一端进入 `CONNECTED` 后就不再发 `HELLO`，
+  晚 bind / 重连窗口内漏掉首轮 `HELLO` 的对端会永远卡在 `HANDSHAKING` → 超时重连，
+  而先连上的一端显示"已连接"却收不到任何按键。修法：`serve()` 收到 `HELLO` 时回发自己的 `HELLO`
+  （500ms 节流、仅 CONNECTED 后 5 秒窗口内），并在窗口内按心跳周期**主动补发 3 次**；
+  补发原样复用握手时那份含已校验配对码的 `HELLO`，不重新生成、不二次校验；
+  UDP 弱去重对 `HELLO` 例外（对端重发同一 seq 不能被吞掉）；全部逻辑仅 UDP 生效，
+  `handle(HELLO)` 只改展示信息不回退状态。新增 5 项护栏单测（HELLO 上限/配对码原样保留/
+  重复 HELLO 幂等/TCP 不受影响/晚 bind 两端都连上），QA 的 `UdpDualLinkTest` 两条全绿。
 
 - **Home 键码写错（0x172 → 0xAC）**：`KEY_HOMEPAGE = 172 = 0xAC`，原先两处都写成 `0x172`(=370，不存在的键码)。因为解析表与映射表用的是同一个错值，文本路径自洽能跑；但独占通道读的是数值 evCode，`map(172)` 返回 null 会 100% 漏报 Home。
 - **回注事件 `deviceId` 必须是 -1**：默认构造器给 `deviceId=0`，不对应任何已注册设备，`PhoneWindowManager` 静默丢弃 → "未拦截键回注"整体无效且日志全绿。改用 `KeyCharacterMap.VIRTUAL_KEYBOARD`。

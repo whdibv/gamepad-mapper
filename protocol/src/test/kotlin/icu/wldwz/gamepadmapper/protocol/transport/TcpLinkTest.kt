@@ -185,8 +185,20 @@ class TcpLinkTest {
                 waitUntil(1000) { link.state.value is ConnectionState.CONNECTING },
             )
 
-            // 用真实 socket 当"发送端"连进来，走完整握手
-            java.net.Socket("127.0.0.1", port).use { socket ->
+            // 用真实 socket 当"发送端"连进来，走完整握手。
+            // CONNECTING 是在 bind 之前发布的，所以这里要等端口真的开始监听：
+            // 这是测试脚手架的启动竞态，不是被测行为，重试连接不算放宽断言。
+            var dialer: java.net.Socket? = null
+            val dialDeadline = System.currentTimeMillis() + 2000
+            while (dialer == null && System.currentTimeMillis() < dialDeadline) {
+                try {
+                    dialer = java.net.Socket("127.0.0.1", port)
+                } catch (e: java.net.ConnectException) {
+                    Thread.sleep(20)
+                }
+            }
+            assertNotNull("监听端口应在 2 秒内开始接受连接", dialer)
+            dialer!!.use { socket ->
                 socket.soTimeout = 1000
                 val out = socket.getOutputStream()
                 out.write(
