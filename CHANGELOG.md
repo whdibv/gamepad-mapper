@@ -64,6 +64,12 @@
   - `InputInjectorService`：shell 进程内的注入实现，含 `getevent -lt` 事件流解析与 `input` 命令降级。
 - **T4 协议编解码**：`protocol` 模块的消息编解码（magic/version/type/seq/payloadLen/CRC-8）、`KeyPayload` / `TouchPayload`，Android 与 PC 端共用（传输层见上方 T4 条目）。
 - **T6 界面骨架**：Material 3 三入口（状态 / 映射方案 / 多端互射），状态页显示手柄信息、权限档位徽标与探测顺序。
+- **T5 前台服务保活 + 息屏暂停 + 状态悬浮窗**：
+  - `MappingForegroundService` 重写为 `LifecycleService`：随 `session.start()/stop()` 启停，通知文案反映真实状态（`监听中 · 方案名` / `已暂停（息屏）` / 附加 `互射:已连接`），通知带「停止」按钮。
+  - **被杀恢复**：`START_STICKY` 重启（`intent == null`）后等待档位探测结果再恢复监听（上限 15s），修复"杀一次进程就永久丢监听"的探测竞态；探测期间用户点停止会被正确取消。
+  - **息屏暂停（方案级可配置）**：`MappingProfile.pauseOnScreenOff`（默认 true，旧 JSON 兼容）。SCREEN_OFF 暂停、SCREEN_ON 恢复；**暂停只停注入不停捕获**（`pausedSkippedCount` 计数），亮屏即时恢复且暂停期间日志可诊断。已确认语义：本机息屏暂停**不影响互射转发**，对端照常注入（双机当键位扩展、轮流接手的场景）。
+  - **状态悬浮角标 + 防烧屏**：`TYPE_APPLICATION_OVERLAY` + `FLAG_NOT_TOUCHABLE`（纯展示、点击穿透，实测下层能收到事件）；`burnInOffset` 60 秒圆轨迹游走（位移 ≤ 8dp 半径），避免角标长时间钉在同一像素烧屏；`SYSTEM_ALERT_WINDOW` 未授权时静默不显示，设置页有授权引导；退出时移除。
+  - `settings.json`（照 `CrossfireConfigStore` 模式）存悬浮窗开关与角标方位。
 - **T5 前台服务骨架**：`MappingForegroundService`（`specialUse` 类型）。
 - **单元测试**：`app` 228 项 + `protocol` 137 项。T4 第一步新增 `protocol` 86 项（分帧半包/粘包/垃圾前缀/超长 payload、
   握手版本拒绝、心跳超时、真实 socket 100 条往返、断开后 3 秒内重连、UDP 坏包与重复包）与 `app` 23 项（互射文案诚实性、
@@ -73,6 +79,9 @@
 - **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）、`test-reports/t4/REPORT.md`（互射设备侧取证）。
 
 ### Fixed
+
+- **前台服务被杀后永久丢监听**：`START_STICKY` 重启时档位探测尚未完成（`tier=NONE`），直接 `start()` 会优雅退出——杀一次进程监听就没了。改为等待探测结果（上限 15s）后重试恢复。
+- **app 模块缺序列化插件**：`AppSettings` 是 app 模块首个 `@Serializable` 类，缺插件时 `settings.json` 静默保存失败（不报错但配置存不下来）。
 
 - **D-T4-UDP-1 UDP 晚 bind 造成"假连接"**：原先任一端进入 `CONNECTED` 后就不再发 `HELLO`，
   晚 bind / 重连窗口内漏掉首轮 `HELLO` 的对端会永远卡在 `HANDSHAKING` → 超时重连，
