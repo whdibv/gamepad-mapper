@@ -1,0 +1,9 @@
+# A（发送端 192.168.0.105 / UDP）
+12-05 11:25:40.364 10341 10811 D MappingSession: route=MAPPED keyCode=97 action=0 exclusive=true
+12-05 11:25:40.367 10341 10862 D CrossfireSession: [local→peer] keyCode=97 down=true
+12-05 11:25:41.328 10341 10811 D MappingSession: route=MAPPED keyCode=97 action=1 exclusive=true
+12-05 11:25:41.329 10341 10862 D CrossfireSession: [local→peer] keyCode=97 down=false
+
+# B（接收端 192.168.0.106 / UDP）
+12-05 11:25:38.695 10017 10477 I CrossfireSession: [remote→inject] keyCode=97 down=true ok=true tier=ROOT
+12-05 11:25:39.648 10017 10477 I CrossfireSession: [remote→inject] keyCode=97 down=false ok=true tier=ROOT
