@@ -589,19 +589,9 @@ class EvdevEventPump(
             }
 
             val total = carry + read
-            var offset = 0
             val now = android.os.SystemClock.uptimeMillis()
-            while (offset + eventSize <= total) {
-                val base = offset + typeOffset
-                // 小端：evdev 上报的是本机字节序，Android 目标平台均为小端
-                val type = (buffer[base].toInt() and 0xFF) or ((buffer[base + 1].toInt() and 0xFF) shl 8)
-                val code = (buffer[base + 2].toInt() and 0xFF) or ((buffer[base + 3].toInt() and 0xFF) shl 8)
-                val value = (buffer[base + 4].toInt() and 0xFF) or
-                    ((buffer[base + 5].toInt() and 0xFF) shl 8) or
-                    ((buffer[base + 6].toInt() and 0xFF) shl 16) or
-                    ((buffer[base + 7].toInt() and 0xFF) shl 24)
+            val offset = decodeEvents(buffer, total, eventSize, typeOffset) { type, code, value ->
                 onEvent(type, code, value, now)
-                offset += eventSize
             }
             // 把半截事件搬到缓冲区头部，等下一次 read 补齐
             carry = total - offset
@@ -615,5 +605,35 @@ class EvdevEventPump(
         private const val TAG = "EvdevEventPump"
         private const val POLL_TIMEOUT_MS = 200
         private const val READ_BATCH = 64
+
+        /**
+         * 把缓冲区里前 [total] 字节中的完整事件逐条解出并回调，返回已消费的字节数。
+         *
+         * 字段布局（小端）：`type u16 | code u16 | value i32`，位于每个事件末尾的
+         * `typeOffset` 处；不足一个事件的尾巴不消费，由调用方搬到缓冲区头部等下次 read 补齐。
+         * 抽成纯函数只为让 JVM 单测直接覆盖解码/进位逻辑，行为与原内联循环等价。
+         */
+        internal fun decodeEvents(
+            buffer: ByteArray,
+            total: Int,
+            eventSize: Int,
+            typeOffset: Int,
+            onEvent: (evType: Int, evCode: Int, evValue: Int) -> Unit,
+        ): Int {
+            var offset = 0
+            while (offset + eventSize <= total) {
+                val base = offset + typeOffset
+                // 小端：evdev 上报的是本机字节序，Android 目标平台均为小端
+                val type = (buffer[base].toInt() and 0xFF) or ((buffer[base + 1].toInt() and 0xFF) shl 8)
+                val code = (buffer[base + 2].toInt() and 0xFF) or ((buffer[base + 3].toInt() and 0xFF) shl 8)
+                val value = (buffer[base + 4].toInt() and 0xFF) or
+                    ((buffer[base + 5].toInt() and 0xFF) shl 8) or
+                    ((buffer[base + 6].toInt() and 0xFF) shl 16) or
+                    ((buffer[base + 7].toInt() and 0xFF) shl 24)
+                onEvent(type, code, value)
+                offset += eventSize
+            }
+            return offset
+        }
     }
 }

@@ -34,6 +34,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 class RootAdapter(
     private val context: Context? = null,
     private val suPath: String = "su",
+    /**
+     * 进程执行入口，默认走 [Runtime.getRuntime]；抽成构造参数只为一处可注入的测试缝
+     * （单测环境没有 su，su 分支的成功/超时路径必须靠假进程覆盖），不改变任何对外行为。
+     */
+    private val exec: (Array<String>) -> Process = { Runtime.getRuntime().exec(it) },
 ) : PermissionAdapter, ExclusiveGrabber {
 
     private val tag = "RootAdapter"
@@ -92,7 +97,7 @@ class RootAdapter(
      * 实机上没有 su，进程直接 exec 失败返回 false。
      */
     fun checkSu(timeoutMs: Long = SU_PROBE_TIMEOUT_MS): Boolean = try {
-        val p = Runtime.getRuntime().exec(arrayOf(suPath, "-c", "id"))
+        val p = exec(arrayOf(suPath, "-c", "id"))
         val out = BufferedReader(InputStreamReader(p.inputStream)).readText()
         if (!p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)) {
             Log.w(tag, "su probe timed out after ${timeoutMs}ms（可能正在等待授权弹窗）")
@@ -324,7 +329,7 @@ class RootAdapter(
         val cmd = "CLASSPATH=$apkPath app_process /system/bin " +
             "${RootInjectorMain::class.java.name} $cmdName $eventName"
         val process = try {
-            Runtime.getRuntime().exec(arrayOf(suPath, "-c", cmd))
+            exec(arrayOf(suPath, "-c", cmd))
         } catch (t: Throwable) {
             Log.w(tag, "拉起常驻注入进程失败", t)
             runCatching { cmdServer.close() }
@@ -518,7 +523,7 @@ class RootAdapter(
     // ------------------------------------------------------------ shell
 
     override fun execShell(cmd: String): String? = try {
-        val p = Runtime.getRuntime().exec(arrayOf(suPath, "-c", cmd))
+        val p = exec(arrayOf(suPath, "-c", cmd))
         val out = BufferedReader(InputStreamReader(p.inputStream)).readText()
         p.waitFor()
         out
@@ -542,7 +547,7 @@ class RootAdapter(
     private fun startGetEventCapture() {
         if (!capturing.compareAndSet(false, true)) return
         val p = try {
-            Runtime.getRuntime().exec(arrayOf(suPath, "-c", "getevent -lt"))
+            exec(arrayOf(suPath, "-c", "getevent -lt"))
         } catch (t: Throwable) {
             Log.w(tag, "getevent start failed", t)
             capturing.set(false)

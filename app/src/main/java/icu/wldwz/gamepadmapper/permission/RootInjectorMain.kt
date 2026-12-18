@@ -130,8 +130,26 @@ object RootInjectorMain {
     private var grabberRef: Grabber? = null
 
     private fun serve(client: LocalSocket, injector: Injector, grabber: Grabber) {
-        val input = DataInputStream(client.inputStream.buffered())
-        val output = DataOutputStream(client.outputStream.buffered())
+        serve(
+            input = DataInputStream(client.inputStream.buffered()),
+            output = DataOutputStream(client.outputStream.buffered()),
+            injector = injector,
+            grabber = grabber,
+        )
+    }
+
+    /**
+     * 命令循环本体：只依赖输入/输出流。
+     *
+     * 与 [serve]（从 [LocalSocket] 取流）拆开是为了让单测能直接驱动全部命令分支；
+     * 行为与拆分前逐行等价（先回 HELLO，再逐条读命令字并回 1 字节）。
+     */
+    internal fun serve(
+        input: DataInputStream,
+        output: DataOutputStream,
+        injector: Injector,
+        grabber: Grabber,
+    ) {
         output.writeByte(HELLO)
         output.flush()
 
@@ -210,7 +228,7 @@ object RootInjectorMain {
      * 线程模型：`grab()` 在命令线程上完成 open+ioctl（毫秒级），随后起读线程；
      * `ungrab()` 可从任意线程调用（命令线程 / 看门狗 / 读线程自身）。
      */
-    private class Grabber(
+    internal class Grabber(
         private val eventOut: DataOutputStream?,
         private val onDied: (String) -> Unit,
     ) {
@@ -390,7 +408,7 @@ object RootInjectorMain {
     // ------------------------------------------------------------ 注入
 
     /** 反射封装。进程已经以 root 运行，具备 INJECT_EVENTS 权限。 */
-    private class Injector {
+    internal class Injector {
         private val manager: Any? = runCatching {
             Class.forName("android.hardware.input.InputManager")
                 .getMethod("getInstance")
