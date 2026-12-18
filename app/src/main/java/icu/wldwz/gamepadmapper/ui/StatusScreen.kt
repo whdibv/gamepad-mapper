@@ -39,6 +39,7 @@ import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.permission.PermissionManager
 import icu.wldwz.gamepadmapper.permission.PermissionTier
+import icu.wldwz.gamepadmapper.permission.ShizukuState
 import icu.wldwz.gamepadmapper.settings.AppSettings
 import kotlinx.coroutines.flow.StateFlow
 
@@ -58,6 +59,7 @@ fun StatusScreen(
     modifier: Modifier = Modifier,
 ) {
     val tier by manager.tier.collectAsState()
+    val shizukuState by manager.shizukuState.collectAsState()
     val state by session.state.collectAsState()
     val context = LocalContext.current
 
@@ -85,6 +87,27 @@ fun StatusScreen(
                     AssistChip(onClick = {}, label = { Text(tier.label) })
                 }
                 Text(tier.description, style = MaterialTheme.typography.bodyMedium)
+                // T7 门禁⑥：Shizuku 三态提示与授权申请入口（实机唯一授权路径）
+                when (shizukuState) {
+                    ShizukuState.NEED_PERMISSION -> {
+                        Button(onClick = { manager.requestShizukuPermission() }) {
+                            Text("申请 Shizuku 权限")
+                        }
+                        Text(
+                            "授权后将以 Shizuku 档位运行（优于 Root）",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ShizukuState.NOT_RUNNING -> {
+                        Text(
+                            "未检测到 Shizuku，激活后可免 Root 运行",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    ShizukuState.READY -> Unit
+                }
                 if (!tier.canInject) {
                     Text(
                         "当前档位无法注入触摸事件，请激活 Shizuku 或开启无障碍服务。",

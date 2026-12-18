@@ -9,7 +9,25 @@ import android.util.Log
 import android.view.KeyEvent
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+
+/**
+ * Shizuku 授权申请通道（T7 门禁⑥）。
+ *
+ * [PermissionManager] 在 [ShizukuState.NEED_PERMISSION] 时通过本接口发起系统授权框；
+ * 抽成接口是为了让权限管理器的单测不触碰 Shizuku 静态 API。
+ */
+interface ShizukuPermissionRequester {
+    /**
+     * 申请权限并绑定 shell 进程服务；同步等待最多 [timeoutMs] 毫秒。
+     *
+     * - 未授权：调 `Shizuku.requestPermission` 弹授权框并立即返回 false，
+     *   结果经 `onPermissionResult` 回调异步通知；
+     * - 已授权：直接绑定 UserService，返回是否绑定成功。
+     */
+    fun requestAndBind(timeoutMs: Long = 3000): Boolean
+}
 
 /**
  * 实机唯一授权路径（需求书 2.1）。
@@ -24,7 +42,9 @@ import java.util.concurrent.TimeUnit
  */
 class ShizukuAdapter(
     private val context: Context,
-) : PermissionAdapter, ExclusiveGrabber {
+    /** 授权结果回调：true=已允许（已尝试 bind UserService），false=被拒绝。 */
+    private val onPermissionResult: ((granted: Boolean) -> Unit)? = null,
+) : PermissionAdapter, ExclusiveGrabber, ShizukuPermissionRequester {
 
     private val tag = "ShizukuAdapter"
 
@@ -63,11 +83,19 @@ class ShizukuAdapter(
     }
 
     private val permissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-        if (requestCode == REQUEST_CODE && grantResult == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode != REQUEST_CODE) return@OnRequestPermissionResultListener
+        if (grantResult == PackageManager.PERMISSION_GRANTED) {
             Log.i(tag, "Shizuku permission granted")
-            bindService()
+            // 回调经 Shizuku 的 MAIN_HANDLER 派发在主线程：bindService 要等 UserService
+            // 连接（最长 3s），不能卡主线程 —— 放后台线程绑定，完成后再通知 PermissionManager。
+            bindExecutor.execute {
+                val boundOk = runCatching { bindService() }.getOrDefault(false)
+                Log.i(tag, "Shizuku permission granted, bindUserService=$boundOk")
+                runCatching { onPermissionResult?.invoke(true) }
+            }
         } else {
             Log.w(tag, "Shizuku permission denied (grantResult=$grantResult)")
+            runCatching { onPermissionResult?.invoke(false) }
         }
     }
 
@@ -78,8 +106,13 @@ class ShizukuAdapter(
     override fun isAvailable(): Boolean =
         injector != null && bound && runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
-    /** 申请权限并绑定 shell 进程服务；同步等待最多 [timeoutMs] 毫秒。 */
-    fun requestAndBind(timeoutMs: Long = 3000): Boolean {
+    /**
+     * 申请权限并绑定 shell 进程服务；同步等待最多 [timeoutMs] 毫秒。
+     *
+     * 实现 [ShizukuPermissionRequester]：未授权时弹授权框并返回 false，
+     * 结果经 [onPermissionResult] 异步回调；已授权时直接 bind。
+     */
+    override fun requestAndBind(timeoutMs: Long): Boolean {
         if (!runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
             Log.w(tag, "Shizuku binder not alive")
             return false
@@ -273,5 +306,11 @@ class ShizukuAdapter(
 
         /** 与 IInputInjector.aidl 的方法集同步递增（T3 = 2）。 */
         private const val USER_SERVICE_VERSION = 2
+
+        /** 授权回调里的 bind 不占主线程（Shizuku 回调在 MAIN_HANDLER 上派发）。 */
+        private val bindExecutor: java.util.concurrent.ExecutorService =
+            Executors.newSingleThreadExecutor { r ->
+                Thread(r, "gpm-shizuku-bind").apply { isDaemon = true }
+            }
     }
 }

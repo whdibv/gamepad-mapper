@@ -1,12 +1,12 @@
 package icu.wldwz.gamepadmapper.permission
 
 import android.content.Context
-import io.mockk.every
+import android.view.KeyEvent
 import io.mockk.mockk
-import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -16,6 +16,7 @@ import org.junit.Test
  *
  * 覆盖三种实现各自的分支：Shizuku / Root(su) / 无障碍，
  * 以及优先级顺序 Shizuku > su > 无障碍 > 未授权。
+ * T7 门禁⑥：Shizuku 三态（NOT_RUNNING / NEED_PERMISSION / READY）与授权申请链路。
  */
 class PermissionManagerTest {
 
@@ -32,11 +33,11 @@ class PermissionManagerTest {
         manager = PermissionManager(context, probe, factory)
     }
 
-    // ------------------------------------------------------------ 优先级
+    // ── 优先级 ──
 
     @Test
     fun `shizuku wins over su and accessibility`() {
-        probe.shizuku = true
+        probe.state = ShizukuState.READY
         probe.su = true
         probe.a11y = true
 
@@ -50,7 +51,7 @@ class PermissionManagerTest {
 
     @Test
     fun `su wins over accessibility when shizuku unavailable`() {
-        probe.shizuku = false
+        probe.state = ShizukuState.NOT_RUNNING
         probe.su = true
         probe.a11y = true
 
@@ -64,7 +65,7 @@ class PermissionManagerTest {
 
     @Test
     fun `accessibility used when neither shizuku nor su`() {
-        probe.shizuku = false
+        probe.state = ShizukuState.NOT_RUNNING
         probe.su = false
         probe.a11y = true
 
@@ -76,7 +77,7 @@ class PermissionManagerTest {
 
     @Test
     fun `none when nothing available`() {
-        probe.shizuku = false
+        probe.state = ShizukuState.NOT_RUNNING
         probe.su = false
         probe.a11y = false
 
@@ -86,15 +87,15 @@ class PermissionManagerTest {
         assertNull(manager.current)
     }
 
-    // ------------------------------------------------------------ 切换与释放
+    // ── 切换与释放 ──
 
     @Test
     fun `re-detect releases previous adapter`() {
-        probe.shizuku = true
+        probe.state = ShizukuState.READY
         manager.detect()
         val first = factory.lastCreated!!
 
-        probe.shizuku = false
+        probe.state = ShizukuState.NOT_RUNNING
         probe.su = true
         manager.detect()
 
@@ -104,12 +105,12 @@ class PermissionManagerTest {
 
     @Test
     fun `refreshIfNeeded re-detects when adapter becomes unavailable`() {
-        probe.shizuku = true
+        probe.state = ShizukuState.READY
         manager.detect()
         val adapter = factory.lastCreated!!
         adapter.available = false
 
-        probe.shizuku = false
+        probe.state = ShizukuState.NOT_RUNNING
         probe.su = true
         val tier = manager.refreshIfNeeded()
 
@@ -118,7 +119,7 @@ class PermissionManagerTest {
 
     @Test
     fun `refreshIfNeeded keeps tier when adapter still available`() {
-        probe.shizuku = true
+        probe.state = ShizukuState.READY
         manager.detect()
         val adapter = factory.lastCreated!!
         adapter.available = true
@@ -127,7 +128,7 @@ class PermissionManagerTest {
         assertEquals(1, factory.createCount)
     }
 
-    // ------------------------------------------------------------ 档位元数据
+    // ── 档位元数据 ──
 
     @Test
     fun `only shizuku and root can inject`() {
@@ -137,14 +138,164 @@ class PermissionManagerTest {
         assertFalse(PermissionTier.NONE.canInject)
     }
 
-    // ------------------------------------------------------------ 打桩
+    // ── Shizuku 三态与授权申请（T7 门禁⑥） ──
+
+    @Test
+    fun `shizuku NEED_PERMISSION does not select SHIZUKU tier`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        probe.su = true
+
+        val tier = manager.detect()
+
+        assertEquals(PermissionTier.ROOT, tier)
+        assertEquals(ShizukuState.NEED_PERMISSION, manager.shizukuState.value)
+        assertFalse("未授权不能建 SHIZUKU 适配器", factory.shizukuCreated)
+    }
+
+    @Test
+    fun `shizuku READY selects SHIZUKU and wins over su`() {
+        probe.state = ShizukuState.READY
+        probe.su = true
+
+        assertEquals(PermissionTier.SHIZUKU, manager.detect())
+        assertEquals(ShizukuState.READY, manager.shizukuState.value)
+        assertTrue(factory.shizukuCreated)
+    }
+
+    @Test
+    fun `shizuku NOT_RUNNING is exposed on state flow`() {
+        probe.state = ShizukuState.NOT_RUNNING
+
+        manager.detect()
+
+        assertEquals(ShizukuState.NOT_RUNNING, manager.shizukuState.value)
+    }
+
+    @Test
+    fun `requestShizukuPermission calls requestAndBind when NEED_PERMISSION`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        manager.detect()
+
+        manager.requestShizukuPermission()
+
+        await("requester.requestAndBind 被调用") { factory.requester?.requestCount == 1 }
+        assertEquals(1, factory.requesterCreateCount)
+        assertEquals(ShizukuState.NEED_PERMISSION, manager.shizukuState.value)
+    }
+
+    @Test
+    fun `requestShizukuPermission is ignored when not NEED_PERMISSION`() {
+        probe.state = ShizukuState.NOT_RUNNING
+        manager.detect()
+
+        manager.requestShizukuPermission()
+
+        assertEquals(0, factory.requesterCreateCount)
+        assertNull(factory.requester)
+    }
+
+    @Test
+    fun `duplicate request is ignored while dialog is pending`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        manager.detect()
+        manager.requestShizukuPermission()
+        await("首次申请发出") { factory.requester?.requestCount == 1 }
+
+        manager.requestShizukuPermission()
+
+        assertEquals("弹窗期间的重复点击不能再次 requestAndBind", 1, factory.requester?.requestCount)
+        assertEquals(1, factory.requesterCreateCount)
+    }
+
+    @Test
+    fun `grant callback re-detects and switches tier to SHIZUKU reusing bound requester`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        probe.su = true
+        assertEquals(PermissionTier.ROOT, manager.detect())
+
+        manager.requestShizukuPermission()
+        await("发起授权申请") { factory.requester?.requestCount == 1 }
+        val requester = factory.requester!!
+
+        // 用户在系统弹窗点「允许」：ShizukuAdapter bind 完成后回调
+        probe.state = ShizukuState.READY
+        requester.grant()
+
+        await("授权成功后 tier 变为 SHIZUKU") { manager.tier.value == PermissionTier.SHIZUKU }
+        assertEquals(ShizukuState.READY, manager.shizukuState.value)
+        assertSame("必须复用已 bound 的申请器，不新建第二个实例", requester, manager.current)
+        assertEquals(1, factory.requesterCreateCount)
+        assertFalse("复用时不应再 createShizuku", factory.shizukuCreated)
+    }
+
+    @Test
+    fun `grant callback with failed bind falls back to fresh adapter`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        manager.detect()
+        manager.requestShizukuPermission()
+        await("发起授权申请") { factory.requester?.requestCount == 1 }
+        val requester = factory.requester!!
+
+        // 权限允许了，但 UserService 没绑上（isAvailable=false）
+        probe.state = ShizukuState.READY
+        requester.grant(bound = false)
+
+        await("授权成功后 tier 变为 SHIZUKU") { manager.tier.value == PermissionTier.SHIZUKU }
+        assertTrue("绑定失败的旧申请器必须释放（摘监听器）", requester.released)
+        assertTrue(factory.shizukuCreated)
+        assertTrue(manager.current != null && manager.current !== requester)
+    }
+
+    @Test
+    fun `denied callback keeps tier and allows immediate retry`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        probe.su = true
+        assertEquals(PermissionTier.ROOT, manager.detect())
+        manager.requestShizukuPermission()
+        await("发起授权申请") { factory.requester?.requestCount == 1 }
+        val requester = factory.requester!!
+
+        // 用户点「拒绝」：清守卫、不切档位
+        requester.deny()
+        assertEquals(PermissionTier.ROOT, manager.tier.value)
+
+        // 立刻重试必须能再次走到 requestAndBind（不卡死、不新建 requester）
+        manager.requestShizukuPermission()
+        await("拒绝后可立即重试") { requester.requestCount == 2 }
+        assertEquals(1, factory.requesterCreateCount)
+    }
+
+    @Test
+    fun `stale NEED_PERMISSION state re-detects instead of requesting`() {
+        probe.state = ShizukuState.NEED_PERMISSION
+        manager.detect()
+
+        // 状态过期：权限已在别处授予
+        probe.state = ShizukuState.READY
+        manager.requestShizukuPermission()
+
+        await("直接切到 SHIZUKU") { manager.tier.value == PermissionTier.SHIZUKU }
+        assertEquals(0, factory.requesterCreateCount)
+        assertTrue(factory.shizukuCreated)
+    }
+
+    private fun await(what: String, timeoutMs: Long = 3000, cond: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (cond()) return
+            Thread.sleep(5)
+        }
+        throw AssertionError("等待超时：$what")
+    }
+
+    // ── 打桩 ──
 
     private class FakeProbe : EnvironmentProbe() {
-        var shizuku = false
+        var state: ShizukuState = ShizukuState.NOT_RUNNING
         var su = false
         var a11y = false
 
-        override fun isShizukuAvailable() = shizuku
+        override fun shizukuState(): ShizukuState = state
         override fun isSuAvailable() = su
         override fun isAccessibilityEnabled(context: Context) = a11y
     }
@@ -155,10 +306,22 @@ class PermissionManagerTest {
         var a11yCreated = false
         var createCount = 0
         var lastCreated: FakeAdapter? = null
+        var requester: FakeRequester? = null
+        var requesterCreateCount = 0
 
         override fun createShizuku(): PermissionAdapter {
             shizukuCreated = true; createCount++
             return FakeAdapter(PermissionTier.SHIZUKU).also { lastCreated = it }
+        }
+
+        override fun createShizukuRequester(
+            onPermissionResult: (Boolean) -> Unit,
+        ): ShizukuPermissionRequester {
+            requesterCreateCount++
+            return FakeRequester().also {
+                it.onPermissionResult = onPermissionResult
+                requester = it
+            }
         }
 
         override fun createRoot(): PermissionAdapter {
@@ -177,10 +340,42 @@ class PermissionManagerTest {
         var released = false
 
         override fun isAvailable() = available
-        override fun injectKeyEvent(event: android.view.KeyEvent) = true
+        override fun injectKeyEvent(event: KeyEvent) = true
         override fun injectMotionEvent(action: Int, x: Float, y: Float) = true
         override fun execShell(cmd: String): String? = ""
-        override fun registerKeyListener(callback: (android.view.KeyEvent) -> Unit) = KeyListenerHandle { }
+        override fun registerKeyListener(callback: (KeyEvent) -> Unit) = KeyListenerHandle { }
         override fun release() { released = true }
+    }
+
+    /** 同时是 [PermissionAdapter] 的授权申请通道：模拟 [ShizukuAdapter] 的双重身份。 */
+    private class FakeRequester : PermissionAdapter, ShizukuPermissionRequester {
+        override val tier: PermissionTier = PermissionTier.SHIZUKU
+        var available = false
+        var released = false
+        var requestCount = 0
+        var onPermissionResult: ((Boolean) -> Unit)? = null
+
+        override fun isAvailable() = available
+        override fun injectKeyEvent(event: KeyEvent) = true
+        override fun injectMotionEvent(action: Int, x: Float, y: Float) = true
+        override fun execShell(cmd: String): String? = ""
+        override fun registerKeyListener(callback: (KeyEvent) -> Unit) = KeyListenerHandle { }
+        override fun release() { released = true }
+
+        override fun requestAndBind(timeoutMs: Long): Boolean {
+            requestCount++
+            return false // 未授权：弹窗已发起，结果走回调
+        }
+
+        /** 模拟用户在弹窗点「允许」：bind 结果可指定，并回调授权结果。 */
+        fun grant(bound: Boolean = true) {
+            available = bound
+            onPermissionResult?.invoke(true)
+        }
+
+        /** 模拟用户在弹窗点「拒绝」。 */
+        fun deny() {
+            onPermissionResult?.invoke(false)
+        }
     }
 }
