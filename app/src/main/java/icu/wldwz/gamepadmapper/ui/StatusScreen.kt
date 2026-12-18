@@ -2,6 +2,7 @@ package icu.wldwz.gamepadmapper.ui
 
 import android.content.Context
 import android.content.Intent
+import android.hardware.input.InputManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import icu.wldwz.gamepadmapper.GamepadMapperApp
 import icu.wldwz.gamepadmapper.R
 import icu.wldwz.gamepadmapper.diag.LogExporter
+import icu.wldwz.gamepadmapper.device.GamepadDetector
 import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.permission.PermissionManager
@@ -77,13 +79,7 @@ fun StatusScreen(
     ) {
         Text("连接与权限", style = MaterialTheme.typography.titleLarge)
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("手柄", style = MaterialTheme.typography.titleMedium)
-                Text("GameSir X5 Lite · Type-C 有线 · 原生 HID")
-                Text("Type-C 直连手机，无需蓝牙配对", style = MaterialTheme.typography.bodySmall)
-            }
-        }
+        GamepadCard()
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,5 +506,74 @@ private fun shareLog(context: Context, path: String) {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(send, "分享诊断日志"))
+    }
+}
+
+
+/**
+ * 「手柄」卡片：自动识别当前连接的手柄与连接状态（不再写死机型）。
+ *
+ * 数据来自系统 `InputManager`：插上什么手柄就显示什么；用 `InputDeviceListener`
+ * 监听插拔变化，拔掉立即显示「未检测到手柄」。
+ */
+@Composable
+private fun GamepadCard() {
+    val context = LocalContext.current
+    var devices by remember { mutableStateOf(GamepadDetector.list(context)) }
+
+    DisposableEffect(context) {
+        val im = context.getSystemService(Context.INPUT_SERVICE) as? InputManager
+        val listener = object : InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(deviceId: Int) {
+                devices = GamepadDetector.list(context)
+            }
+
+            override fun onInputDeviceRemoved(deviceId: Int) {
+                devices = GamepadDetector.list(context)
+            }
+
+            override fun onInputDeviceChanged(deviceId: Int) {
+                devices = GamepadDetector.list(context)
+            }
+        }
+        runCatching { im?.registerInputDeviceListener(listener, null) }
+        onDispose { runCatching { im?.unregisterInputDeviceListener(listener) } }
+    }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("手柄", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (devices.isEmpty()) "未连接" else "已连接",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (devices.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (devices.isEmpty()) {
+                Text("未检测到手柄", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "请用 Type-C 线连接 GameSir X5 Lite（原生 HID，无需蓝牙配对）",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                devices.forEach { d ->
+                    Text("● ${d.name}", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        if (d.evdevPath != null) {
+                            "已连接 · ${d.sourceLabel} · ${d.evdevPath}"
+                        } else {
+                            "已连接 · ${d.sourceLabel} · id=${d.id} · vendor=0x${Integer.toHexString(d.vendorId)} product=0x${Integer.toHexString(d.productId)}"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
     }
 }
