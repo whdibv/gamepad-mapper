@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    jacoco
     // T5：AppSettings（settings.json 的数据类）声明在 app 模块，@Serializable 需要本模块
     // 应用序列化插件生成 serializer；此前只有 protocol 模块声明过可序列化类。
     alias(libs.plugins.kotlin.serialization)
@@ -60,6 +61,12 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+            all { test ->
+                test.extensions.configure(org.gradle.testing.jacoco.plugins.JacocoTaskExtension::class.java) {
+                    isIncludeNoLocationClasses = true
+                    excludes = listOf("jdk.internal.*")
+                }
+            }
         }
     }
 
@@ -104,4 +111,23 @@ dependencies {
 
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.espresso)
+}
+
+
+// 门禁④：单元测试覆盖率报告（JaCoCo）。用法：./gradlew :app:jacocoTestReport
+tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+    val kotlinClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.class", "**/Manifest*.*")
+    }
+    val javaClasses = fileTree(layout.buildDirectory.dir("intermediates/javac/debug")) {
+        exclude("**/R.class", "**/R$*.class", "**/BuildConfig.class")
+    }
+    classDirectories.setFrom(files(kotlinClasses, javaClasses))
+    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+    executionData.setFrom(fileTree(layout.buildDirectory) { include("jacoco/testDebugUnitTest.exec") })
 }
