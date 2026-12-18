@@ -1,5 +1,6 @@
 package icu.wldwz.gamepadmapper.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -32,9 +33,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import icu.wldwz.gamepadmapper.GamepadMapperApp
 import icu.wldwz.gamepadmapper.R
+import icu.wldwz.gamepadmapper.diag.LogExporter
 import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.mapping.MappingSession
 import icu.wldwz.gamepadmapper.permission.PermissionManager
@@ -42,6 +46,7 @@ import icu.wldwz.gamepadmapper.permission.PermissionTier
 import icu.wldwz.gamepadmapper.permission.ShizukuState
 import icu.wldwz.gamepadmapper.settings.AppSettings
 import kotlinx.coroutines.flow.StateFlow
+import java.io.File
 
 /**
  * 入口①：连接状态与权限检测（需求书 P2-6）。
@@ -183,6 +188,8 @@ fun StatusScreen(
                 ) { Text("打开测试板") }
             }
         }
+
+        LogExportCard(manager, session, settings)
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -415,4 +422,93 @@ private fun cornerName(corner: String): String = when (corner) {
     AppSettings.CORNER_BOTTOM_RIGHT -> "右下"
     AppSettings.CORNER_BOTTOM_LEFT -> "左下"
     else -> "右上"
+}
+
+
+/**
+ * 「诊断日志」卡片（T7+）：一键导出真机测试日志。
+ *
+ * 真机（K40）上没法随手 adb pull，出问题时点一下就能把「设备/档位/会话状态 + 最近应用日志」
+ * 落成文件并直接分享。文件在 Android/data/<包名>/files/logs/ 下，不需要存储权限。
+ */
+@Composable
+private fun LogExportCard(
+    manager: PermissionManager,
+    session: MappingSession,
+    settingsFlow: StateFlow<AppSettings>,
+) {
+    val context = LocalContext.current
+    val settings by settingsFlow.collectAsState()
+    var result by remember { mutableStateOf<LogExporter.Result?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("诊断日志", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "一键导出当前档位、Shizuku 状态、会话与最近应用日志，真机测试后可直接分享或 adb pull。",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = !exporting,
+                    onClick = {
+                        exporting = true
+                        val header = buildLogHeader(context, manager, session, settings)
+                        Thread {
+                            result = LogExporter.export(context.applicationContext, header)
+                            exporting = false
+                        }.start()
+                    },
+                ) { Text(if (exporting) "导出中…" else "导出日志") }
+
+                result?.takeIf { it.ok }?.let { r ->
+                    OutlinedButton(onClick = { shareLog(context, r.path) }) { Text("分享") }
+                }
+            }
+            result?.let { r ->
+                Text(
+                    r.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (r.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+                if (r.ok) {
+                    Text(r.path, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+private fun buildLogHeader(
+    context: Context,
+    manager: PermissionManager,
+    session: MappingSession,
+    settings: AppSettings,
+): String {
+    val st = session.state.value
+    val app = context.applicationContext as? GamepadMapperApp
+    val cf = app?.crossfireSession
+    return buildString {
+        appendLine("tier         : ${manager.tier.value}")
+        appendLine("shizukuState : ${manager.shizukuState.value}")
+        appendLine("session      : running=${st.running} paused=${st.paused} profile=${st.profileName} bindings=${st.bindingCount}")
+        appendLine("intercept    : state=${st.interceptState} device=${st.interceptDevice} reason=${st.interceptReason} keyCount=${st.interceptKeyCount}")
+        appendLine("counters     : events=${st.eventCount} passedThrough=${st.passedThroughCount} swallowed=${st.swallowedCount} skipped=${st.pausedSkippedCount}")
+        appendLine("passGuard    : echo=${st.suppressedEchoCount} rateLimited=${st.rateLimitedCount} stuckRepaired=${st.stuckKeyRepairedCount}")
+        appendLine("crossfire    : state=${runCatching { cf?.state?.value }.getOrNull()} config=${runCatching { cf?.config?.value }.getOrNull()}")
+        appendLine("settings     : $settings")
+    }
+}
+
+private fun shareLog(context: Context, path: String) {
+    runCatching {
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", File(path))
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(send, "分享诊断日志"))
+    }
 }

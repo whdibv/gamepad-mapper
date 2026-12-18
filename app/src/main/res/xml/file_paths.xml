@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 诊断日志：外置私有目录 Android/data/<pkg>/files/logs/ -->
+    <external-files-path name="logs" path="logs/" />
+    <!-- 外置不可用时的回落目录 files/logs/ -->
+    <files-path name="internal_logs" path="logs/" />
+</paths>
