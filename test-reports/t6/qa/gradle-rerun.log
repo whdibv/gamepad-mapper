@@ -1,0 +1,107 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Reusing configuration cache.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :protocol:processTestResources NO-SOURCE
+> Task :protocol:checkKotlinGradlePluginConfigurationErrors
+> Task :protocol:processResources NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:generateDebugResValues
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:javaPreCompileDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:extractDeepLinksDebug
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressDebugAssets
+> Task :app:processDebugMainManifest
+> Task :app:desugarDebugFileDependencies
+> Task :app:packageDebugResources
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugStartupProfile
+> Task :app:parseDebugLocalResources
+> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:compileDebugAidl
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:processDebugManifest
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:processDebugManifestForPackage
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:extractProguardFiles
+> Task :app:mergeDebugResources
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:mergeExtDexDebug
+> Task :protocol:compileKotlin
+> Task :protocol:compileJava NO-SOURCE
+> Task :protocol:classes UP-TO-DATE
+> Task :protocol:jar
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:mergeLibDexDebug
+> Task :protocol:compileTestKotlin
+> Task :protocol:compileTestJava NO-SOURCE
+> Task :protocol:testClasses UP-TO-DATE
+
+> Task :app:compileDebugKotlin
+w: file:///E:/workbuddy/gamepad-mapper/app/src/main/java/icu/wldwz/gamepadmapper/service/MappingForegroundService.kt:167:47 Parameter 'state' is never used
+w: file:///E:/workbuddy/gamepad-mapper/app/src/main/java/icu/wldwz/gamepadmapper/ui/StatusScreen.kt:315:26 'LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+
+> Task :app:processDebugJavaRes
+> Task :protocol:test
+> Task :app:compileDebugJavaWithJavac
+
+> Task :app:generateDebugLintReportModel
+Warning: Lint will treat :protocol as an external dependency and not analyze it.
+ * Recommended Action: Apply the 'com.android.lint' plugin to java library project :protocol. to enable lint to analyze those sources.
+
+
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:mergeDebugJavaResource
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///E:/workbuddy/gamepad-mapper/app/src/test/java/icu/wldwz/gamepadmapper/mapping/InjectionExecutorTest.kt:108:13 Variable 'p' is never used
+
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:assembleDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:lintAnalyzeDebug
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :app:testDebugUnitTest
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///E:/workbuddy/gamepad-mapper/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+
+BUILD SUCCESSFUL in 2m 39s
+63 actionable tasks: 63 executed
+Configuration cache entry reused.
+EXIT=0

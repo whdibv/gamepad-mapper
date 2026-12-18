@@ -1,6 +1,7 @@
 # T6 QA 独立验收报告
 
 - 验收对象: commit `ed7997b`（feat(T6): 补齐映射方案编辑与持久化闭环；parent `47d1713`）
+- **D1 修复复验**: 工程师修复 `withAction` 防退化预填（`ProfileEdit.kt` 候选终点顺延），QA 同步更新 `ProfileEditBoundaryTest` 断言并新增候选起点枚举用例；`--rerun-tasks` 复验 **app 339 + protocol 141 = 480 例 0 失败**、lint 0 Error / 14 Warning。详见 §2 D1 与 `test-and-lint-summary-d1fix.txt`（修复与复验改动尚未提交，由工程师统一提交）
 - 验收人: software-qa-engineer（Edward），独立复核，未照抄工程师结论
 - 日期: 2026-12-18
 - 环境: 本机无在线设备（`adb devices` 空；`127.0.0.1:7555` / `192.168.0.105:5555` / `192.168.0.106:5555` 均 Connection refused）；JDK 17 + Gradle + Robolectric（sdk 34）纯 JVM/单测验证
@@ -12,12 +13,12 @@
 |---|---|---|
 | HEAD = `ed7997b`，工作区干净（验收开始时仅有本次 QA 未跟踪产物） | ✅ | `wiring-and-diff.txt` §git status |
 | `git show --stat ed7997b` = 6 文件 +947 / −77，与工程师口径一致 | ✅ | `wiring-and-diff.txt` §git show --stat；实际改动文件仅 CHANGELOG/README/ProfileEdit.kt/ProfilesScreen.kt/ProfileEditTest.kt/ProfilePersistenceTest.kt |
-| 工程师声称「app 286 + protocol 141 = 427」 | ✅ 复核一致 | 验收开始前已有 XML（工程师 12-18 21:53 运行产物）：app 29 类 286 例、protocol 13 类 141 例、0 失败；本次 `--rerun-tasks` 重跑后 335 + 141（含 QA 新增 49 例） |
+| 工程师声称「app 286 + protocol 141 = 427」 | ✅ 复核一致 | 验收开始前已有 XML（工程师 12-18 21:53 运行产物）：app 29 类 286 例、protocol 13 类 141 例、0 失败；首轮 `--rerun-tasks` 重跑 335 + 141（含 QA 新增 49 例）；D1 修复后再次 `--rerun-tasks` 重跑 **339 + 141 = 480**（QA 新增 50 例 + 工程师 D1 修复新增 3 例） |
 | 工程师声称 `ProfileEditTest` 23 例 / `ProfilePersistenceTest` 3 例 | ✅ 实测 23 / 3，全绿 | `test-and-lint-summary.txt` |
 
 ## 1. 逐条判据结论
 
-### P0-1 纯逻辑边界（新增 `ProfileEditBoundaryTest`，39 例，独立于工程师用例）
+### P0-1 纯逻辑边界（新增 `ProfileEditBoundaryTest`，40 例，独立于工程师用例）
 
 | # | 判据 | 结论 | 实测 / 证据（测试名） |
 |---|---|---|---|
@@ -39,7 +40,7 @@
 | 1.16 | `withAction` TAP→SWIPE 且 x2==x → 预填 0.80/0.50 | ✅ PASS | `withAction tap to swipe prefills non degenerate end point when equal to start`；数值比较而非文本比较：`... compares points numerically not textually`（`0.5` vs `0.50` 判重合） |
 | 1.17 | `withAction` 保留已有非退化终点；幂等；起点不可解析不预填 | ✅ PASS | `... keeps a non degenerate end point`、`... is idempotent`、`... does not prefill when start text is not numeric` |
 | 1.18 | SWIPE→TAP / →HOLD：x2/y2 是否回填为起点 | ✅ PASS（`withAction` 草稿文本不动，`validate` 时回填为起点） | `withAction swipe to tap leaves draft text but validate collapses end point to start`、`... to hold leaves draft end point untouched and validate fills it with start` |
-| 1.19 | **起点恰好 = 默认终点 (0.80, 0.50) 时 TAP→SWIPE 的预填** | ⚠️ **缺口（低危，不阻塞）** | `withAction to swipe stays degenerate when start equals the default end point (documented gap)`：预填结果仍是 (0.80,0.50) == 起点 → 防退化失效。见 §2 D1 |
+| 1.19 | 起点恰好 = 默认终点 (0.80, 0.50) 时 TAP→SWIPE 的预填 | ✅ PASS（D1 修复后复验） | `withAction to swipe prefills non-degenerate end when start equals default end point`：预填 x2="0.80"、y2="0.20"（≠起点），可校验通过；`withAction to swipe never prefills an end point equal to the start across candidate starts`：12 个起点（4 个候选终点自身、0/1 边界、文本精度变体）预填结果均不与起点重合且在 0..1；其余起点仍预填 0.80/0.50（`withAction tap to swipe prefills non degenerate end point when equal to start`） |
 | 1.20 | `putBinding` 同键只改坐标：不误删、数量不变 | ✅ PASS | `putBinding with same original key updates in place without changing count` |
 | 1.21 | `putBinding` 改到被占用键：数量 −1、旧键移除、占用者被覆盖、无重复 | ✅ PASS | `... changing to an occupied key replaces the occupant and drops count by one`（2→1，`find(96)==null`，`find(97)==edited`，`mappedKeys()=={97}`）；`... never leaves duplicate key codes`（5 种组合） |
 | 1.22 | `putBinding` 边界：旧键不存在（+1）、历史重复键去重、保留 id/name/intercept/pauseOnScreenOff、null 即 upsert | ✅ PASS | `... with a missing original key simply adds`、`... deduplicates legacy duplicate key codes on edit`、`... preserves profile identity policy and pause flag`、`... with null original key behaves as plain upsert` |
@@ -64,7 +65,7 @@
 |---|---|---|---|
 | 3.1 | `MainActivity` 三 Tab 仍存在且可达 | ✅ PASS（代码审查） | `MainActivity.kt:69-73` `Tab { STATUS, PROFILES, CROSSFIRE }`；`NavigationBar` 遍历 `Tab.entries`；`when(tab)` 三分支 `StatusScreen` / `ProfilesScreen(store, session, …)` / `CrossfireScreen` 全部存在（`wiring-and-diff.txt` §MainActivity tabs） |
 | 3.2 | `StatusScreen` 权限档位徽标未被改坏 | ✅ PASS | `git diff --name-only 47d1713 ed7997b -- StatusScreen.kt` = 0 行（文件未动）；徽标代码仍在 `StatusScreen.kt:83-87`（`AssistChip { Text(tier.label) }`） |
-| 3.3 | 全量测试（`--rerun-tasks` 强制重跑） | ✅ PASS | `gradle-rerun.log`：BUILD SUCCESSFUL in 2m 39s；XML 汇总 **app 31 类 335 例 + protocol 13 类 141 例 = 476 例，0 失败 0 错误 0 跳过**（335 = 工程师 286 + QA 新增 49；protocol 141 不变） |
+| 3.3 | 全量测试（`--rerun-tasks` 强制重跑） | ✅ PASS | 首轮 `gradle-rerun.log`：BUILD SUCCESSFUL in 2m 39s，**app 31 类 335 例 + protocol 13 类 141 例 = 476 例，0 失败 0 错误 0 跳过**（335 = 工程师 286 + QA 新增 49）；**D1 修复后** `gradle-rerun-d1fix.log`：BUILD SUCCESSFUL in 2m 17s，**app 31 类 339 例 + protocol 13 类 141 例 = 480 例，0 失败 0 错误 0 跳过**（339 = 工程师 286 + 3 D1 新例 + QA 50；`ProfileEditBoundaryTest` 40、`ProfileEditTest` 26、`ProfilePersistenceBoundaryTest` 10、`ProfilePersistenceTest` 3） |
 | 3.4 | lint（`--rerun-tasks`） | ✅ PASS | `lint-results-debug.xml`：**0 Error，14 Warning，3 Information**；14 Warning 全部落在未改动文件（StatusOverlay.kt ×7、AndroidManifest.xml ×2、strings.xml ×4、ic_launcher.xml ×1），**新增/修改的 ProfileEdit.kt / ProfilesScreen.kt 0 条**；与工程师口径一致 |
 | 3.5 | `ProfilesScreen` 新增代码逻辑审查（对话框状态重置等） | ✅ PASS（逐项核对） | ① 绑定编辑器：`onDismiss → editing=null`、`onSave → editing=null`（:134/:138）；「加入/保存修改」后 `resetForm()` 清 `editingKey`/`draft`/`error`（:371-375, :564-565）；移除正在编辑的绑定会 `resetForm()`（:417-419）；② 重命名：空名置 `error` 且不调 `onSave`（对话框不关、不落盘），`onValueChange` 清 error（:273-276, :299-306）；重名仅提示不拦（:264, :282-288）；成功/取消都 `renaming=null`（:159/:163）；③ 删除：点「删除方案」只置 `deleting`（不落盘），确认才 `deleteProfile`，取消 `deleting=null`（:126, :168-178）；④ 策略对话框 `editingPolicy=null` 两条路径齐全（:146/:150）；⑤ 所有 7 处写操作后都调了 `session.onProfileChanged()`（:97/114/123/137/149/162/174）；⑥ 对话框 `remember` 依赖 `?.let` 离开组合后重置，无跨方案串状态路径（对话框模态，无法在打开时切到另一方案）。未发现逻辑 bug |
 | 3.6 | 三入口可达 / 徽标 / 对话框真机交互 | ⛔ 未验证（无设备） | 见 §4 |
@@ -80,11 +81,11 @@
 
 ## 2. 新发现缺陷 / 观察项
 
-**无阻塞验收的缺陷。** 以下为独立发现，供知悉（D1 是唯一算「实现与自称不符」的边界缺口，低危）：
+**无阻塞验收的缺陷。** 以下为独立发现，供知悉（D1 已在验收后修复并复验通过；O1–O4 为观察项，未改）：
 
-| 编号 | 级别 | 位置 | 现象 | 复现 | 根因判断 |
+| 编号 | 级别 | 位置 | 现象 | 复现 | 根因判断 / 处置 |
 |---|---|---|---|---|---|
-| D1 | 低（不阻塞） | `app/src/main/java/icu/wldwz/gamepadmapper/mapping/ProfileEdit.kt:107-120`（`withAction`） | 提交说明称「由 TAP 改 SWIPE 且终点与起点重合时自动预填**非退化**终点」，但当起点恰为 (0.80, 0.50) 时，预填的 `DEFAULT_X2/DEFAULT_Y2` 正好等于起点，滑动仍退化为原地 | `BindingDraft(action=TAP, x="0.80", y="0.50", x2="0.80", y2="0.50").withAction(SWIPE)` → x2="0.80", y2="0.50"（==起点）；测试 `withAction to swipe stays degenerate when start equals the default end point (documented gap)` | 预填值是固定常量，未检查「预填后是否仍与起点重合」。影响仅限这一个坐标点；校验不拦退化滑动（需求未要求拦），用户可手改终点。建议修法：若 `DEFAULT` 仍等于起点则改用另一组（如 0.50/0.80 或按起点镜像） |
+| D1 | 低（不阻塞）→ **已修复复验通过** | `app/src/main/java/icu/wldwz/gamepadmapper/mapping/ProfileEdit.kt`（`withAction`，修复后 :101-138） | 原：起点恰为 (0.80, 0.50) 时预填的 `DEFAULT_X2/DEFAULT_Y2` 正好等于起点 → 滑动仍退化。**修复后**：候选终点顺序 `0.80/0.50 → 0.80/0.20 → 0.20/0.50 → 0.50/0.20` 取第一个与起点不重合的；起点=(0.80,0.50) 时预填 `0.80/0.20`；其它起点行为不变（仍 0.80/0.50） | 原复现：`BindingDraft(TAP, x="0.80", y="0.50", x2="0.80", y2="0.50").withAction(SWIPE)` → 旧 `0.80/0.50`；新 `0.80/0.20`。QA 复验：`withAction to swipe prefills non-degenerate end when start equals default end point` + `withAction to swipe never prefills an end point equal to the start across candidate starts`（12 起点枚举）全绿；工程师新增 3 例（`ProfileEditTest` 23→26）亦全绿；其余 withAction 用例无回归 | 根因：预填值为固定常量未校验与起点关系。修法：4 个互异候选点，任意起点至多与其一重合 → 必选到非退化终点（代码审查确认 `firstOrNull` + `?: first()` 兜底不可达但无害） |
 | O1 | 观察（极低） | `ProfileEdit.kt:28`（`normalizeProfileName`） | 仅含 U+200B 零宽空格的名字能通过非空校验（视觉上是空名） | `normalizeProfileName("\u200B")` → `"\u200B"`（非 null） | `String.trim()` 只去 Unicode 空白（Zs 等），零宽空格属 Cf 格式字符。需求措辞「去首尾空白」不覆盖该字符；如要更严可额外剔除 `\u200B\uFEFF` |
 | O2 | 观察（UX） | `ProfileEdit.kt:157-160` | `durationMs` 对 TAP/HOLD 也强制校验（字段始终显示、默认 200），清空后保存会报「滑动时长 durationMs …」——提示文案对非滑动动作略拗口 | `BindingDraft(action=TAP, durationMs="").validate()` → Invalid("滑动时长 durationMs 必须是 1 到 60000 之间的整数") | 有意统一校验（工程师声明 durationMs ∈ 1..60000）；仅文案可优化 |
 | O3 | 观察 | `ProfileEdit.kt:28` | 方案名无长度上限，1000 字符原样接受 | `normalizeProfileName("名".repeat(1000))` 长度 1000 | 需求未规定上限；单行输入框 + JSON 落盘均不崩。可不处理 |
@@ -92,10 +93,10 @@
 
 ## 3. 测试资产
 
-- 新增 `app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfileEditBoundaryTest.kt`（39 例，纯 JVM）
+- 新增 `app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfileEditBoundaryTest.kt`（40 例，纯 JVM；含 D1 修复后的 2 条复验用例）
 - 新增 `app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfilePersistenceBoundaryTest.kt`（10 例，Robolectric sdk 34，真实 filesDir + 真实 ProfileStore + 真实 PermissionManager/MappingSession）
-- **生产代码零改动**；工程师既有 23 + 3 例未改
-- 证据：`test-reports/t6/qa/` — `QA-REPORT.md`（本文件）、`wiring-and-diff.txt`、`hygiene.txt`、`test-and-lint-summary.txt`、`gradle-rerun.log`、`device-check.txt`
+- D1 修复：工程师改 `ProfileEdit.kt`（候选终点顺延）并新增 3 例（`ProfileEditTest` 23→26）；QA 同步更新 `ProfileEditBoundaryTest` 的 D1 断言（不再钉退化行为）并加 1 条 12 起点枚举用例；生产代码除该修复外零改动
+- 证据：`test-reports/t6/qa/` — `QA-REPORT.md`（本文件）、`wiring-and-diff.txt`、`hygiene.txt`、`test-and-lint-summary.txt`（首轮）、`test-and-lint-summary-d1fix.txt`（D1 复验）、`gradle-rerun.log`、`gradle-rerun-d1fix.log`、`device-check.txt`
 
 ## 4. 本环境无法验证的项（设备侧离线）
 
@@ -111,4 +112,4 @@
 
 **T6 验收通过（设备侧未验证，已如实列明）。**
 
-三入口可达（代码审查）、权限档位徽标未被改坏（文件未动 + 代码在）、映射方案可保存并在下次启动生效（Robolectric 真实 ProfileStore 跨实例读回整包相等 + 会话层重启读回）、改名/绑定编辑/SWIPE 终点/时长校验/删除二次确认/id 防撞的纯逻辑边界全部通过独立测试；全量 476 例 0 失败（`--rerun-tasks` 强制重跑），lint 0 Error / 14 Warning（均在既有未改文件），工程卫生无异常。唯一独立发现为低危边界缺口 D1（`withAction` 在起点=(0.80,0.50) 时预填仍退化），不阻塞 P2-6 判据，建议后续顺手修。
+三入口可达（代码审查）、权限档位徽标未被改坏（文件未动 + 代码在）、映射方案可保存并在下次启动生效（Robolectric 真实 ProfileStore 跨实例读回整包相等 + 会话层重启读回）、改名/绑定编辑/SWIPE 终点/时长校验/删除二次确认/id 防撞的纯逻辑边界全部通过独立测试；首轮全量 476 例 0 失败（`--rerun-tasks` 强制重跑），lint 0 Error / 14 Warning（均在既有未改文件），工程卫生无异常。唯一独立发现为低危边界缺口 D1（`withAction` 在起点=(0.80,0.50) 时预填仍退化），**工程师已修复**（候选终点顺延），QA 同步更新断言并加 12 起点枚举用例后 `--rerun-tasks` 复验 **480 例 0 失败、lint 0 Error / 14 Warning**，D1 关闭。设备侧离线项见 §4。

@@ -1,0 +1,74 @@
+== D1 修复后复验：gradle --rerun-tasks（见 gradle-rerun-d1fix.log），BUILD SUCCESSFUL in 2m 17s ==
+
+== app: 31 classes, tests=339, failures=0, errors=0, skipped=0 ==
+  CrossfireSessionTest: tests=12 failures=0 errors=0 time=8.172s
+  CrossfireTextTest: tests=17 failures=0 errors=0 time=0.025s
+  EvdevBitmapOrientationTest: tests=9 failures=0 errors=0 time=0.02s
+  EvdevDeviceScannerTest: tests=15 failures=0 errors=0 time=0.015s
+  GrabControllerTest: tests=14 failures=0 errors=0 time=0.082s
+  InterceptRouteMatrixTest: tests=8 failures=0 errors=0 time=0.023s
+  InterceptRouterTest: tests=14 failures=0 errors=0 time=0.02s
+  PassThroughGuardBurstTest: tests=7 failures=0 errors=0 time=0.014s
+  PassThroughGuardTest: tests=12 failures=0 errors=0 time=0.001s
+  StuckKeyWatchdogTest: tests=10 failures=0 errors=0 time=0.001s
+  InjectionExecutorTest: tests=12 failures=0 errors=0 time=0.017s
+  InterceptKeyCountTest: tests=9 failures=0 errors=0 time=2.761s
+  LatencyRecorderTest: tests=10 failures=0 errors=0 time=0.002s
+  ProfileEditBoundaryTest: tests=40 failures=0 errors=0 time=0.576s
+  ProfileEditTest: tests=26 failures=0 errors=0 time=0.006s
+  ProfilePersistenceBoundaryTest: tests=10 failures=0 errors=0 time=0.755s
+  ProfilePersistenceTest: tests=3 failures=0 errors=0 time=0.113s
+  SessionCountersResetTest: tests=3 failures=0 errors=0 time=0.0s
+  SessionPauseTest: tests=10 failures=0 errors=0 time=0.47s
+  EvKeyMappingTest: tests=8 failures=0 errors=0 time=0.001s
+  GetEventParsingTest: tests=6 failures=0 errors=0 time=0.007s
+  HomeKeyCrossLayerTest: tests=7 failures=0 errors=0 time=0.001s
+  KeyCodeMirrorTest: tests=13 failures=0 errors=0 time=0.007s
+  PassThroughEventTest: tests=8 failures=0 errors=0 time=0.273s
+  PassThroughNormalizeContractTest: tests=5 failures=0 errors=0 time=0.177s
+  PermissionManagerTest: tests=8 failures=0 errors=0 time=0.004s
+  RawEventFrameTest: tests=10 failures=0 errors=0 time=0.004s
+  RawEventFrameWireTest: tests=11 failures=0 errors=0 time=0.017s
+  BurnInOffsetTest: tests=7 failures=0 errors=0 time=0.008s
+  ServiceTextsTest: tests=7 failures=0 errors=0 time=0.001s
+  SettingsStoreTest: tests=8 failures=0 errors=0 time=0.29s
+
+== protocol: 13 classes, tests=141, failures=0, errors=0, skipped=0 ==
+  InterceptPolicyTest: tests=17 failures=0 errors=0 time=0.145s
+  ProfilePauseCompatTest: tests=4 failures=0 errors=0 time=0.002s
+  ProfileTest: tests=21 failures=0 errors=0 time=0.043s
+  ProtocolTest: tests=14 failures=0 errors=0 time=0.022s
+  DiscoveryTest: tests=16 failures=0 errors=0 time=5.7s
+  FrameReaderTest: tests=15 failures=0 errors=0 time=0.024s
+  HelloPayloadTest: tests=12 failures=0 errors=0 time=0.015s
+  LinkTimingTest: tests=9 failures=0 errors=0 time=0.039s
+  PairingCodeTest: tests=9 failures=0 errors=0 time=0.1s
+  TcpLinkTest: tests=13 failures=0 errors=0 time=0.854s
+  UdpDualLinkTest: tests=2 failures=0 errors=0 time=0.89s
+  UdpHelloRecoveryTest: tests=5 failures=0 errors=0 time=7.55s
+  UdpLinkTest: tests=4 failures=0 errors=0 time=0.772s
+
+== lint-results-debug.xml ==
+severity counts: {'Warning': 14, 'Information': 3}
+findings in ProfileEdit.kt / ProfilesScreen.kt: []
+
+== D1 相关用例（全部 ok） ==
+  ProfileEditBoundaryTest :: withAction to swipe never prefills an end point equal to the start across candidate starts -> ok
+  ProfileEditBoundaryTest :: withAction compares points numerically not textually -> ok
+  ProfileEditBoundaryTest :: withAction to swipe prefills non-degenerate end when start equals default end point -> ok
+  ProfileEditBoundaryTest :: withAction tap to swipe prefills non degenerate end point when equal to start -> ok
+  ProfileEditBoundaryTest :: withAction to hold leaves draft end point untouched and validate fills it with start -> ok
+  ProfileEditBoundaryTest :: withAction swipe to tap leaves draft text but validate collapses end point to start -> ok
+  ProfileEditBoundaryTest :: withAction keeps a non degenerate end point when switching to swipe -> ok
+  ProfileEditBoundaryTest :: withAction to swipe does not prefill when start text is not numeric -> ok
+  ProfileEditBoundaryTest :: withAction to swipe is idempotent -> ok
+  ProfileEditTest :: draft from existing swipe binding round trips exactly -> ok
+  ProfileEditTest :: switching to non swipe leaves the end point untouched -> ok
+  ProfileEditTest :: switching to swipe at another start still prefills the default end point -> ok
+  ProfileEditTest :: switching a degenerate tap draft to swipe prefills a non degenerate end point -> ok
+  ProfileEditTest :: switching to swipe keeps an explicit end point -> ok
+  ProfileEditTest :: non swipe ignores end point input and fills it with the start point -> ok
+  ProfileEditTest :: swipe carries end point into the binding -> ok
+  ProfileEditTest :: switching to swipe at the default end point still prefills a non degenerate end point -> ok
+  ProfileEditTest :: switching to swipe at any start point never prefills a degenerate end point -> ok
+  ProfileEditTest :: swipe requires an end point within 0 to 1 -> ok
