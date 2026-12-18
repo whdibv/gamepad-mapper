@@ -134,7 +134,11 @@ class ShizukuAdapter(
      * **`.version(2)` 是必须的**：T3 给 [IInputInjector] 加了 `grabDevice`/`ungrabDevice`，
      * 若版本号不变，Shizuku 可能复用已在跑的旧 UserService 进程，调用新方法会抛
      * `TransactionException` —— 现象非常像「Shizuku 坏了」，极难定位（风险 R7）。
-     * bind 与 unbind 必须用**同一份**参数，否则 Shizuku 拒绝解绑。
+     * **`.processNameSuffix(...)` 也是必须的**：Shizuku 13.x 里 `daemon(true)` 的
+     * UserService 若缺它，`UserServiceArgs.forAdd()` 直接 NPE（`process name suffix must not be null`），
+     * 表现为授权成功但 bindUserService 永远失败、SHIZUKU 档位是空的。
+     * bind 与 unbind 必须用**同一份**参数，否则 Shizuku 拒绝解绑 —— 两边都走本函数
+     * （Shizuku 以 tag 作为连接缓存键）。
      */
     private fun userServiceArgs(): Shizuku.UserServiceArgs =
         Shizuku.UserServiceArgs(
@@ -143,6 +147,7 @@ class ShizukuAdapter(
             .daemon(true)
             .tag("gpm-injector")
             .version(USER_SERVICE_VERSION)
+            .processNameSuffix(PROCESS_NAME_SUFFIX)
 
     private fun bindService(timeoutMs: Long = 3000): Boolean {
         if (bound && injector != null) return true
@@ -306,6 +311,9 @@ class ShizukuAdapter(
 
         /** 与 IInputInjector.aidl 的方法集同步递增（T3 = 2）。 */
         private const val USER_SERVICE_VERSION = 2
+
+        /** Shizuku 13.x 要求 daemon UserService 必须带进程名后缀（见 [userServiceArgs]）。 */
+        private const val PROCESS_NAME_SUFFIX = "gpm"
 
         /** 授权回调里的 bind 不占主线程（Shizuku 回调在 MAIN_HANDLER 上派发）。 */
         private val bindExecutor: java.util.concurrent.ExecutorService =
