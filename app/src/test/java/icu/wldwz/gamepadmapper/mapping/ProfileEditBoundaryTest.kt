@@ -19,7 +19,7 @@ import org.junit.Test
  * - `normalizeProfileName` 的各类空白（全角 / NBSP / 零宽）与超长输入；
  * - `newProfileId` 的「基础 id + 连续后缀都被占用」、空档回填、海量占用与同毫秒批量生成；
  * - `BindingDraft.validate` 的 NaN / Infinity / 越界 / 科学计数法 / 整数字段边界；
- * - `withAction` 的数值比较、非 SWIPE 回填语义、以及「起点恰好等于默认终点」的退化缺口；
+ * - `withAction` 的数值比较、非 SWIPE 回填语义、以及「起点恰好等于默认终点」时顺延到非退化终点；
  * - `putBinding` 的同键编辑 / 改到被占用键 / 旧键不存在 / 历史重复键；
  * - `MappingProfile.upsert` / `remove` 既有语义不回归。
  */
@@ -346,21 +346,59 @@ class ProfileEditBoundaryTest {
     }
 
     /**
-     * 已记录缺口（低危，不阻塞验收）：
-     * `withAction` 的防退化预填把终点写成固定的 0.80/0.50；若起点本身就是 (0.80, 0.50)，
-     * 预填后终点仍与起点重合 —— 即「TAP→SWIPE 自动得到非退化终点」在这一具体坐标上不成立。
-     * 用户仍可手动改终点，校验不会拦退化滑动（需求书未要求拦）。
+     * 此用例原钉住 D1 缺口（起点恰为默认终点 (0.80, 0.50) 时预填后仍退化）；
+     * D1 修复后改为断言非退化：候选终点按 `0.80/0.50 → 0.80/0.20 → …` 顺序取第一个
+     * 与起点不重合的，因此此处应预填 `0.80/0.20`。
      */
     @Test
-    fun `withAction to swipe stays degenerate when start equals the default end point (documented gap)`() {
+    fun `withAction to swipe prefills non-degenerate end when start equals default end point`() {
         val tap = draft(action = ActionType.TAP, x = "0.80", y = "0.50", x2 = "0.80", y2 = "0.50")
         val swipe = tap.withAction(ActionType.SWIPE)
         assertEquals("0.80", swipe.x2)
-        assertEquals("0.50", swipe.y2)
-        assertEquals("起点恰好等于默认终点时预填无效", swipe.x, swipe.x2)
-        assertEquals(swipe.y, swipe.y2)
-        // 仍能保存（需求未禁止原地滑动）
+        assertEquals("0.20", swipe.y2)
+        assertTrue(
+            "终点必须与起点不重合（至少一个坐标不同）",
+            swipe.x2.toFloat() != swipe.x.toFloat() || swipe.y2.toFloat() != swipe.y.toFloat(),
+        )
+        assertTrue("x2 必须在 0..1", swipe.x2.toFloat() in 0f..1f)
+        assertTrue("y2 必须在 0..1", swipe.y2.toFloat() in 0f..1f)
+        // 预填后的草稿仍能正常保存
         validBinding(swipe.validate())
+    }
+
+    /**
+     * D1 修复复验（独立枚举，不照抄工程师的 7 个起点）：
+     * 任何起点（含 4 个候选终点自身、边界 0/1、不同文本精度的同值）从退化 TAP 草稿切 SWIPE，
+     * 预填结果都必须与起点不重合、落在 0..1、且能通过校验。
+     */
+    @Test
+    fun `withAction to swipe never prefills an end point equal to the start across candidate starts`() {
+        val starts = listOf(
+            "0.80" to "0.50", // 候选 1
+            "0.80" to "0.20", // 候选 2
+            "0.20" to "0.50", // 候选 3
+            "0.50" to "0.20", // 候选 4
+            "0.50" to "0.50",
+            "0" to "0",
+            "1" to "1",
+            "0" to "1",
+            "1" to "0",
+            "0.123" to "0.456",
+            "0.8" to "0.5", // 文本精度不同、数值等于候选 1
+            "0.800" to "0.500",
+        )
+        for ((sx, sy) in starts) {
+            val tap = draft(action = ActionType.TAP, x = sx, y = sy, x2 = sx, y2 = sy)
+            val swipe = tap.withAction(ActionType.SWIPE)
+            val ex = swipe.x2.trim().toFloat()
+            val ey = swipe.y2.trim().toFloat()
+            assertTrue(
+                "起点 ($sx, $sy) 预填后仍退化：终点 (${swipe.x2}, ${swipe.y2})",
+                ex != sx.toFloat() || ey != sy.toFloat(),
+            )
+            assertTrue("起点 ($sx, $sy) 预填越界", ex in 0f..1f && ey in 0f..1f)
+            validBinding(swipe.validate())
+        }
     }
 
     // ── putBinding ───────────────────────────────────────────────

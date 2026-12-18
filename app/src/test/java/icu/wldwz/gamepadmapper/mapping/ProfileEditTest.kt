@@ -191,6 +191,51 @@ class ProfileEditTest {
     }
 
     @Test
+    fun `switching to swipe at the default end point still prefills a non degenerate end point`() {
+        // D1：起点恰好是历史默认终点 (0.80, 0.50) 时，不能原样填回 0.80/0.50
+        val tap = draft(action = ActionType.TAP, x = "0.80", y = "0.50", x2 = "0.80", y2 = "0.50")
+        val swipe = tap.withAction(ActionType.SWIPE)
+
+        val sx = swipe.x.toFloat()
+        val sy = swipe.y.toFloat()
+        val ex = swipe.x2.toFloat()
+        val ey = swipe.y2.toFloat()
+        assertTrue("终点必须与起点不重合（至少一个坐标不同）", ex != sx || ey != sy)
+        assertTrue("x2 必须在 0..1", ex in 0f..1f)
+        assertTrue("y2 必须在 0..1", ey in 0f..1f)
+        assertTrue("预填后的草稿必须能通过校验", swipe.validate() is BindingDraftResult.Valid)
+    }
+
+    @Test
+    fun `switching to swipe at any start point never prefills a degenerate end point`() {
+        val starts = listOf(
+            "0.80" to "0.50", "0.80" to "0.20", "0.20" to "0.50", "0.50" to "0.20",
+            "0.00" to "0.00", "1.00" to "1.00", "0.50" to "0.50",
+        )
+        for ((sx, sy) in starts) {
+            val tap = draft(action = ActionType.TAP, x = sx, y = sy, x2 = sx, y2 = sy)
+            val swipe = tap.withAction(ActionType.SWIPE)
+            val ex = swipe.x2.toFloat()
+            val ey = swipe.y2.toFloat()
+            assertTrue(
+                "起点 ($sx, $sy) 预填后仍退化",
+                ex != sx.toFloat() || ey != sy.toFloat(),
+            )
+            assertTrue("起点 ($sx, $sy) 预填越界", ex in 0f..1f && ey in 0f..1f)
+            assertTrue(swipe.validate() is BindingDraftResult.Valid)
+        }
+    }
+
+    @Test
+    fun `switching to swipe at another start still prefills the default end point`() {
+        val tap = draft(action = ActionType.TAP, x = "0.30", y = "0.60", x2 = "0.30", y2 = "0.60")
+        val swipe = tap.withAction(ActionType.SWIPE)
+
+        assertEquals("起点不是 (0.80, 0.50) 时行为不变", "0.80", swipe.x2)
+        assertEquals("0.50", swipe.y2)
+    }
+
+    @Test
     fun `switching to non swipe leaves the end point untouched`() {
         val swipe = draft(action = ActionType.SWIPE, x = "0.2", y = "0.3", x2 = "0.9", y2 = "0.9")
         val tap = swipe.withAction(ActionType.TAP)

@@ -99,10 +99,24 @@ sealed interface BindingDraftResult {
 }
 
 /**
+ * 预填终点的候选顺序（与起点重合时顺延到下一个）。
+ *
+ * 第一个是历史默认终点 0.80/0.50 —— 只要起点不是 (0.80, 0.50)，行为与之前完全一致；
+ * 起点恰好是 (0.80, 0.50) 时顺延到 0.80/0.20（y 不同），保证预填结果与起点不重合。
+ * 四个候选点互不相同，任意起点最多与其中一个重合，因此总能选到非退化终点。
+ */
+private val PREFERRED_ENDPOINTS: List<Pair<String, String>> = listOf(
+    "0.80" to "0.50",
+    "0.80" to "0.20",
+    "0.20" to "0.50",
+    "0.50" to "0.20",
+)
+
+/**
  * 切换动作类型。
  *
  * 切到 SWIPE 时若终点与起点重合（例如由 TAP 绑定改动作而来，x2/y2 回填的是起点），
- * 把终点预填为默认的非退化位置，避免用户只改动作不改坐标时「滑动 = 原地」。
+ * 把终点预填为**与起点不重合**的候选位置，避免用户只改动作不改坐标时「滑动 = 原地」。
  */
 fun BindingDraft.withAction(action: ActionType): BindingDraft {
     val next = copy(action = action)
@@ -112,11 +126,13 @@ fun BindingDraft.withAction(action: ActionType): BindingDraft {
     val px2 = next.x2.trim().toFloatOrNull()
     val py2 = next.y2.trim().toFloatOrNull()
     val samePoint = px != null && py != null && px == px2 && py == py2
-    return if (samePoint) {
-        next.copy(x2 = BindingDraft.DEFAULT_X2, y2 = BindingDraft.DEFAULT_Y2)
-    } else {
-        next
-    }
+    if (!samePoint) return next
+
+    // 起点可解析（samePoint 成立保证 px/py 非空）：取第一个与起点不重合的候选终点
+    val candidate = PREFERRED_ENDPOINTS.firstOrNull { (cx, cy) ->
+        cx.toFloat() != px || cy.toFloat() != py
+    } ?: PREFERRED_ENDPOINTS.first()
+    return next.copy(x2 = candidate.first, y2 = candidate.second)
 }
 
 /**
