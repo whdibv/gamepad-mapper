@@ -3,6 +3,7 @@ package icu.wldwz.gamepadmapper.mapping
 import android.content.Context
 import icu.wldwz.gamepadmapper.intercept.EvdevDeviceScanner
 import icu.wldwz.gamepadmapper.intercept.GrabController
+import icu.wldwz.gamepadmapper.intercept.InterceptState
 import icu.wldwz.gamepadmapper.permission.PermissionManager
 import icu.wldwz.gamepadmapper.protocol.ActionType
 import icu.wldwz.gamepadmapper.protocol.KeyBinding
@@ -11,6 +12,8 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import java.io.File
@@ -93,19 +96,7 @@ class ProfilePersistenceTest {
                 bindings = listOf(KeyBinding(keyCode = 96, x = 0.5f, y = 0.5f)),
             ),
         )
-        val manager = mockk<PermissionManager>(relaxed = true)
-        val grab = GrabController(
-            adapterProvider = { null },
-            // 扫描永远返回空：不触碰真实 evdev，独占链路自然降级
-            scanner = EvdevDeviceScanner { null },
-            onEvent = {},
-        )
-        val session = MappingSession(
-            profileStore = store,
-            permissionManager = manager,
-            screenSize = { 1080 to 1920 },
-            grabController = grab,
-        )
+        val session = newSession(store, newGrabController())
         sessionUnderTest = session
         session.onProfileChanged()
         assertEquals("旧名", session.state.value.profileName)
@@ -119,4 +110,58 @@ class ProfilePersistenceTest {
         assertEquals("新名字", session.state.value.profileName)
         assertEquals(1, session.state.value.bindingCount)
     }
+
+    // ── 冷启动初始状态（T6 设备复验发现的 UI 不一致） ──────────────
+
+    @Test
+    fun `new session shows the persisted active profile before start is called`() {
+        val store = ProfileStore(context)
+        store.saveProfile(
+            MappingProfile(
+                id = "p1",
+                name = "T6TEST",
+                bindings = listOf(
+                    KeyBinding(keyCode = 96, x = 0.5f, y = 0.5f),
+                    KeyBinding(keyCode = 97, x = 0.6f, y = 0.6f),
+                ),
+            ),
+        )
+
+        // 冷启动：构造 MappingSession 后不调用 start()/onProfileChanged()
+        val grab = newGrabController()
+        val session = newSession(store, grab)
+        sessionUnderTest = session
+
+        assertEquals("未点开始监听时也应显示当前方案", "T6TEST", session.state.value.profileName)
+        assertEquals(2, session.state.value.bindingCount)
+        assertFalse("构造不得启动会话", session.state.value.running)
+        assertEquals("构造不得触发独占", InterceptState.IDLE, session.state.value.interceptState)
+        assertFalse("构造不得发起 grab", grab.isGrabbing)
+    }
+
+    @Test
+    fun `new session shows unselected when store has no active profile`() {
+        val store = ProfileStore(context)
+        val session = newSession(store, newGrabController())
+        sessionUnderTest = session
+
+        assertNull("空方案时保持「未选择」", session.state.value.profileName)
+        assertEquals(0, session.state.value.bindingCount)
+        assertFalse(session.state.value.running)
+    }
+
+    private fun newGrabController(): GrabController = GrabController(
+        adapterProvider = { null },
+        // 扫描永远返回空：不触碰真实 evdev，独占链路自然降级
+        scanner = EvdevDeviceScanner { null },
+        onEvent = {},
+    )
+
+    private fun newSession(store: ProfileStore, grab: GrabController): MappingSession =
+        MappingSession(
+            profileStore = store,
+            permissionManager = mockk<PermissionManager>(relaxed = true),
+            screenSize = { 1080 to 1920 },
+            grabController = grab,
+        )
 }

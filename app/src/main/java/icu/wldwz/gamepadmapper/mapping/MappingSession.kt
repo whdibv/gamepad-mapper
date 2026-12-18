@@ -83,6 +83,14 @@ class MappingSession(
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
 
+    init {
+        // 冷启动闭环（P2-6「映射方案可保存并在下次启动生效」）：
+        // 构造时就把磁盘上的当前方案同步进状态，否则未点「开始监听」前状态页一直显示「未选择」。
+        // 只同步展示字段（profileName / bindingCount），**不**触发 grabController.sync() 或
+        // 任何启动/暂停逻辑 —— 冷启动不得误发起内核独占。
+        syncProfileState(activeProfile())
+    }
+
     /**
      * 回注自激抑制 / 速率兜底 / 卡键看门狗（D1 + D4）。
      *
@@ -273,14 +281,24 @@ class MappingSession(
             Log.i(tag, "新方案 pauseOnScreenOff=false，解除息屏暂停")
             resume()
         }
+        syncProfileState(profile)
+        grabController.sync(router.needsExclusiveGrab())
+        refreshInterceptState()
+    }
+
+    /**
+     * 只把当前方案的展示字段（名称 / 绑定数）写入状态，不触发任何副作用。
+     *
+     * 构造时（冷启动）与 [onProfileChanged] 共用；[start] 还要同时改 running/tier 等字段，
+     * 仍走自己的整块 update。
+     */
+    private fun syncProfileState(profile: MappingProfile?) {
         _state.update {
             it.copy(
                 profileName = profile?.name,
                 bindingCount = profile?.bindings?.size ?: 0,
             )
         }
-        grabController.sync(router.needsExclusiveGrab())
-        refreshInterceptState()
     }
 
     /** 状态页「重新应用」：重新扫描 + 重试独占（ACQUIRING/FAILED 后手动重试的入口）。 */
