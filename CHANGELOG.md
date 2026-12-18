@@ -6,6 +6,13 @@
 
 ### Added
 
+- **T6 映射方案编辑收尾（Material3 三入口 + 方案持久化闭环）**：
+  - 方案**重命名**：去首尾空白后非空校验（空名报错不许保存）；重名允许但给提示（按 id 区分）。
+  - **绑定直接编辑**：点已有绑定带出当前 keyCode / 动作 / 起点 / SWIPE 终点 / 时长；改键位先移除旧键再 `upsert`（同键只留一条，改成被占用键覆盖旧绑定并提示）。
+  - **SWIPE 终点 (x2, y2)** 选「滑动」时显示并校验 0..1（默认终点 0.80/0.50，避免滑动退化成原地）；`holdMs` / `durationMs` 可见可改（0..60000 / 1..60000 整数校验）。
+  - **删除方案二次确认**（AlertDialog，显示将一并删除的绑定条数）。
+  - **新建方案 id 防撞**：`profile-<ts>` 同毫秒冲突时追加 `-2`、`-3`…。
+  - 纯逻辑抽到 `mapping/ProfileEdit.kt`（`normalizeProfileName` / `newProfileId` / `BindingDraft.validate` / `MappingProfile.putBinding` / `BindingDraft.withAction`），新增 `ProfileEditTest`（23 项）与 `ProfilePersistenceTest`（3 项：改名 + SWIPE 绑定跨实例读回、activeId 持久化、共享 store 会话即时生效）。
 - **T4 第二步：局域网发现 + 配对码 + 测试包**：
   - `Discovery.kt`（`protocol`）：UDP 19529 广播发现。`MsgType.DISCOVER` / `ANNOUNCE`；
     **必须开 `SO_BROADCAST`**；广播地址优先取网卡 `InterfaceAddress.getBroadcast()`（子网定向广播），
