@@ -1,0 +1,10 @@
+== adb devices (2026-12-18) ==
+List of devices attached
+(empty)
+
+== TCP probes ==
+127.0.0.1:7555 closed (Connection refused)
+192.168.0.105:5555 closed (Connection refused)
+192.168.0.106:5555 closed (Connection refused)
+
+=> 设备侧未验证（环境离线，符合团队说明）。

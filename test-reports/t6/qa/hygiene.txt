@@ -1,0 +1,14 @@
+== TEMP/debug residue grep (exclude build/.git/test-reports) ==
+app/src/main/java/icu/wldwz/gamepadmapper/permission/RootInjectorMain.kt:450:        if (!ok) System.err.println("$TAG: $message")
+protocol/src/main/kotlin/icu/wldwz/gamepadmapper/protocol/transport/CrossfireLink.kt:45: * 见 [CrossfireLink] 文件末尾的 TODO。
+protocol/src/main/kotlin/icu/wldwz/gamepadmapper/protocol/transport/CrossfireLink.kt:532:// TODO(T4+ 双向互射)：当前一个链路只有一个角色，SENDER 只发、RECEIVER 只收。
+protocol/src/main/kotlin/icu/wldwz/gamepadmapper/protocol/transport/HelloPayload.kt:13: * T4 只做**单向**互射（一端发送、一端接收），双向留待后续（见 [CrossfireLink] 的 TODO）。
+
+== absolute path / secret grep in main sources ==
+
+== debug logs left in new file ==
+
+== working tree file list (untracked) ==
+?? app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfileEditBoundaryTest.kt
+?? app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfilePersistenceBoundaryTest.kt
+?? test-reports/t6/

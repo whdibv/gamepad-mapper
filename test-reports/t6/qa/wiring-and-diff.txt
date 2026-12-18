@@ -1,0 +1,63 @@
+== git status (before QA commit) ==
+?? app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfileEditBoundaryTest.kt
+?? app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfilePersistenceBoundaryTest.kt
+?? test-reports/t6/
+
+== git log -1 ==
+ed7997b feat(T6): 补齐映射方案编辑与持久化闭环
+
+== git show --stat ed7997b ==
+ed7997bca719b921c94ab00d04625194e59ed155 feat(T6): 补齐映射方案编辑与持久化闭环
+
+ CHANGELOG.md                                       |   7 +
+ README.md                                          |   2 +-
+ .../icu/wldwz/gamepadmapper/mapping/ProfileEdit.kt | 187 ++++++++++
+ .../icu/wldwz/gamepadmapper/ui/ProfilesScreen.kt   | 410 +++++++++++++++++----
+ .../wldwz/gamepadmapper/mapping/ProfileEditTest.kt | 296 +++++++++++++++
+ .../mapping/ProfilePersistenceTest.kt              | 122 ++++++
+ 6 files changed, 947 insertions(+), 77 deletions(-)
+
+== changed files 47d1713..ed7997b ==
+CHANGELOG.md
+README.md
+app/src/main/java/icu/wldwz/gamepadmapper/mapping/ProfileEdit.kt
+app/src/main/java/icu/wldwz/gamepadmapper/ui/ProfilesScreen.kt
+app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfileEditTest.kt
+app/src/test/java/icu/wldwz/gamepadmapper/mapping/ProfilePersistenceTest.kt
+
+== ProfileStore construction sites (main) ==
+app/src/main/java/icu/wldwz/gamepadmapper/GamepadMapperApp.kt:67:        profileStore = ProfileStore(this)
+app/src/main/java/icu/wldwz/gamepadmapper/mapping/ProfileStore.kt:16:class ProfileStore(
+
+== profileStore wiring (main) ==
+app/src/main/java/icu/wldwz/gamepadmapper/GamepadMapperApp.kt:34:    lateinit var profileStore: ProfileStore
+app/src/main/java/icu/wldwz/gamepadmapper/GamepadMapperApp.kt:67:        profileStore = ProfileStore(this)
+app/src/main/java/icu/wldwz/gamepadmapper/GamepadMapperApp.kt:79:            profileStore = profileStore,
+app/src/main/java/icu/wldwz/gamepadmapper/mapping/MappingSession.kt:46:    private val profileStore: ProfileStore,
+app/src/main/java/icu/wldwz/gamepadmapper/mapping/MappingSession.kt:486:    private fun activeProfile(): MappingProfile? = profileStore.load().active
+app/src/main/java/icu/wldwz/gamepadmapper/service/MappingForegroundService.kt:252:                            app.profileStore.load().active?.pauseOnScreenOff ?: true
+app/src/main/java/icu/wldwz/gamepadmapper/ui/MainActivity.kt:42:                    store = app.profileStore,
+app/src/main/java/icu/wldwz/gamepadmapper/ui/ProfilesScreen.kt:63: * 持久化闭环：UI 与 [MappingSession] 共用 [ProfileStore] 单例（`GamepadMapperApp.profileStore`），
+
+== MappingSession construction sites (main) ==
+app/src/main/java/icu/wldwz/gamepadmapper/GamepadMapperApp.kt:78:        mappingSession = MappingSession(
+app/src/main/java/icu/wldwz/gamepadmapper/mapping/MappingSession.kt:45:class MappingSession(
+
+== MainActivity tabs ==
+42:                    store = app.profileStore,
+69:private enum class Tab(val titleRes: Int) {
+70:    STATUS(R.string.nav_status),
+71:    PROFILES(R.string.nav_profiles),
+72:    CROSSFIRE(R.string.nav_crossfire),
+101:            Tab.STATUS -> StatusScreen(
+108:            Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
+109:            Tab.CROSSFIRE -> CrossfireScreen(crossfire, Modifier.padding(inner))
+
+== StatusScreen tier badge ==
+14:import androidx.compose.material3.AssistChip
+48: * 显示手柄连接信息、当前权限档位徽标、映射服务运行状态、**按键拦截状态**，
+83:                Text("权限档位", style = MaterialTheme.typography.titleMedium)
+85:                    AssistChip(onClick = {}, label = { Text(tier.label) })
+
+== StatusScreen untouched by ed7997b ==
+0

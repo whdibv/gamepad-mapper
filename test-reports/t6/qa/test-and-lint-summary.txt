@@ -1,0 +1,71 @@
+== Gradle run: --rerun-tasks (see gradle-rerun.log), BUILD SUCCESSFUL in 2m 39s ==
+
+== app: 31 classes, tests=335, failures=0, errors=0, skipped=0 ==
+  CrossfireSessionTest: tests=12 failures=0 errors=0 time=9.487s
+  CrossfireTextTest: tests=17 failures=0 errors=0 time=0.029s
+  EvdevBitmapOrientationTest: tests=9 failures=0 errors=0 time=0.034s
+  EvdevDeviceScannerTest: tests=15 failures=0 errors=0 time=0.053s
+  GrabControllerTest: tests=14 failures=0 errors=0 time=0.653s
+  InterceptRouteMatrixTest: tests=8 failures=0 errors=0 time=0.051s
+  InterceptRouterTest: tests=14 failures=0 errors=0 time=0.076s
+  PassThroughGuardBurstTest: tests=7 failures=0 errors=0 time=0.024s
+  PassThroughGuardTest: tests=12 failures=0 errors=0 time=0.001s
+  StuckKeyWatchdogTest: tests=10 failures=0 errors=0 time=0.002s
+  InjectionExecutorTest: tests=12 failures=0 errors=0 time=0.034s
+  InterceptKeyCountTest: tests=9 failures=0 errors=0 time=6.375s
+  LatencyRecorderTest: tests=10 failures=0 errors=0 time=0.001s
+  ProfileEditBoundaryTest: tests=39 failures=0 errors=0 time=1.408s
+  ProfileEditTest: tests=23 failures=0 errors=0 time=0.006s
+  ProfilePersistenceBoundaryTest: tests=10 failures=0 errors=0 time=3.616s
+  ProfilePersistenceTest: tests=3 failures=0 errors=0 time=0.195s
+  SessionCountersResetTest: tests=3 failures=0 errors=0 time=0.001s
+  SessionPauseTest: tests=10 failures=0 errors=0 time=1.617s
+  EvKeyMappingTest: tests=8 failures=0 errors=0 time=0.001s
+  GetEventParsingTest: tests=6 failures=0 errors=0 time=0.01s
+  HomeKeyCrossLayerTest: tests=7 failures=0 errors=0 time=0.002s
+  KeyCodeMirrorTest: tests=13 failures=0 errors=0 time=0.012s
+  PassThroughEventTest: tests=8 failures=0 errors=0 time=0.685s
+  PassThroughNormalizeContractTest: tests=5 failures=0 errors=0 time=0.649s
+  PermissionManagerTest: tests=8 failures=0 errors=0 time=0.007s
+  RawEventFrameTest: tests=10 failures=0 errors=0 time=0.003s
+  RawEventFrameWireTest: tests=11 failures=0 errors=0 time=0.022s
+  BurnInOffsetTest: tests=7 failures=0 errors=0 time=0.011s
+  ServiceTextsTest: tests=7 failures=0 errors=0 time=0.001s
+  SettingsStoreTest: tests=8 failures=0 errors=0 time=0.871s
+
+== protocol: 13 classes, tests=141, failures=0, errors=0, skipped=0 ==
+  InterceptPolicyTest: tests=17 failures=0 errors=0 time=0.18s
+  ProfilePauseCompatTest: tests=4 failures=0 errors=0 time=0.003s
+  ProfileTest: tests=21 failures=0 errors=0 time=0.065s
+  ProtocolTest: tests=14 failures=0 errors=0 time=0.029s
+  DiscoveryTest: tests=16 failures=0 errors=0 time=5.71s
+  FrameReaderTest: tests=15 failures=0 errors=0 time=0.042s
+  HelloPayloadTest: tests=12 failures=0 errors=0 time=0.03s
+  LinkTimingTest: tests=9 failures=0 errors=0 time=0.037s
+  PairingCodeTest: tests=9 failures=0 errors=0 time=0.097s
+  TcpLinkTest: tests=13 failures=0 errors=0 time=0.904s
+  UdpDualLinkTest: tests=2 failures=0 errors=0 time=1.121s
+  UdpHelloRecoveryTest: tests=5 failures=0 errors=0 time=7.514s
+  UdpLinkTest: tests=4 failures=0 errors=0 time=0.752s
+
+== lint-results-debug.xml ==
+severity counts: {'Warning': 14, 'Information': 3}
+  Warning      InternalInsetResource    E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:194
+  Warning      RedundantLabel           E:\workbuddy\gamepad-mapper\app\src\main\AndroidManifest.xml:31
+  Warning      DiscouragedApi           E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:194
+  Warning      DataExtractionRules      E:\workbuddy\gamepad-mapper\app\src\main\AndroidManifest.xml:21
+  Warning      ObsoleteSdkInt           E:\workbuddy\gamepad-mapper\app\src\main\res\mipmap-anydpi-v26:None
+  Information  AutoboxingStateCreation  E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\ui\EchoPadScreen.kt:52
+  Information  AutoboxingStateCreation  E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\ui\EchoPadScreen.kt:53
+  Information  AutoboxingStateCreation  E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\ui\EchoPadScreen.kt:58
+  Warning      UnusedResources          E:\workbuddy\gamepad-mapper\app\src\main\res\values\strings.xml:7
+  Warning      UnusedResources          E:\workbuddy\gamepad-mapper\app\src\main\res\values\strings.xml:8
+  Warning      UnusedResources          E:\workbuddy\gamepad-mapper\app\src\main\res\values\strings.xml:9
+  Warning      UnusedResources          E:\workbuddy\gamepad-mapper\app\src\main\res\values\strings.xml:10
+  Warning      MonochromeLauncherIcon   E:\workbuddy\gamepad-mapper\app\src\main\res\mipmap-anydpi-v26\ic_launcher.xml:2
+  Warning      RtlHardcoded             E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:186
+  Warning      RtlHardcoded             E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:187
+  Warning      RtlHardcoded             E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:188
+  Warning      RtlHardcoded             E:\workbuddy\gamepad-mapper\app\src\main\java\icu\wldwz\gamepadmapper\service\StatusOverlay.kt:189
+
+New/changed files in lint findings: []
