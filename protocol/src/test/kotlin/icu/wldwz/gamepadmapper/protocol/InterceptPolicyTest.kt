@@ -58,7 +58,7 @@ class InterceptPolicyTest {
     fun `interceptHome overrides mode none for home keys`() {
         val p = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = true)
         assertTrue("KEYCODE_HOME", p.shouldIntercept(GamepadKeyCodes.HOME, empty))
-        assertTrue("KEYCODE_BUTTON_MODE", p.shouldIntercept(GamepadKeyCodes.BUTTON_MODE, empty))
+        assertFalse("KEYCODE_BUTTON_MODE(M 键) 已移出 Home 集合，不再被默认吞掉", p.shouldIntercept(GamepadKeyCodes.BUTTON_MODE, empty))
         assertFalse("普通键仍不拦", p.shouldIntercept(96, empty))
     }
 
@@ -170,11 +170,10 @@ class InterceptPolicyTest {
     }
 
     @Test
-    fun `system home keys contain home and button mode`() {
-        assertEquals(
-            setOf(GamepadKeyCodes.HOME, GamepadKeyCodes.BUTTON_MODE),
-            InterceptPolicy.SYSTEM_HOME_KEYS,
-        )
+    fun `system home keys only contain the real home key`() {
+        // 0.1.7：M 键（BUTTON_MODE）不是 Home —— K40 实测被默认吞掉导致「按了没反应」，移出默认集合
+        assertEquals(setOf(GamepadKeyCodes.HOME), InterceptPolicy.SYSTEM_HOME_KEYS)
+        assertFalse(InterceptPolicy.SYSTEM_HOME_KEYS.contains(GamepadKeyCodes.BUTTON_MODE))
     }
 
     // ------------------------------------------------------------ 序列化 / 版本兼容

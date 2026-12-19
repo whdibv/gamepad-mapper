@@ -105,6 +105,13 @@
 
 ### Fixed
 
+- **左上的菜单键（M 键）按了没反应（0.1.7）**：K40 实测（第九份日志）X5 Lite 的 M 键
+  `BTN_MODE → KEYCODE_BUTTON_MODE(110)` 被 0.1.3 引入的 `SYSTEM_HOME_KEYS = {HOME, BUTTON_MODE}`
+  「防 Home 类误触」默认吞掉（`route=SWALLOWED keyCode=110`）。但 M 键不是 Home ——
+  `SYSTEM_HOME_KEYS` 改为只含 `KEYCODE_HOME(3)`，M 键恢复与未监听时一致的行为（透传），
+  需要时可在方案里绑定映射（绑定编辑器已有「M」选项，绑定后走 MAPPED）；
+  `GamepadKeyCodes.BUTTON_MODE` 常量与映射表保留；`intercept_home` 文案改为「拦截 Home 键」。
+- **版本号**：`versionCode` 7 → 8，`versionName` 0.1.6 → 0.1.7。
 - **0.1.5 装了十字键仍无响应：Shizuku daemon UserService 跨升级复用旧进程（0.1.6）**：`InputInjectorService`
   跑在 Shizuku 的 daemon UserService 进程（`:gpm`）里，生命周期长于 App 进程，升级安装不会杀掉它；
   0.1.5 改了 `pumpLoop`（十字键 HAT 轴翻译）但 `Shizuku.UserServiceArgs.version()` 仍是常量 2，

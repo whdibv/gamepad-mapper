@@ -45,7 +45,12 @@ data class InterceptPolicy(
     val mode: InterceptMode = InterceptMode.MAPPED,
     /** 额外要拦的 Android keyCode（[InterceptMode.MAPPED_AND_EXTRA] 生效）。 */
     val extraKeys: List<Int> = emptyList(),
-    /** Home 类系统键开关：与 [mode] 独立，true 时无条件拦截 [SYSTEM_HOME_KEYS]。 */
+    /**
+     * 真 Home 键开关：与 [mode] 独立，true 时无条件拦截 [SYSTEM_HOME_KEYS]（仅 `KEYCODE_HOME`）。
+     *
+     * K40 实测：X5 Lite 左上的 M 键（`BTN_MODE` → `KEYCODE_BUTTON_MODE`）不是 Home，
+     * 曾被放进「Home 类系统键」默认吞掉，表现为「按了没反应」→ 0.1.7 移出本集合。
+     */
     val interceptHome: Boolean = true,
     /** 独占后是否把未拦截的键回注给系统。关掉 = 设备只服务映射（游戏专用模式）。 */
     val passThrough: Boolean = true,
@@ -98,13 +103,15 @@ data class InterceptPolicy(
 
     companion object {
         /**
-         * 手柄上报「Home」的两条现实路径：
-         * - `KEY_HOMEPAGE`(0xAC) → `Generic.kl` → `KEYCODE_HOME`(3)：真系统键，必须拦
-         * - `BTN_MODE`(0x13C) → `KEYCODE_BUTTON_MODE`(110)：厂商常把「Home 键」做成这个
+         * 真 Home 键：`KEY_HOMEPAGE`(0xAC) → `Generic.kl` → `KEYCODE_HOME`(3)。
          *
-         * 两者都归入「Home 类系统键」，由同一开关控制。
+         * 曾包含 `BTN_MODE`(0x13C) → `KEYCODE_BUTTON_MODE`(110)（「厂商常把 Home 做成 M 键」的猜测），
+         * 但 K40 实测 X5 Lite 左上的 M 键并不是 Home，被本集合默认吞掉后「按了没反应」
+         * （第九份日志 `route=SWALLOWED keyCode=110`）→ 0.1.7 移出默认集合：
+         * M 键恢复与未监听时一致的行为（透传），需要时可在方案里绑定映射
+         * （[GamepadKeyCodes.BUTTON_MODE] 常量与映射表保留）。
          */
-        val SYSTEM_HOME_KEYS: Set<Int> = setOf(GamepadKeyCodes.HOME, GamepadKeyCodes.BUTTON_MODE)
+        val SYSTEM_HOME_KEYS: Set<Int> = setOf(GamepadKeyCodes.HOME)
 
         /**
          * 手柄「返回类」按键：`KEYCODE_BUTTON_B`(97) / `KEYCODE_BUTTON_Y`(100)。

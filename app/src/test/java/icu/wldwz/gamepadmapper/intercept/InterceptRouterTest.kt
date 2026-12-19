@@ -37,7 +37,6 @@ class InterceptRouterTest {
         // interceptHome=true 但 Home 没有绑定 → 静音（防误触回桌面）
         val p = InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true)
         assertEquals(Route.SWALLOWED, router(p).route(home, exclusiveActive = true))
-        assertEquals(Route.SWALLOWED, router(p).route(buttonMode, exclusiveActive = true))
     }
 
     @Test
@@ -45,7 +44,6 @@ class InterceptRouterTest {
         // 没独占就吃不掉，绝不能假装拦住了
         val p = InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true)
         assertEquals(Route.IGNORED, router(p).route(home, exclusiveActive = false))
-        assertEquals(Route.IGNORED, router(p).route(buttonMode, exclusiveActive = false))
     }
 
     @Test
@@ -59,6 +57,24 @@ class InterceptRouterTest {
 
         val silent = passing.copy(passThrough = false)
         assertEquals(Route.SWALLOWED, router(silent).route(home, exclusiveActive = true))
+    }
+
+    // ===== 0.1.7：M 键（BUTTON_MODE）移出默认 Home 类拦截集合 =====
+
+    @Test
+    fun `button mode passes through under the default policy`() {
+        // K40 实测 X5 Lite 左上的 M 键不是 Home：被默认「防 Home 类误触」吞掉后按了没反应。
+        // 0.1.7 起恢复与未监听时一致的行为（透传），需要时可在方案里绑定映射。
+        val p = InterceptPolicy()
+        val r = router(p, mapped = emptySet())
+        assertFalse(r.shouldIntercept(buttonMode))
+        assertEquals(Route.PASS_THROUGH, r.route(buttonMode, exclusiveActive = true))
+        assertEquals(Route.IGNORED, r.route(buttonMode, exclusiveActive = false))
+
+        // 绑定后走 MAPPED（绑定编辑器已有「M」选项）
+        val bound = router(p, mapped = setOf(buttonMode))
+        assertEquals(Route.MAPPED, bound.route(buttonMode, exclusiveActive = true))
+        assertEquals(Route.MAPPED, bound.route(buttonMode, exclusiveActive = false))
     }
 
     @Test
@@ -197,6 +213,7 @@ class InterceptRouterTest {
         val r = router(p)
         assertTrue(r.shouldIntercept(boundKey))
         assertTrue(r.shouldIntercept(home))
+        assertFalse("M 键已移出 Home 集合，不再被默认拦截", r.shouldIntercept(buttonMode))
         assertFalse(r.shouldIntercept(200))
         assertEquals(p, r.policy())
         assertEquals(setOf(boundKey), r.mappedKeys())

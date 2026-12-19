@@ -25,7 +25,7 @@ class InterceptRouteMatrixTest {
     private val modeKey = 110 // KEYCODE_BUTTON_MODE
     private val otherKey = 200
 
-    /** 全组合里用到的键：绑定键 / 额外键 / 两个 Home 类键 / 一个完全无关键。 */
+    /** 全组合里用到的键：绑定键 / 额外键 / 真 Home 键 / M 键（0.1.7 起不再算 Home 类）/ 一个完全无关键。 */
     private val probeKeys = listOf(boundKey, extraKey, homeKey, modeKey, otherKey)
 
     /**
@@ -149,10 +149,11 @@ class InterceptRouteMatrixTest {
         assertFalse(r.needsExclusiveGrab())
 
         // 但 Home 开关是独立维度：mode=NONE + interceptHome=true 仍要拦 Home 类键
+        // （0.1.7 起 Home 类只剩真 Home 键，M 键已移出）
         val on = off.copy(interceptHome = true)
         val r2 = router(on, setOf(boundKey))
         assertTrue(r2.shouldIntercept(homeKey))
-        assertTrue(r2.shouldIntercept(modeKey))
+        assertFalse("M 键（BUTTON_MODE）已移出 Home 类集合", r2.shouldIntercept(modeKey))
         assertFalse(r2.shouldIntercept(boundKey))
         assertTrue("有 Home 要拦就必须独占", r2.needsExclusiveGrab())
     }

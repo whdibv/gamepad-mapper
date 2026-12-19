@@ -23,7 +23,7 @@ import java.nio.file.Files
  *
  * 这个数字直接显示在状态页（「被拦 N 个键」/「全部按键」），算错就是**对用户撒谎**：
  * - `InterceptMode.ALL` 无法枚举 → 必须是 `-1` 哨兵（UI 显示「全部按键」）；
- * - 其余模式必须是「绑定键 ∪ extraKeys ∪ Home 类键」的**去重**计数；
+ * - 其余模式必须是「绑定键 ∪ extraKeys ∪ Home 键 ∪ B/Y 返回类键」的**去重**计数；
  * - `NONE` + 不拦 Home → 必须是 0（UI 显示「本方案无需独占」）。
  *
  * 用的是真实 [ProfileStore]（临时目录）+ 真实 [GrabController]，只把 `Context` 打桩，
@@ -102,14 +102,14 @@ class InterceptKeyCountTest {
     }
 
     @Test
-    fun `home switch alone counts the two home keys`() {
+    fun `home switch alone counts the home key`() {
         val s = session(
             InterceptPolicy(mode = InterceptMode.NONE, interceptHome = true, interceptGamepadBack = false),
             emptyList(),
         )
         s.onProfileChanged()
-        // KEYCODE_HOME(3) + KEYCODE_BUTTON_MODE(110)
-        assertEquals(2, s.state.value.interceptKeyCount)
+        // 0.1.7 起 Home 类只剩 KEYCODE_HOME(3)：M 键（BUTTON_MODE）已移出默认拦截集合
+        assertEquals(1, s.state.value.interceptKeyCount)
     }
 
     @Test
@@ -120,8 +120,8 @@ class InterceptKeyCountTest {
             listOf(binding(97), binding(3)),
         )
         s.onProfileChanged()
-        // {97, 3} ∪ {3, 110} = 3
-        assertEquals(3, s.state.value.interceptKeyCount)
+        // {97, 3} ∪ {3} = 2
+        assertEquals(2, s.state.value.interceptKeyCount)
     }
 
     @Test
@@ -186,8 +186,8 @@ class InterceptKeyCountTest {
             listOf(binding(97), binding(3)),
         )
         s.onProfileChanged()
-        // {3, 97} ∪ {3, 110} ∪ {97, 100} = {3, 97, 100, 110} = 4
-        assertEquals(4, s.state.value.interceptKeyCount)
+        // {3, 97} ∪ {3} ∪ {97, 100} = {3, 97, 100} = 3
+        assertEquals(3, s.state.value.interceptKeyCount)
     }
 
     @Test
@@ -199,8 +199,27 @@ class InterceptKeyCountTest {
         )
         val s = session(off, listOf(binding(97), binding(3)))
         s.onProfileChanged()
-        // {3, 97} ∪ {3, 110} = 3，回到开关引入前的语义
-        assertEquals(3, s.state.value.interceptKeyCount)
+        // {3, 97} ∪ {3} = 2，回到开关引入前的语义
+        assertEquals(2, s.state.value.interceptKeyCount)
+    }
+
+    @Test
+    fun `button mode is no longer counted by the default home interception`() {
+        // 0.1.7：M 键（BUTTON_MODE=110）移出 Home 类集合 → 默认策略只数 Home(3)。
+        // 绑定了 M 键仍按 MAPPED 语义计数（那是绑定，不是默认拦截）。
+        val s = session(
+            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = true, interceptGamepadBack = false),
+            emptyList(),
+        )
+        s.onProfileChanged()
+        assertEquals(1, s.state.value.interceptKeyCount)
+
+        val bound = session(
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true, interceptGamepadBack = false),
+            listOf(binding(110)),
+        )
+        bound.onProfileChanged()
+        assertEquals("绑定的 M 键按 MAPPED 语义计数", 2, bound.state.value.interceptKeyCount)
     }
 
     @Test

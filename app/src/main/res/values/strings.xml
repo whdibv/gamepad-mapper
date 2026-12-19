@@ -37,7 +37,7 @@
     <string name="intercept_mode_mapped">只拦已绑定</string>
     <string name="intercept_mode_mapped_extra">绑定 + 额外</string>
     <string name="intercept_mode_all">全部</string>
-    <string name="intercept_home">拦截 Home 类系统键（Home / M 键）</string>
+    <string name="intercept_home">拦截 Home 键</string>
     <string name="intercept_gamepad_back">拦截 B/Y 返回类按键（防 MIUI 当返回键）</string>
     <string name="intercept_pass_through">未拦截的键回注给系统</string>
     <string name="intercept_extra_keys">额外拦截键（只读展示）</string>

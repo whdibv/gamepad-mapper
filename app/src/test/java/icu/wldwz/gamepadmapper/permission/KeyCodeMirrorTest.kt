@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import icu.wldwz.gamepadmapper.protocol.GamepadKeyCodes
 import icu.wldwz.gamepadmapper.protocol.InterceptPolicy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,7 +33,8 @@ class KeyCodeMirrorTest {
     @Test
     fun `system home keys use the mirrored constants`() {
         assertTrue(InterceptPolicy.SYSTEM_HOME_KEYS.contains(KeyEvent.KEYCODE_HOME))
-        assertTrue(InterceptPolicy.SYSTEM_HOME_KEYS.contains(KeyEvent.KEYCODE_BUTTON_MODE))
+        // 0.1.7：M 键（BUTTON_MODE）不是 Home，移出默认 Home 类集合（K40 实测被吞掉没反应）
+        assertFalse(InterceptPolicy.SYSTEM_HOME_KEYS.contains(KeyEvent.KEYCODE_BUTTON_MODE))
     }
 
     @Test

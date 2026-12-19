@@ -2,6 +2,7 @@ package icu.wldwz.gamepadmapper.permission
 
 import icu.wldwz.gamepadmapper.protocol.InterceptPolicy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -20,16 +21,16 @@ import org.junit.Test
  */
 class HomeKeyCrossLayerTest {
 
-    /** 现实里手柄上报 Home 的三条路径（设计文档 R8）。 */
+    /** 真正映射成 KEYCODE_HOME 的两条上报路径（设计文档 R8）。 */
     private val homeEvCodes = listOf(
         0xAC to "KEY_HOMEPAGE", // 真系统键，Generic.kl → KEYCODE_HOME
         0x66 to "KEY_HOME", // 键盘型 HID
-        0x13C to "BTN_MODE", // 厂商常把 Home 做成 M 键
     )
 
     @Test
     fun `every home ev code maps and is intercepted by the default policy`() {
-        // 默认策略 = MAPPED 模式 + interceptHome=true，用户什么都不配也要拦得住 Home
+        // 默认策略 = MAPPED 模式 + interceptHome=true + interceptGamepadBack=true，
+        // 用户什么都不配也要拦得住 Home
         val policy = InterceptPolicy()
         for ((ev, name) in homeEvCodes) {
             val keyCode = EvKeyToAndroidKeyCode.map(ev)
@@ -39,6 +40,23 @@ class HomeKeyCrossLayerTest {
                 policy.shouldIntercept(keyCode!!, emptySet()),
             )
         }
+    }
+
+    @Test
+    fun `BTN_MODE is no longer intercepted by the default policy`() {
+        // 0.1.7：K40 实测 X5 Lite 左上的 M 键（BTN_MODE → BUTTON_MODE）不是 Home，
+        // 被 0.1.3 的「Home 类系统键」默认吞掉后按了没反应（route=SWALLOWED keyCode=110）
+        // → 移出 SYSTEM_HOME_KEYS，恢复透传；需要时可在方案里绑定映射。
+        assertEquals(android.view.KeyEvent.KEYCODE_BUTTON_MODE, EvKeyToAndroidKeyCode.map(0x13C))
+        assertFalse(
+            "M 键不应再被默认策略拦截",
+            InterceptPolicy().shouldIntercept(android.view.KeyEvent.KEYCODE_BUTTON_MODE, emptySet()),
+        )
+        assertFalse(
+            "interceptHome=false 时同样不拦",
+            InterceptPolicy(interceptHome = false)
+                .shouldIntercept(android.view.KeyEvent.KEYCODE_BUTTON_MODE, emptySet()),
+        )
     }
 
     @Test
@@ -69,8 +87,8 @@ class HomeKeyCrossLayerTest {
     }
 
     @Test
-    fun `home switch off releases all three home paths`() {
-        // 反向：关掉 Home 开关后，三条路径都不该被拦（否则用户关不掉）
+    fun `home switch off releases all home paths`() {
+        // 反向：关掉 Home 开关后，Home 的两条路径都不该被拦（否则用户关不掉）
         val policy = InterceptPolicy(interceptHome = false)
         for ((ev, name) in homeEvCodes) {
             val keyCode = EvKeyToAndroidKeyCode.map(ev)!!
