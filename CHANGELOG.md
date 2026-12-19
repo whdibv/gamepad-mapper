@@ -105,6 +105,17 @@
 
 ### Fixed
 
+- **K40（Android 13 / MIUI）B 键触发系统返回、拦截完全失效**：`EvdevDeviceScanner.scan()` 在 `getevent -pl`
+  之外新增第二路 `dumpsys input` 解析（`parseDumpsysInput`：从 `Event Hub State` 的 `Devices:` 段取
+  `Path:` 与 `Classes:`，`Classes` 含 GAMEPAD/JOYSTICK 或 `Input Reader State` 的 `Sources` 位
+  （`SOURCE_CLASS_JOYSTICK` 0x10 / `SOURCE_GAMEPAD` 0x401）判定手柄；`<virtual>` 与无 `Path` 的设备丢弃）。
+  三路顺序：`getevent -pl` → `dumpsys input` → `cat /proc/bus/input/devices`，任一解析出设备即返回。
+- **真机日志没有 grab 线索**：设备发现每路命令都打 `gpm-diag` 日志（命令 / 返回字符数 / 解析出几个设备 /
+  失败原因或输出首行）；`GrabController.doSync` 打 needGrab / adapter / grabSupported / currentState、
+  扫描到的设备列表与 pick 结果、`startExclusive` 结果码；`ShizukuAdapter.registerKeyListener` 在
+  `injector == null` 时改为打警告（原先静默返回空 handle，日志看不出只读捕获没起来）。
+- **版本号**：`versionCode` 1 → 2，`versionName` 0.1.0 → 0.1.1；README 新增「出包版本约定」：
+  每次出包前递增 `versionCode` 与 `versionName`（patch 位 +1），并在本文件记一条。
 - **前台服务被杀后永久丢监听**：`START_STICKY` 重启时档位探测尚未完成（`tier=NONE`），直接 `start()` 会优雅退出——杀一次进程监听就没了。改为等待探测结果（上限 15s）后重试恢复。
 - **app 模块缺序列化插件**：`AppSettings` 是 app 模块首个 `@Serializable` 类，缺插件时 `settings.json` 静默保存失败（不报错但配置存不下来）。
 

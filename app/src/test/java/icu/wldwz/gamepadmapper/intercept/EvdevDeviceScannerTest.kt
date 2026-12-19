@@ -211,14 +211,17 @@ class EvdevDeviceScannerTest {
 
     @Test
     fun `scan reads through the shell provider`() {
-        // 兼容旧行为：getevent 路径不可解析时回退到 /proc（模拟器 / 老系统）
+        // 兼容旧行为：getevent / dumpsys 路径不可解析时回退到 /proc（模拟器 / 老系统）
         val commands = mutableListOf<String>()
         val scanner = EvdevDeviceScanner { cmd ->
             commands += cmd
             if (cmd == "getevent -pl") "getevent: cannot open /dev/input/event0" else mumuProcText
         }
         assertEquals(5, scanner.scan().size)
-        assertEquals(listOf("getevent -pl", "cat /proc/bus/input/devices"), commands)
+        assertEquals(
+            listOf("getevent -pl", "dumpsys input", "cat /proc/bus/input/devices"),
+            commands,
+        )
     }
 
     @Test
@@ -233,19 +236,57 @@ class EvdevDeviceScannerTest {
         }
         val devices = scanner.scan()
         assertEquals("真实 getevent -pl 夹具应有 6 个设备", 6, devices.size)
-        assertEquals("getevent 成功时不应再读 /proc", listOf("getevent -pl"), commands)
+        assertEquals("getevent 成功时不应再走后续路径", listOf("getevent -pl"), commands)
         assertEquals("/dev/input/event5", scanner.pick(devices)!!.path)
     }
 
     @Test
-    fun `scan returns empty when both getevent and proc are unavailable`() {
+    fun `scan falls back to dumpsys input when getevent yields no devices`() {
+        val commands = mutableListOf<String>()
+        val scanner = EvdevDeviceScanner { cmd ->
+            commands += cmd
+            when (cmd) {
+                "getevent -pl" -> "getevent: cannot open /dev/input/event0"
+                "dumpsys input" -> mumuDumpsysText
+                else -> mumuProcText
+            }
+        }
+        val devices = scanner.scan()
+        assertEquals("真实 dumpsys input 夹具应有 3 个 evdev 设备（Virtual 的 <virtual> 被过滤）", 3, devices.size)
+        assertEquals("getevent 为空时应走 dumpsys，拿到设备后不再读 /proc", listOf("getevent -pl", "dumpsys input"), commands)
+        assertEquals("/dev/input/event5", scanner.pick(devices)!!.path)
+    }
+
+    @Test
+    fun `scan falls back to proc when getevent and dumpsys both yield nothing`() {
+        val commands = mutableListOf<String>()
+        val scanner = EvdevDeviceScanner { cmd ->
+            commands += cmd
+            when (cmd) {
+                "getevent -pl" -> "getevent: cannot open /dev/input/event0"
+                "dumpsys input" -> "dumpsys: not found"
+                else -> mumuProcText
+            }
+        }
+        assertEquals(5, scanner.scan().size)
+        assertEquals(
+            listOf("getevent -pl", "dumpsys input", "cat /proc/bus/input/devices"),
+            commands,
+        )
+    }
+
+    @Test
+    fun `scan returns empty when all three paths are unavailable`() {
         val commands = mutableListOf<String>()
         val scanner = EvdevDeviceScanner { cmd ->
             commands += cmd
             null
         }
         assertTrue(scanner.scan().isEmpty())
-        assertEquals(listOf("getevent -pl", "cat /proc/bus/input/devices"), commands)
+        assertEquals(
+            listOf("getevent -pl", "dumpsys input", "cat /proc/bus/input/devices"),
+            commands,
+        )
     }
 
     @Test
@@ -448,6 +489,118 @@ class EvdevDeviceScannerTest {
         assertTrue("只有 add device 没有 name 不构成设备", EvdevDeviceScanner.parseGetEventList(noName).isEmpty())
     }
 
+    // ===== dumpsys input 解析（第二路设备发现，K40 / Android 13 兜底） =====
+
+    @Test
+    fun `parseDumpsysInput parses the real MuMu fixture`() {
+        val devices = EvdevDeviceScanner.parseDumpsysInput(mumuDumpsysText)
+        assertEquals("Event Hub 4 个设备里 Virtual(Path=<virtual>) 应被过滤", 3, devices.size)
+
+        val gamepad = devices.first { it.path == "/dev/input/event5" }
+        assertEquals("Xiaomi Joystick", gamepad.name)
+        assertTrue("Classes 含 GAMEPAD | JOYSTICK，应判定为手柄按键", gamepad.hasGamepadButtons)
+        assertTrue(gamepad.looksLikeGamepad)
+        assertEquals("Xiaomi Joystick (/dev/input/event5)", gamepad.displayName)
+
+        val touch = devices.first { it.path == "/dev/input/event4" }
+        assertEquals("Xiaomi Input", touch.name)
+        assertFalse("触摸键盘设备的 Classes / Sources 都不含手柄位", touch.hasGamepadButtons)
+        assertFalse(touch.looksLikeGamepad)
+
+        val mouse = devices.first { it.path == "/dev/input/event3" }
+        assertEquals("Xiaomi mouse integration", mouse.name)
+        assertFalse(mouse.hasGamepadButtons)
+
+        assertTrue("Path=<virtual> 不是 evdev 节点，必须过滤", devices.none { it.name == "Virtual" })
+        assertEquals("/dev/input/event5", EvdevDeviceScanner { null }.pick(devices)!!.path)
+    }
+
+    @Test
+    fun `parseDumpsysInput detects gamepad from Sources when Classes lack gamepad tokens`() {
+        // 有些 ROM 的 Classes 只标 KEYBOARD，手柄能力要靠 Input Reader 的 Sources 位判定
+        val text = """
+            Event Hub State:
+              Devices:
+                7: Generic HID Device
+                  Classes: KEYBOARD
+                  Path: /dev/input/event7
+                  Enabled: true
+              Unattached video devices:
+                <none>
+            Input Reader State (Nums of device: 1):
+              Device 7: Generic HID Device
+                Sources: 0x01002713
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseDumpsysInput(text).single()
+        assertEquals("/dev/input/event7", d.path)
+        assertEquals("Generic HID Device", d.name)
+        assertFalse("名字不像手柄，只能靠 Sources 位", EvdevDeviceScanner.nameLooksLikeGamepad(d.name))
+        assertTrue("Sources 0x01002713 含 SOURCE_CLASS_JOYSTICK", d.hasGamepadButtons)
+        assertTrue(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseDumpsysInput detects gamepad from Classes when Sources are absent`() {
+        val text = """
+            Event Hub State:
+              Devices:
+                2: GameSir-X5 Lite
+                  Classes: KEYBOARD | GAMEPAD | JOYSTICK
+                  Path: /dev/input/event12
+                  Enabled: true
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseDumpsysInput(text).single()
+        assertEquals("/dev/input/event12", d.path)
+        assertTrue(d.hasGamepadButtons)
+        assertTrue(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseDumpsysInput filters virtual pathless and non gamepad devices`() {
+        val text = """
+            Event Hub State:
+              Devices:
+                1: gpio-keys
+                  Classes: KEYBOARD | DPAD
+                  Path: /dev/input/event0
+                -1: Virtual
+                  Classes: KEYBOARD | GAMEPAD | VIRTUAL
+                  Path: <virtual>
+                5: No Path Device
+                  Classes: GAMEPAD
+              Unattached video devices:
+                <none>
+            Input Reader State (Nums of device: 3):
+              Device 1: gpio-keys
+                Sources: 0x00000101
+              Device 9: Touch Screen
+                Sources: 0x00001002
+        """.trimIndent()
+        val devices = EvdevDeviceScanner.parseDumpsysInput(text)
+        assertEquals("只保留有 /dev/input/ 路径的设备", 1, devices.size)
+        assertEquals("/dev/input/event0", devices.single().path)
+        assertFalse("键盘 Sources 0x101 不是手柄", devices.single().hasGamepadButtons)
+    }
+
+    @Test
+    fun `parseDumpsysInput returns empty for garbage or missing Devices section`() {
+        assertTrue(EvdevDeviceScanner.parseDumpsysInput("").isEmpty())
+        assertTrue(EvdevDeviceScanner.parseDumpsysInput("   \n\n").isEmpty())
+        assertTrue(EvdevDeviceScanner.parseDumpsysInput("dumpsys: not found\n").isEmpty())
+        assertTrue("没有 Devices 段（如 /proc 输出）不应误解析", EvdevDeviceScanner.parseDumpsysInput(mumuProcText).isEmpty())
+    }
+
+    @Test
+    fun `sourcesIndicateGamepad matches joystick class and gamepad source only`() {
+        assertTrue("MuMu 手柄 Sources=0x01002713", EvdevDeviceScanner.sourcesIndicateGamepad(0x01002713L))
+        assertTrue("纯 joystick class=0x01000010", EvdevDeviceScanner.sourcesIndicateGamepad(0x01000010L))
+        assertTrue("SOURCE_GAMEPAD=0x401", EvdevDeviceScanner.sourcesIndicateGamepad(0x401L))
+        assertFalse("Xiaomi Input 0x3103", EvdevDeviceScanner.sourcesIndicateGamepad(0x00003103L))
+        assertFalse("键盘 0x101", EvdevDeviceScanner.sourcesIndicateGamepad(0x00000101L))
+        assertFalse("触摸屏 0x1002", EvdevDeviceScanner.sourcesIndicateGamepad(0x00001002L))
+        assertFalse("鼠标 0x2002", EvdevDeviceScanner.sourcesIndicateGamepad(0x00002002L))
+    }
+
     private companion object {
         /**
          * 真实 `getevent -pl` 输出（MuMu 实例 1 实跑，2026-12-19），
@@ -456,5 +609,13 @@ class EvdevDeviceScannerTest {
         val mumuGetEventText: String = checkNotNull(
             EvdevDeviceScannerTest::class.java.classLoader?.getResourceAsStream("getevent-pl.txt"),
         ) { "缺少夹具 app/src/test/resources/getevent-pl.txt" }.bufferedReader().use { it.readText() }
+
+        /**
+         * 真实 `dumpsys input` 输出（MuMu 实例 1 实跑，2026-12-19），
+         * 原文件在 `test-reports/t8/dumpsys-input.txt`。
+         */
+        val mumuDumpsysText: String = checkNotNull(
+            EvdevDeviceScannerTest::class.java.classLoader?.getResourceAsStream("dumpsys-input.txt"),
+        ) { "缺少夹具 app/src/test/resources/dumpsys-input.txt" }.bufferedReader().use { it.readText() }
     }
 }

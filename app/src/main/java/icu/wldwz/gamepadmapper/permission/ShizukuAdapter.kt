@@ -220,6 +220,7 @@ class ShizukuAdapter(
         }
 
         val result = GrabResult.fromCode(code)
+        Log.i(DIAG_TAG, "ShizukuAdapter.startExclusive path=$devicePath code=$code result=$result")
         if (result == GrabResult.SUCCESS) {
             exclusiveFlag = true
             Log.i(tag, "已独占 $devicePath（事件经 AIDL 回调）")
@@ -259,7 +260,11 @@ class ShizukuAdapter(
 
     override fun registerKeyListener(callback: (KeyEvent) -> Unit): KeyListenerHandle {
         keyCallback = callback
-        val svc = injector ?: return KeyListenerHandle { }
+        val svc = injector ?: run {
+            // 之前这里静默返回空 handle：日志里完全看不出「只读捕获根本没起来」
+            Log.w(tag, "registerKeyListener: injector==null（UserService 未连接），未启动只读捕获，按键回调不会触发")
+            return KeyListenerHandle { }
+        }
         val cb = object : IInputInjector.IEventCallback.Stub() {
             override fun onRawEvent(type: Int, code: Int, value: Int) {
                 dispatchRawEvent(type, code, value)
@@ -268,7 +273,11 @@ class ShizukuAdapter(
         captureCallback = cb
         return try {
             // 已独占时事件由 grab 通道来，不要再起 getevent
-            if (!exclusiveFlag) svc.startEventCapture("", cb)
+            if (!exclusiveFlag) {
+                Log.i(tag, "registerKeyListener: 请求 startEventCapture（只读捕获）")
+                svc.startEventCapture("", cb)
+                Log.i(tag, "registerKeyListener: startEventCapture 已返回")
+            }
             KeyListenerHandle {
                 keyCallback = null
                 captureCallback = null
@@ -308,6 +317,9 @@ class ShizukuAdapter(
 
     companion object {
         const val REQUEST_CODE = 0x5A15
+
+        /** 诊断日志 tag（独立于业务 tag，导出日志时一眼能看到 grab 结果）。 */
+        private const val DIAG_TAG = "gpm-diag"
 
         /** 与 IInputInjector.aidl 的方法集同步递增（T3 = 2）。 */
         private const val USER_SERVICE_VERSION = 2

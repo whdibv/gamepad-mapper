@@ -1,5 +1,6 @@
 package icu.wldwz.gamepadmapper.intercept
 
+import android.util.Log
 import icu.wldwz.gamepadmapper.permission.LinuxInputCodes
 
 /**
@@ -24,16 +25,22 @@ data class EvdevDevice(
 /**
  * 枚举输入设备并挑出手柄。
  *
- * 两条数据源，优先级从高到低：
+ * 三条数据源，优先级从高到低（任一解析出设备即返回）：
  *
  * 1. `getevent -pl`（主路径）：Android 10+ 的 shell 域读不到
  *    `/proc/bus/input/devices`（SELinux 收紧，K40 / Android 13 实测），但同一 shell
- *    能跑 `getevent` 读 `/dev/input/event*` —— 真机上只有这条路能拿到设备表。
- * 2. `/proc/bus/input/devices`（回退）：模拟器（Android 12 permissive）/ root 档位
+ *    能跑 `getevent` 读 `/dev/input/event*`。
+ * 2. `dumpsys input`（第二路）：MIUI / 部分 ROM 上 shell 域对 `getevent` 也可能受限，
+ *    但 `dumpsys` 是系统服务 dump，shell 域通常可用；设备路径在 `Event Hub State`
+ *    的 `Devices:` 段，手柄判定看 `Classes`（GAMEPAD/JOYSTICK）与 `Sources` 位。
+ * 3. `/proc/bus/input/devices`（回退）：模拟器（Android 12 permissive）/ root 档位
  *    仍可读，保住既有环境兼容。
  *
- * 解析逻辑（[parse] / [parseGetEventList]）与 IO（[scan]）分离，前者是纯函数，
- * 可真单测 —— 否则这段位图解析只能上机试，而它恰好是最容易写反的地方。
+ * 每路命令都会打一条 `gpm-diag` 日志（命令 / 返回长度 / 解析出几个设备 / 失败原因）——
+ * 真机日志里「没有任何 grab 线索」的排查盲区不能再出现。
+ *
+ * 解析逻辑（[parse] / [parseGetEventList] / [parseDumpsysInput]）与 IO（[scan]）分离，
+ * 前者是纯函数，可真单测 —— 否则这段位图解析只能上机试，而它恰好是最容易写反的地方。
  */
 class EvdevDeviceScanner(
     private val execShell: (String) -> String?,
@@ -42,17 +49,50 @@ class EvdevDeviceScanner(
     /**
      * 走 shell 枚举真实设备表。
      *
-     * 优先 `getevent -pl`；解析失败或为空时回退 `cat /proc/bus/input/devices`；
-     * 两路都失败才返回空列表（由调用方转成 FAILED + 原因）。
+     * 顺序：`getevent -pl` → `dumpsys input` → `cat /proc/bus/input/devices`；
+     * 三路都失败才返回空列表（由调用方转成 FAILED + 原因）。
      */
     fun scan(): List<EvdevDevice> {
-        val getEventText = execShell("getevent -pl")
-        if (getEventText != null) {
-            val devices = parseGetEventList(getEventText)
-            if (devices.isNotEmpty()) return devices
+        attempt(GETEVENT_CMD) { parseGetEventList(it) }.let { if (it.isNotEmpty()) return it }
+        attempt(DUMPSYS_CMD) { parseDumpsysInput(it) }.let { if (it.isNotEmpty()) return it }
+        attempt(PROC_CMD) { parse(it) }.let { if (it.isNotEmpty()) return it }
+        Log.i(DIAG_TAG, "scan: 三路（$GETEVENT_CMD / $DUMPSYS_CMD / $PROC_CMD）均未拿到设备，返回空设备表")
+        return emptyList()
+    }
+
+    /**
+     * 执行一路设备发现命令并解析；无论成功、为空、抛异常都打一条 `gpm-diag` 日志。
+     *
+     * 返回空列表表示这一路「没拿到设备」，由 [scan] 继续尝试下一路。
+     */
+    private fun attempt(cmd: String, parse: (String) -> List<EvdevDevice>): List<EvdevDevice> {
+        val text = try {
+            execShell(cmd)
+        } catch (t: Throwable) {
+            Log.i(DIAG_TAG, "scan: `$cmd` 抛异常 ${t.javaClass.simpleName}: ${t.message}")
+            return emptyList()
         }
-        val procText = execShell("cat /proc/bus/input/devices") ?: return emptyList()
-        return parse(procText)
+        if (text == null) {
+            Log.i(DIAG_TAG, "scan: `$cmd` 返回 null（无 shell 权限 / IPC 失败 / 命令不存在）")
+            return emptyList()
+        }
+        val devices = try {
+            parse(text)
+        } catch (t: Throwable) {
+            Log.i(
+                DIAG_TAG,
+                "scan: `$cmd` 返回 ${text.length} 字符，解析异常 ${t.javaClass.simpleName}: ${t.message}",
+            )
+            return emptyList()
+        }
+        if (devices.isEmpty()) {
+            val preview = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
+                ?.take(160) ?: "<空输出>"
+            Log.i(DIAG_TAG, "scan: `$cmd` 返回 ${text.length} 字符，解析出 0 个设备（首行: $preview）")
+            return emptyList()
+        }
+        Log.i(DIAG_TAG, "scan: `$cmd` 返回 ${text.length} 字符，解析出 ${devices.size} 个设备，采用")
+        return devices
     }
 
     /**
@@ -67,6 +107,14 @@ class EvdevDeviceScanner(
     }
 
     companion object {
+
+        /** 诊断日志 tag：独立于业务 tag，导出日志时一眼能看到设备发现链路。 */
+        private const val DIAG_TAG = "gpm-diag"
+
+        /** 三路设备发现命令（顺序即优先级）。 */
+        internal const val GETEVENT_CMD = "getevent -pl"
+        internal const val DUMPSYS_CMD = "dumpsys input"
+        internal const val PROC_CMD = "cat /proc/bus/input/devices"
 
         /** 名字命中即认为是手柄（不区分大小写）。 */
         private val NAME_HINTS = listOf(
@@ -261,6 +309,167 @@ class EvdevDeviceScanner(
                 !trimmed.startsWith("name:") &&
                 !trimmed.startsWith("events:")
         }
+
+        /**
+         * 解析 `dumpsys input` 输出（第二路设备发现，MIUI / Android 13 的兜底）。
+         *
+         * 设备路径只出现在 `Event Hub State` 的 `Devices:` 段：
+         * ```
+         * Event Hub State:
+         *   Devices:
+         *     1: GameSir-X5 Lite
+         *       Classes: KEYBOARD | GAMEPAD | JOYSTICK | ...
+         *       Path: /dev/input/event12
+         *       ...
+         *     -1: Virtual
+         *       Classes: KEYBOARD | ALPHAKEY | DPAD | VIRTUAL
+         *       Path: <virtual>
+         * ```
+         * 而 `Input Reader State` 段的 `Device N: <name>` 带 `Sources:`（如 `0x01002713`），
+         * 其中 `SOURCE_CLASS_JOYSTICK(0x10)` / `SOURCE_GAMEPAD(0x401)` 置位即手柄。
+         *
+         * 两段按**设备名**关联（`Event Hub` 的序号与 `Input Reader` 的 `Device N` 不是同一编号）。
+         * `Path: <virtual>` 不是 evdev 节点，丢弃；没有 `Path` 的设备无法 `EVIOCGRAB`，同样丢弃。
+         */
+        fun parseDumpsysInput(text: String): List<EvdevDevice> {
+            val hub = parseDumpsysHubDevices(text)
+            if (hub.isEmpty()) return emptyList()
+            val sourcesByName = parseDumpsysSources(text)
+            return hub.mapNotNull { entry ->
+                val path = entry.path ?: return@mapNotNull null
+                if (!path.startsWith("/dev/input/")) return@mapNotNull null
+                val sources = sourcesByName[entry.name]
+                EvdevDevice(
+                    path = path,
+                    name = entry.name,
+                    hasGamepadButtons = classesIndicateGamepad(entry.classes) ||
+                        (sources != null && sourcesIndicateGamepad(sources)),
+                )
+            }
+        }
+
+        /** `Event Hub State` 的 `Devices:` 段里的一条设备记录。 */
+        private data class DumpsysHubDevice(
+            val name: String,
+            val classes: List<String>,
+            val path: String?,
+        )
+
+        /** Event Hub 设备头：`    1: <name>`（id 可为 `-1`，即 Virtual）。 */
+        private val HUB_DEVICE_HEADER = Regex("^(-?\\d+):\\s*(.+?)\\s*$")
+
+        /** Input Reader 设备头：`  Device 4: <name>`。 */
+        private val READER_DEVICE_HEADER = Regex("^\\s*Device\\s+(-?\\d+):\\s*(.+?)\\s*$")
+
+        /** `InputDevice.SOURCE_CLASS_JOYSTICK`。 */
+        private const val SOURCE_CLASS_JOYSTICK = 0x10L
+
+        /** `InputDevice.SOURCE_GAMEPAD`。 */
+        private const val SOURCE_GAMEPAD = 0x401L
+
+        /**
+         * 从 `Event Hub State` 的 `Devices:` 段取 name / Classes / Path。
+         *
+         * 设备头缩进 4 空格、属性缩进 6 空格；缩进回到 <= 2 即离开该段
+         * （下一个字段如 `Unattached video devices:`）。
+         */
+        private fun parseDumpsysHubDevices(text: String): List<DumpsysHubDevice> {
+            val out = ArrayList<DumpsysHubDevice>()
+            var inDevices = false
+            var name: String? = null
+            var classes: List<String> = emptyList()
+            var path: String? = null
+
+            fun flush() {
+                val n = name
+                if (n != null) out += DumpsysHubDevice(n, classes, path)
+                name = null
+                classes = emptyList()
+                path = null
+            }
+
+            text.lineSequence().forEach { raw ->
+                val trimmed = raw.trim()
+                if (!inDevices) {
+                    if (trimmed == "Devices:") inDevices = true
+                    return@forEach
+                }
+                if (trimmed.isEmpty()) return@forEach
+                val indent = raw.length - raw.trimStart().length
+                if (indent <= 2) {
+                    // 离开 Devices 段（如 Unattached video devices:）
+                    flush()
+                    inDevices = false
+                    return@forEach
+                }
+                if (indent <= 5) {
+                    val header = HUB_DEVICE_HEADER.matchEntire(trimmed)
+                    if (header != null) {
+                        flush()
+                        name = header.groupValues[2].trim()
+                        return@forEach
+                    }
+                }
+                if (name == null) return@forEach
+                when {
+                    trimmed.startsWith("Classes:") -> {
+                        classes = trimmed.substringAfter("Classes:")
+                            .split('|')
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                    }
+
+                    trimmed.startsWith("Path:") -> {
+                        path = trimmed.substringAfter("Path:").trim()
+                    }
+                }
+            }
+            flush()
+            return out
+        }
+
+        /**
+         * 从 `Input Reader State` 的 `Device N: <name>` 块取 `Sources:`（十六进制）。
+         * 返回 设备名 → Sources 位图。
+         */
+        private fun parseDumpsysSources(text: String): Map<String, Long> {
+            val out = HashMap<String, Long>()
+            var name: String? = null
+            text.lineSequence().forEach { raw ->
+                val trimmed = raw.trim()
+                if (trimmed.isEmpty()) return@forEach
+                val indent = raw.length - raw.trimStart().length
+                if (indent <= 2) {
+                    val header = READER_DEVICE_HEADER.matchEntire(raw)
+                    name = header?.groupValues?.get(2)?.trim()
+                    return@forEach
+                }
+                val currentName = name
+                if (currentName != null && trimmed.startsWith("Sources:")) {
+                    val hex = trimmed.substringAfter("Sources:").trim()
+                        .removePrefix("0x").removePrefix("0X")
+                    val value = hex.toLongOrNull(16)
+                    if (value != null) out[currentName] = value
+                }
+            }
+            return out
+        }
+
+        /** `Classes:` 里出现 `GAMEPAD` / `JOYSTICK` 即视为手柄。 */
+        private fun classesIndicateGamepad(classes: List<String>): Boolean =
+            classes.any {
+                it.equals("GAMEPAD", ignoreCase = true) || it.equals("JOYSTICK", ignoreCase = true)
+            }
+
+        /**
+         * `Sources` 位图是否指向手柄。
+         *
+         * 只看 `SOURCE_CLASS_JOYSTICK(0x10)` 与 `SOURCE_GAMEPAD(0x401)` 两类位：
+         * 键盘(0x101)、鼠标(0x2002)、触摸屏(0x1002) 都不置这两个位。
+         */
+        internal fun sourcesIndicateGamepad(sources: Long): Boolean =
+            (sources and SOURCE_CLASS_JOYSTICK) == SOURCE_CLASS_JOYSTICK ||
+                (sources and SOURCE_GAMEPAD) == SOURCE_GAMEPAD
 
         private fun isHexNumber(token: String): Boolean =
             token.isNotEmpty() && token.all { c ->

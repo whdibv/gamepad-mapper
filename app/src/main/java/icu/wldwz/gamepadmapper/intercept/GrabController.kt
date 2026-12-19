@@ -141,10 +141,18 @@ class GrabController(
 
     private fun doSync(needGrab: Boolean) {
         val adapter = adapterProvider()
+        // 诊断日志：真机日志里「没有 grab 线索」时，这一行能区分「适配器为空 / 不支持独占 / 扫描为空 / grab 失败」
+        Log.i(
+            DIAG_TAG,
+            "GrabController.doSync needGrab=$needGrab adapter=${adapter?.tier ?: "null"} " +
+                "grabSupported=${adapter is ExclusiveGrabber} currentState=${_state.value} " +
+                "exclusiveFlag=$exclusiveFlag device=${deviceDescription ?: "null"}",
+        )
         if (adapter == null) {
             if (exclusiveFlag) releaseGrab(adapter = null)
             detachListener()
             transition(InterceptState.IDLE, device = null, reason = "当前无可用权限档位")
+            Log.i(DIAG_TAG, "GrabController: adapter=null（无可用权限档位），保持 IDLE")
             return
         }
         attachListener(adapter)
@@ -174,6 +182,7 @@ class GrabController(
         if (grabber.exclusiveActive) {
             exclusiveFlag = true
             transition(InterceptState.ACTIVE, device = deviceDescription, reason = null)
+            Log.i(DIAG_TAG, "GrabController: 适配器已处于独占态，直接置 ACTIVE（device=${deviceDescription ?: "null"}）")
             return
         }
 
@@ -181,9 +190,15 @@ class GrabController(
 
         val devices = scanner.scan()
         val device = scanner.pick(devices)
+        Log.i(
+            DIAG_TAG,
+            "GrabController 设备枚举：扫描到 ${devices.size} 个 " +
+                "[${devices.joinToString("; ") { "${it.name}@${it.path}" }.take(600)}] " +
+                "→ pick=${device?.displayName ?: "null"}",
+        )
         if (device == null) {
             val why = if (devices.isEmpty()) {
-                "无法读取设备列表（getevent -pl 与 /proc/bus/input/devices 均失败），当前档位可能没有 shell 权限"
+                "无法读取设备列表（getevent -pl / dumpsys input / /proc/bus/input/devices 均失败），当前档位可能没有 shell 权限"
             } else {
                 "未找到手柄设备（共 ${devices.size} 个输入设备，均被排除或不含手柄按键）"
             }
@@ -196,6 +211,7 @@ class GrabController(
         // 先装回调再 grab：T02 的 adapter 在 grab 后会停掉 getevent，改由独占通道喂事件，
         // 回调必须是同一个，否则独占期间按键全丢。
         val result = grabber.startExclusive(device.path)
+        Log.i(DIAG_TAG, "GrabController.startExclusive(${device.path}) → $result")
         when (result) {
             GrabResult.SUCCESS -> {
                 exclusiveFlag = true
@@ -285,5 +301,10 @@ class GrabController(
         this.reason = reason
         _state.value = next
         runCatching { onStateChanged() }
+    }
+
+    private companion object {
+        /** 诊断日志 tag（独立于业务 tag，导出日志时一眼能看到拦截链路）。 */
+        const val DIAG_TAG = "gpm-diag"
     }
 }

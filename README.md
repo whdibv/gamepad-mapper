@@ -250,3 +250,9 @@ JDK 17 + Android SDK → 恢复签名 keystore → `:app:assembleRelease` → �
 | `GPM_KEY_PASSWORD` | key 密码 |
 
 本地签名的 keystore 与 `keystore.properties` 已在 `.gitignore` 中，**后续升级必须复用同一 keystore**，否则用户无法覆盖安装。
+
+### 出包版本约定
+
+**每次出包前都要递增版本号**：`app/build.gradle.kts` 的 `versionCode` +1、`versionName` 的 patch 位 +1
+（例：`0.1.0 (1)` → `0.1.1 (2)`），并在 `CHANGELOG.md` 记一条对应改动。
+版本号写进诊断日志头部（`应用版本 : x.y.z (code, buildType)`），真机排查时靠它区分装的是哪一版。
