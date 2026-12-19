@@ -86,4 +86,22 @@ class PermissionOnboardingTest {
         assertTrue(hasPendingPermissionGrants(32, notificationsGranted = false, overlayGranted = false))
         assertFalse(hasPendingPermissionGrants(32, notificationsGranted = false, overlayGranted = true))
     }
+
+    @Test
+    fun `notification hint shows only on android 13 plus when not granted`() {
+        assertTrue(
+            "Android 13+ 未授权 → 状态页显示补开提示",
+            shouldShowNotificationPermissionHint(33, granted = false),
+        )
+        assertTrue(shouldShowNotificationPermissionHint(34, granted = false))
+        assertFalse(
+            "已授权不占版面",
+            shouldShowNotificationPermissionHint(33, granted = true),
+        )
+        assertFalse(
+            "Android 12 及以下系统自动授予，不显示提示",
+            shouldShowNotificationPermissionHint(32, granted = false),
+        )
+        assertFalse(shouldShowNotificationPermissionHint(30, granted = false))
+    }
 }

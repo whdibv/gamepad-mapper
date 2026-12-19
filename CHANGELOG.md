@@ -14,8 +14,12 @@
   （只弹一次）；「全部开启」依次请求通知并最多跳一次悬浮窗设置，不循环弹系统页面。
   纯逻辑抽到 `ui/PermissionOnboarding.kt`（`shouldShowPermissionOnboarding` / `permissionItemsForSdk` /
   `shouldRequestNotificationFirst` / `shouldJumpToOverlaySettings` / `hasPendingPermissionGrants`），
-  对话框在 `ui/PermissionOnboardingDialog.kt`；新增 `PermissionOnboardingTest`（6 项）与
+  对话框在 `ui/PermissionOnboardingDialog.kt`；新增 `PermissionOnboardingTest`（7 项）与
   `SettingsStoreTest` 3 项（默认 false / 跨实例读回 / 旧 JSON 回落）。
+- **通知权限补开入口**：首次引导只弹一次，用户拒绝通知后状态页「映射服务」卡片内显示
+  「通知未开启：不会显示常驻通知，也无法从通知栏停止监听」+「去开启」按钮
+  （跳 `ACTION_APP_NOTIFICATION_SETTINGS` 带 `EXTRA_APP_PACKAGE`）；仅 Android 13+ 且未授权时显示，
+  `ON_RESUME` 复查权限状态（`shouldShowNotificationPermissionHint`，补单测）。
 - **T6 映射方案编辑收尾（Material3 三入口 + 方案持久化闭环）**：
   - 方案**重命名**：去首尾空白后非空校验（空名报错不许保存）；重名允许但给提示（按 id 区分）。
   - **绑定直接编辑**：点已有绑定带出当前 keyCode / 动作 / 起点 / SWIPE 终点 / 时长；改键位先移除旧键再 `upsert`（同键只留一条，改成被占用键覆盖旧绑定并提示）。

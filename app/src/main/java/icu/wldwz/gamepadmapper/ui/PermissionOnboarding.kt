@@ -22,6 +22,13 @@ enum class PermissionOnboardingItem {
 /** Android 13（TIRAMISU）起 POST_NOTIFICATIONS 才是运行时权限；12 及以下系统自动授予。 */
 const val NOTIFICATION_RUNTIME_PERMISSION_SDK: Int = 33
 
+/**
+ * POST_NOTIFICATIONS 权限名字符串（API 33 引入）。
+ * 直接写字符串常量而非 `Manifest.permission.POST_NOTIFICATIONS`：后者在 minSdk<33 下会触发
+ * Lint `InlinedApi` 警告（实际就是编译期内联的常量，低版本无副作用）。
+ */
+const val PERMISSION_POST_NOTIFICATIONS: String = "android.permission.POST_NOTIFICATIONS"
+
 /** 首次启动是否还要弹权限引导：仅在完成标记为 false 时弹一次。 */
 fun shouldShowPermissionOnboarding(settings: AppSettings): Boolean =
     !settings.permissionOnboardingDone
@@ -50,3 +57,13 @@ fun hasPendingPermissionGrants(
     notificationsGranted: Boolean,
     overlayGranted: Boolean,
 ): Boolean = shouldRequestNotificationFirst(sdkInt, notificationsGranted) || !overlayGranted
+
+/**
+ * 状态页是否显示「通知权限未授权」补开提示：
+ * 仅 Android 13+ 且未授权时显示（12 及以下系统自动授予，无需提示；已授权不占版面）。
+ *
+ * 首次启动引导只弹一次：用户拒绝后前台服务仍可运行，但常驻通知不显示、
+ * 也无法从通知栏停止监听 —— 必须给一个 App 内的显式补开入口。
+ */
+fun shouldShowNotificationPermissionHint(sdkInt: Int, granted: Boolean): Boolean =
+    sdkInt >= NOTIFICATION_RUNTIME_PERMISSION_SDK && !granted

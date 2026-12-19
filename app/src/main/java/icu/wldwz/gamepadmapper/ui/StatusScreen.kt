@@ -2,8 +2,10 @@ package icu.wldwz.gamepadmapper.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.input.InputManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -162,6 +165,8 @@ fun StatusScreen(
                     }
                     OutlinedButton(onClick = { session.metrics.reset() }) { Text("清零统计") }
                 }
+                // 通知权限被拒后的 App 内补开入口（首次引导只弹一次，这里兜底）
+                NotificationPermissionHint()
             }
         }
 
@@ -320,6 +325,55 @@ private fun InterceptCard(session: MappingSession) {
         }
     }
 }
+
+/**
+ * 通知权限补开提示（Android 13+ 且未授权时显示，已授权 / Android 12 及以下不占版面）。
+ *
+ * 首次启动引导只弹一次：用户拒绝后前台服务仍可运行，但常驻通知不显示、
+ * 也无法从通知栏停止监听 —— 这里给一个 App 内的显式补开入口。
+ * 跳 `ACTION_APP_NOTIFICATION_SETTINGS`（带 `EXTRA_APP_PACKAGE`），
+ * 从系统设置返回时经 ON_RESUME 复查权限状态，开完即消失。
+ */
+@Composable
+private fun NotificationPermissionHint() {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(isNotificationPermissionGranted(context)) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                granted = isNotificationPermissionGranted(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    if (!shouldShowNotificationPermissionHint(Build.VERSION.SDK_INT, granted)) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            "通知未开启：不会显示常驻通知，也无法从通知栏停止监听",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        OutlinedButton(onClick = {
+            runCatching {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+                context.startActivity(intent)
+            }.onFailure { /* 个别 ROM 不支持该 action：静默失败，不打断用户 */ }
+        }) { Text("去开启") }
+    }
+}
+
+/** Android 13+ 检查运行时通知权限；12 及以下无此运行时权限（视为已授予）。 */
+private fun isNotificationPermissionGranted(context: Context): Boolean =
+    Build.VERSION.SDK_INT < NOTIFICATION_RUNTIME_PERMISSION_SDK ||
+        ContextCompat.checkSelfPermission(context, PERMISSION_POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
 
 /**
  * 「状态悬浮窗」设置卡片（T5，规格三.4/3.5）。

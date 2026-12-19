@@ -209,13 +209,6 @@ private fun OnboardingItem(
     }
 }
 
-/**
- * POST_NOTIFICATIONS 权限名字符串（API 33 引入）。
- * 直接写字符串常量而非 `Manifest.permission.POST_NOTIFICATIONS`：后者在 minSdk<33 下会触发
- * Lint `InlinedApi` 警告（实际就是编译期内联的常量，低版本无副作用）。
- */
-private const val PERMISSION_POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
-
 /** Android 13+ 检查运行时通知权限；12 及以下无此运行时权限（视为已授予）。 */
 private fun isNotificationGranted(context: Context): Boolean =
     Build.VERSION.SDK_INT < NOTIFICATION_RUNTIME_PERMISSION_SDK ||
