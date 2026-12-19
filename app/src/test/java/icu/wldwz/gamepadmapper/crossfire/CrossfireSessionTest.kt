@@ -227,6 +227,7 @@ class CrossfireSessionTest {
         session.updateConfig(
             CrossfireConfig(
                 role = Role.RECEIVER,
+                transport = TransportKind.TCP,
                 listen = true,
                 peerPort = port,
                 localPort = port,

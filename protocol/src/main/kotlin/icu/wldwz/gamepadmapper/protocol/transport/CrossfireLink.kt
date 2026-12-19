@@ -255,6 +255,9 @@ class CrossfireLink(
 
     private fun openUdp(): FrameChannel {
         val socket = DatagramSocket(config.effectiveLocalPort)
+        // 低延迟：请求 IP 层的 IPTOS_LOWDELAY（0x10），让路由器/驱动优先转发而不是攒批。
+        // 不保证一定生效（需要网络栈支持），失败时忽略。
+        runCatching { socket.trafficClass = 0x10 }
         socket.soTimeout = pollIntervalMs.toInt()
         val peer = InetSocketAddress(config.peerHost, config.effectivePeerPort)
         return UdpFrameChannel(socket, peer, config.maxPayloadBytes)

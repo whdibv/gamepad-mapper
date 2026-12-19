@@ -85,6 +85,10 @@
   D-T4-UDP-1 修复另加 `protocol` 5 项与 QA 的 2 项双链路回归。
 - **测试报告**：`test-reports/t1/status_root_tier.png`（MuMu 实测档位显示）、`test-reports/t4/REPORT.md`（互射设备侧取证）。
 
+### Changed
+
+- **互射默认传输改为 UDP（延迟最低）**：`CrossfireConfig` 默认 `transport = UDP`、默认端口 19528（原默认 TCP 19527）。UDP 无重传/保序，丢包乱序时按既有"坏包不拖垮链路"策略处理；要可靠可在界面切回 TCP。`openUdp()` 额外设 `IPTOS_LOWDELAY`（0x10）流量等级。
+
 ### Fixed
 
 - **前台服务被杀后永久丢监听**：`START_STICKY` 重启时档位探测尚未完成（`tier=NONE`），直接 `start()` 会优雅退出——杀一次进程监听就没了。改为等待探测结果（上限 15s）后重试恢复。

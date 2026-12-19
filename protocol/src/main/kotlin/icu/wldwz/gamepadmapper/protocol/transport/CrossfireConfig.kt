@@ -7,16 +7,16 @@ import kotlinx.serialization.Serializable
  * 互射配置。整份对象会被持久化成 JSON（Android 侧 `crossfire.json`），
  * PC 端复用同一份代码时也读同一套字段。
  *
- * 默认值即"开箱可用"：TCP、连本机 19527、本端发送。
+ * 默认值即"开箱可用"：UDP（延迟最低）、连本机 19528、本端发送。
  */
 @Serializable
 data class CrossfireConfig(
     val role: Role = Role.SENDER,
-    val transport: TransportKind = TransportKind.TCP,
+    val transport: TransportKind = TransportKind.UDP,
     /** 对端地址（DIAL 模式）或本机监听地址（LISTEN 模式下仍用于展示）。 */
     val peerHost: String = DEFAULT_PEER_HOST,
-    /** 对端端口。TCP 默认 19527，UDP 默认 19528。 */
-    val peerPort: Int = Protocol.DEFAULT_TCP_PORT,
+    /** 对端端口。UDP 默认 19528（默认传输），TCP 默认 19527。 */
+    val peerPort: Int = Protocol.DEFAULT_UDP_PORT,
     /**
      * 本机绑定端口；`0` 表示"跟着 [peerPort] 走"。
      *

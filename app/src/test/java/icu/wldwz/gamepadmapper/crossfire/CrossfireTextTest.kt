@@ -87,12 +87,12 @@ class CrossfireTextTest {
     }
 
     @Test
-    fun `端点摘要默认展示 127001 与 19527`() {
+    fun `端点摘要默认展示 127001 与 19528`() {
         val line = CrossfireText.endpointLine(CrossfireConfig())
         assertTrue(line.contains("127.0.0.1"))
-        assertTrue(line.contains("19527"))
+        assertTrue(line.contains("19528"))
         assertTrue(line.contains(Role.SENDER.label))
-        assertTrue(line.contains(TransportKind.TCP.label))
+        assertTrue(line.contains(TransportKind.UDP.label))
     }
 
     @Test
@@ -108,7 +108,12 @@ class CrossfireTextTest {
     @Test
     fun `监听模式端点摘要显示监听端口`() {
         val line = CrossfireText.endpointLine(
-            CrossfireConfig(role = Role.RECEIVER, listen = true, peerPort = 19527),
+            CrossfireConfig(
+                role = Role.RECEIVER,
+                transport = TransportKind.TCP,
+                listen = true,
+                peerPort = 19527,
+            ),
         )
         assertTrue(line.contains("监听 19527"))
         assertTrue(line.contains(Role.RECEIVER.label))
@@ -131,10 +136,10 @@ class CrossfireTextTest {
     }
 
     @Test
-    fun `默认配置是 TCP 19527 发送端`() {
+    fun `默认配置是 UDP 19528 发送端`() {
         val config = CrossfireConfig()
-        assertEquals(TransportKind.TCP, config.transport)
-        assertEquals(19527, config.effectivePeerPort)
+        assertEquals(TransportKind.UDP, config.transport)
+        assertEquals(19528, config.effectivePeerPort)
         assertEquals(Role.SENDER, config.role)
         // 默认没有配对码，必须要求填写 —— 这是唯一鉴权，不能默认放行
         assertTrue(config.validate()!!.contains("配对码"))
@@ -173,12 +178,15 @@ class CrossfireTextTest {
 
     @Test
     fun `切换传输时端口跟着默认值走`() {
-        val tcp = CrossfireConfig()
-        val udp = tcp.withTransport(TransportKind.UDP)
-        assertEquals(19528, udp.peerPort)
+        val udp = CrossfireConfig()
+        val tcp = udp.withTransport(TransportKind.TCP)
+        assertEquals(19527, tcp.peerPort)
+
+        val back = tcp.withTransport(TransportKind.UDP)
+        assertEquals(19528, back.peerPort)
 
         // 用户手填过端口就不该被覆盖
-        val custom = tcp.copy(peerPort = 20000).withTransport(TransportKind.UDP)
+        val custom = udp.copy(peerPort = 20000).withTransport(TransportKind.TCP)
         assertEquals(20000, custom.peerPort)
     }
 
