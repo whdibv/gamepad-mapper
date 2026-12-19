@@ -211,11 +211,41 @@ class EvdevDeviceScannerTest {
 
     @Test
     fun `scan reads through the shell provider`() {
+        // 兼容旧行为：getevent 路径不可解析时回退到 /proc（模拟器 / 老系统）
+        val commands = mutableListOf<String>()
         val scanner = EvdevDeviceScanner { cmd ->
-            assertEquals("cat /proc/bus/input/devices", cmd)
-            mumuProcText
+            commands += cmd
+            if (cmd == "getevent -pl") "getevent: cannot open /dev/input/event0" else mumuProcText
         }
         assertEquals(5, scanner.scan().size)
+        assertEquals(listOf("getevent -pl", "cat /proc/bus/input/devices"), commands)
+    }
+
+    @Test
+    fun `scan prefers getevent -pl and skips proc when it yields devices`() {
+        val commands = mutableListOf<String>()
+        val scanner = EvdevDeviceScanner { cmd ->
+            commands += cmd
+            when (cmd) {
+                "getevent -pl" -> mumuGetEventText
+                else -> mumuProcText
+            }
+        }
+        val devices = scanner.scan()
+        assertEquals("真实 getevent -pl 夹具应有 6 个设备", 6, devices.size)
+        assertEquals("getevent 成功时不应再读 /proc", listOf("getevent -pl"), commands)
+        assertEquals("/dev/input/event5", scanner.pick(devices)!!.path)
+    }
+
+    @Test
+    fun `scan returns empty when both getevent and proc are unavailable`() {
+        val commands = mutableListOf<String>()
+        val scanner = EvdevDeviceScanner { cmd ->
+            commands += cmd
+            null
+        }
+        assertTrue(scanner.scan().isEmpty())
+        assertEquals(listOf("getevent -pl", "cat /proc/bus/input/devices"), commands)
     }
 
     @Test
@@ -224,5 +254,207 @@ class EvdevDeviceScannerTest {
         assertTrue(EvdevDeviceScanner.nameLooksLikeGamepad("Xbox Wireless Controller"))
         assertTrue(EvdevDeviceScanner.nameLooksLikeGamepad("USB GAMEPAD"))
         assertFalse(EvdevDeviceScanner.nameLooksLikeGamepad("Power Button"))
+    }
+
+    // ------------------------------------------------------------ getevent -pl 解析（Android 10+ shell 域主路径）
+
+    @Test
+    fun `parseGetEventList parses the real MuMu fixture`() {
+        val devices = EvdevDeviceScanner.parseGetEventList(mumuGetEventText)
+        assertEquals(6, devices.size)
+
+        val gamepad = devices.first { it.path == "/dev/input/event5" }
+        assertEquals("Xiaomi Joystick", gamepad.name)
+        assertTrue("真实夹具含 BTN_GAMEPAD / BTN_SOUTH（跨行续行）", gamepad.hasGamepadButtons)
+        assertTrue(gamepad.looksLikeGamepad)
+        assertEquals("Xiaomi Joystick (/dev/input/event5)", gamepad.displayName)
+
+        // Xiaomi Input 是键盘（KEY_ESC / KEY_1…），不能靠 KEY 位图误判为手柄
+        val keyboard = devices.first { it.path == "/dev/input/event4" }
+        assertEquals("Xiaomi Input", keyboard.name)
+        assertFalse(keyboard.hasGamepadButtons)
+        assertFalse(keyboard.looksLikeGamepad)
+        assertTrue(EvdevDeviceScanner.isExcluded(keyboard.name))
+
+        // 鼠标 / 电源键等一律非手柄
+        assertFalse(devices.first { it.path == "/dev/input/event3" }.hasGamepadButtons)
+        assertFalse(devices.first { it.path == "/dev/input/event1" }.hasGamepadButtons)
+        assertFalse(devices.first { it.path == "/dev/input/event2" }.hasGamepadButtons)
+        assertFalse(devices.first { it.path == "/dev/input/event0" }.hasGamepadButtons)
+
+        assertEquals("/dev/input/event5", EvdevDeviceScanner { null }.pick(devices)!!.path)
+    }
+
+    @Test
+    fun `parseGetEventList detects gamepad from symbolic KEY names across continuation lines`() {
+        // KEY 行跨两行：BTN_GAMEPAD 在续行里 —— 只取第一行会漏判
+        val text = """
+            add device 1: /dev/input/event5
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): BTN_MISC              BTN_1                 BTN_2
+                            BTN_3                 BTN_GAMEPAD           BTN_EAST
+                REL (0002): REL_X                 REL_Y
+              input props:
+                <none>
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseGetEventList(text).single()
+        assertEquals("/dev/input/event5", d.path)
+        assertFalse("名字不像手柄，只能靠按键判定", EvdevDeviceScanner.nameLooksLikeGamepad(d.name))
+        assertTrue(d.hasGamepadButtons)
+        assertTrue(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseGetEventList detects BTN_SOUTH and BTN_JOYSTICK symbolic names`() {
+        val south = """
+            add device 1: /dev/input/event6
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): BTN_SOUTH
+        """.trimIndent()
+        assertTrue(EvdevDeviceScanner.parseGetEventList(south).single().hasGamepadButtons)
+
+        val joystick = """
+            add device 1: /dev/input/event6
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): BTN_TRIGGER
+                            BTN_JOYSTICK
+        """.trimIndent()
+        assertTrue(EvdevDeviceScanner.parseGetEventList(joystick).single().hasGamepadButtons)
+    }
+
+    @Test
+    fun `parseGetEventList detects gamepad from 4-digit hex key codes`() {
+        // getevent -p 无 -l：每个键码按 4 位十六进制打印，0130 = BTN_SOUTH
+        val text = """
+            add device 1: /dev/input/event7
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): 0001  0002  0003  0130  0131  0136
+                            013b  013c  013d
+                REL (0002): 0000  0001
+              input props:
+                <none>
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseGetEventList(text).single()
+        assertTrue("0130 = BTN_SOUTH 应识别为手柄按键", d.hasGamepadButtons)
+        assertTrue(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseGetEventList does not flag hex keyboard codes as gamepad`() {
+        val text = """
+            add device 1: /dev/input/event4
+              name:     "Xiaomi Input"
+              events:
+                KEY (0001): 0001  0002  0003  000e  001e  0020  0030
+                            0110  0111  0112
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseGetEventList(text).single()
+        assertFalse(d.hasGamepadButtons)
+        assertFalse(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseGetEventList detects gamepad from hex bitmap with high word first`() {
+        // 5 个 64 位字，高位字在前：words[0] bit 48 = 第 4*64+48 = 304 = 0x130 = BTN_SOUTH
+        val text = """
+            add device 1: /dev/input/event7
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): 1000000000000 0 0 0 0
+              input props:
+                <none>
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseGetEventList(text).single()
+        assertTrue("位图方向写反时这条会变红", d.hasGamepadButtons)
+        assertTrue(d.looksLikeGamepad)
+    }
+
+    @Test
+    fun `parseGetEventList hex bitmap orientation is not reversed`() {
+        // 同一份位图倒序放：bit 48 落在最低字（绝对第 48 位），不是 BTN_SOUTH
+        val text = """
+            add device 1: /dev/input/event7
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): 0 0 0 0 1000000000000
+              input props:
+                <none>
+        """.trimIndent()
+        val d = EvdevDeviceScanner.parseGetEventList(text).single()
+        assertFalse("倒序实现的典型误判", d.hasGamepadButtons)
+    }
+
+    @Test
+    fun `parseGetEventList detects BTN_JOYSTICK bit in a hex bitmap`() {
+        // words[0] bit 32 → 第 4*64+32 = 288 = 0x120 = BTN_JOYSTICK
+        val text = """
+            add device 1: /dev/input/event7
+              name:     "Generic USB Device"
+              events:
+                KEY (0001): 100000000 0 0 0 0
+        """.trimIndent()
+        assertTrue(EvdevDeviceScanner.parseGetEventList(text).single().hasGamepadButtons)
+    }
+
+    @Test
+    fun `parseGetEventList handles multiple devices names with spaces and mouse without KEY line`() {
+        val text = """
+            add device 1: /dev/input/event2
+              name:     "Logitech Wireless Mouse"
+              events:
+                REL (0002): REL_X                 REL_Y
+                ABS (0003): ABS_X                 : value 0, min 0, max 65535, fuzz 0, flat 0, resolution 0
+              input props:
+                <none>
+            add device 2: /dev/input/event5
+              name:     "Xbox Wireless Controller"
+              events:
+                KEY (0001): BTN_SOUTH             BTN_EAST
+              input props:
+                <none>
+        """.trimIndent()
+        val devices = EvdevDeviceScanner.parseGetEventList(text)
+        assertEquals(2, devices.size)
+
+        val mouse = devices.first { it.path == "/dev/input/event2" }
+        assertEquals("Logitech Wireless Mouse", mouse.name)
+        assertFalse("无 KEY 行的鼠标不应被判为手柄按键", mouse.hasGamepadButtons)
+        assertFalse(mouse.looksLikeGamepad)
+
+        val pad = devices.first { it.path == "/dev/input/event5" }
+        assertEquals("Xbox Wireless Controller", pad.name)
+        assertTrue(pad.hasGamepadButtons)
+        assertEquals("/dev/input/event5", EvdevDeviceScanner { null }.pick(devices)!!.path)
+    }
+
+    @Test
+    fun `parseGetEventList returns empty for empty garbage or nameless output`() {
+        assertTrue(EvdevDeviceScanner.parseGetEventList("").isEmpty())
+        assertTrue(EvdevDeviceScanner.parseGetEventList("   \n\n").isEmpty())
+        assertTrue(
+            EvdevDeviceScanner.parseGetEventList(
+                "getevent: No such file or directory\nsh: getevent: not found\n",
+            ).isEmpty(),
+        )
+        val noName = """
+            add device 1: /dev/input/event5
+              events:
+                KEY (0001): BTN_SOUTH
+        """.trimIndent()
+        assertTrue("只有 add device 没有 name 不构成设备", EvdevDeviceScanner.parseGetEventList(noName).isEmpty())
+    }
+
+    private companion object {
+        /**
+         * 真实 `getevent -pl` 输出（MuMu 实例 1 实跑，2026-12-19），
+         * 原文件在 `test-reports/t8/getevent-pl.txt`。
+         */
+        val mumuGetEventText: String = checkNotNull(
+            EvdevDeviceScannerTest::class.java.classLoader?.getResourceAsStream("getevent-pl.txt"),
+        ) { "缺少夹具 app/src/test/resources/getevent-pl.txt" }.bufferedReader().use { it.readText() }
     }
 }

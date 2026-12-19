@@ -183,7 +183,7 @@ class GrabController(
         val device = scanner.pick(devices)
         if (device == null) {
             val why = if (devices.isEmpty()) {
-                "无法读取设备列表（/proc/bus/input/devices），当前档位可能没有 shell 权限"
+                "无法读取设备列表（getevent -pl 与 /proc/bus/input/devices 均失败），当前档位可能没有 shell 权限"
             } else {
                 "未找到手柄设备（共 ${devices.size} 个输入设备，均被排除或不含手柄按键）"
             }
