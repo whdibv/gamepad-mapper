@@ -273,6 +273,31 @@ class GrabControllerTest {
         gc.release()
     }
 
+    @Test
+    fun `sync after adapter replacement re-grabs with the new adapter`() {
+        // 模拟 PermissionManager.detect() 重建适配器：旧适配器被 release（exclusiveActive=false），
+        // 新适配器不继承独占；上层重新 sync 后必须用新适配器重新 grab，回到 ACTIVE。
+        val old = FakeGrabber()
+        var current: PermissionAdapter = old
+        val gc = GrabController({ current }, scanner(), onEvent = {})
+
+        gc.sync(needGrab = true)
+        await("旧适配器 ACTIVE") { gc.state.value == InterceptState.ACTIVE && gc.isGrabbing }
+        assertEquals("/dev/input/event5", old.startedPath)
+
+        old.exclusiveActive = false
+        val fresh = FakeGrabber()
+        current = fresh
+        assertFalse("旧适配器失效后 isGrabbing 必须现查为 false", gc.isGrabbing)
+
+        gc.sync(needGrab = true)
+
+        await("新适配器重新独占") { gc.state.value == InterceptState.ACTIVE && gc.isGrabbing }
+        assertEquals("/dev/input/event5", fresh.startedPath)
+        assertTrue("必须用新适配器发起 startExclusive", fresh.calls.any { it == "$START/dev/input/event5" })
+        gc.release()
+    }
+
     // ------------------------------------------------------------ 夹具
 
     private class FakeGrabber(

@@ -287,6 +287,18 @@ class MappingSession(
     }
 
     /**
+     * 权限适配器被替换后的恢复钩子：会话运行中必须立刻重新 sync 独占，
+     * 否则独占静默丢失（K40 实测：重探测拆掉独占后按 B 直接变系统返回键）。
+     *
+     * 由 `PermissionManager.onAdapterReplaced` 在适配器重建时触发；会话未运行时不做事。
+     */
+    fun onPermissionAdapterChanged() {
+        if (!_state.value.running) return
+        Log.i(tag, "权限适配器已更换，重新同步独占（needGrab=${router.needsExclusiveGrab()}）")
+        grabController.sync(router.needsExclusiveGrab())
+    }
+
+    /**
      * 只把当前方案的展示字段（名称 / 绑定数）写入状态，不触发任何副作用。
      *
      * 构造时（冷启动）与 [onProfileChanged] 共用；[start] 还要同时改 running/tier 等字段，
@@ -488,6 +500,12 @@ class MappingSession(
      * 卡键就永远修不掉。
      */
     private fun repairStuckKeys() {
+        // 看门狗自愈：本地 ACTIVE 但适配器已失去独占（被 detect 重建 / release 掉）→ 立刻重新 sync。
+        // 必须放在 stuck.isEmpty() 早退之前：独占丢了和有没有卡键无关。
+        if (_state.value.running && grabController.state.value == InterceptState.ACTIVE && !grabController.isGrabbing) {
+            Log.w(tag, "独占态失效（适配器被替换或释放），重新同步")
+            grabController.sync(router.needsExclusiveGrab())
+        }
         val stuck = passThroughGuard.collectStuckKeys(android.os.SystemClock.uptimeMillis())
         if (stuck.isEmpty()) return
         val adapter = permissionManager.current

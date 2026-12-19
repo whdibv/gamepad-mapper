@@ -82,6 +82,10 @@ class GamepadMapperApp : Application() {
             grabController = grabController,
         )
 
+        // 权限适配器被 detect() 重建（旧适配器 release 会 ungrab、新适配器不继承独占）：
+        // 会话运行中必须立刻重新 sync 独占，否则拦截静默失效（K40 实测按 B 返回）。
+        permissionManager.onAdapterReplaced = { mappingSession.onPermissionAdapterChanged() }
+
         // ---- T4 多端互射 ----
         // 互射与映射是两条独立的链路：互射没开启时 setCrossfireSink 保持空实现，
         // T3 的捕获→路由→注入完全不受影响。

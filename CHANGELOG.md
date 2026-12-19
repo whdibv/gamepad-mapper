@@ -105,6 +105,18 @@
 
 ### Fixed
 
+- **权限重新探测会静默拆掉正在生效的独占且不恢复，按 B 仍返回（0.1.4）**：K40 实测点「重新探测」后
+  `PermissionManager.detect()` 无条件 `releaseCurrent()` → `ShizukuAdapter.release()` → `stopExclusive()`
+  把已生效的 `EVIOCGRAB` 解除；新适配器不继承独占，`GrabController` 却仍停在本地 `ACTIVE` 的假象里
+  （`isGrabbing` 现查为 false）→ B 键路由落到 `IGNORED` → 系统直接收到物理 B → MIUI 翻成返回键。
+  修法：① `detect()` 改为「先探测、后决定是否重建」——档位未变且现有适配器可用时**保留现有适配器**
+  （不 release、不重建、不触发回调）；② 重建分支触发 `PermissionManager.onAdapterReplaced`，
+  `GamepadMapperApp` 接到 `MappingSession.onPermissionAdapterChanged()`：会话运行中立刻重新
+  `grabController.sync(needsExclusiveGrab())`；③ 看门狗 `repairStuckKeys()` 最前面加自愈：
+  运行中且本地 `ACTIVE` 但 `!isGrabbing` 时重新 sync；④ `detectAsync` / `refreshIfNeeded` 补诊断日志。
+  新增 `AdapterChangeResyncTest` 把「重探测重建 → 自动重新独占」整条链路串起来，`PermissionManagerTest`
+  / `GrabControllerTest` 补同档位保留、适配器替换回调、新适配器重新 grab 用例。
+- **版本号**：`versionCode` 4 → 5，`versionName` 0.1.3 → 0.1.4。
 - **MIUI 把回注的 B/Y 翻译成系统返回键，按 B 一路退到桌面（0.1.3）**：0.1.2 的独占已真正生效，但默认策略
   `mode=MAPPED` + 无方案（`profile=null bindings=0`）时 B(97)/Y(100) 不在拦截集合 → 路由 `PASS_THROUGH`
   → 回注 `KEYCODE_BUTTON_B/Y`（`deviceId=-1, source=0x401`）→ MIUI 的 `MIUIInput` 把它翻成 `KEYCODE_BACK`

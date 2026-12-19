@@ -128,6 +128,57 @@ class PermissionManagerTest {
         assertEquals(1, factory.createCount)
     }
 
+    // ── 0.1.4：重新探测不拆正在生效的独占 ──
+
+    @Test
+    fun `re-detect keeps existing adapter when tier is unchanged and adapter is available`() {
+        probe.state = ShizukuState.READY
+        manager.detect()
+        val first = manager.current!!
+        var replaced = 0
+        manager.onAdapterReplaced = { replaced++ }
+
+        val tier = manager.detect()
+
+        assertEquals(PermissionTier.SHIZUKU, tier)
+        assertSame("同档位且适配器可用：必须保留原适配器，不重建", first, manager.current)
+        assertEquals("不应再 create 新适配器", 1, factory.createCount)
+        assertFalse("绝不能 release 正在生效的适配器（release 会 ungrab）", (first as FakeAdapter).released)
+        assertEquals("保留分支不触发 onAdapterReplaced", 0, replaced)
+    }
+
+    @Test
+    fun `re-detect rebuilds and notifies when adapter became unavailable`() {
+        probe.state = ShizukuState.READY
+        manager.detect()
+        val first = factory.lastCreated!!
+        var replaced = 0
+        manager.onAdapterReplaced = { replaced++ }
+
+        first.available = false
+        manager.detect()
+
+        assertTrue("不可用的旧适配器必须 release", first.released)
+        assertTrue("必须换成新实例", manager.current != null && manager.current !== first)
+        assertEquals(2, factory.createCount)
+        assertEquals("适配器被替换必须通知上层重新 sync", 1, replaced)
+    }
+
+    @Test
+    fun `tier switch notifies adapter replacement exactly once`() {
+        probe.state = ShizukuState.READY
+        manager.detect()
+        var replaced = 0
+        manager.onAdapterReplaced = { replaced++ }
+
+        probe.state = ShizukuState.NOT_RUNNING
+        probe.su = true
+        manager.detect()
+
+        assertEquals(PermissionTier.ROOT, manager.tier.value)
+        assertEquals("档位切换只触发一次 onAdapterReplaced", 1, replaced)
+    }
+
     // ── 档位元数据 ──
 
     @Test

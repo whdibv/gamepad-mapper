@@ -71,6 +71,16 @@ class PermissionManager(
     val current: PermissionAdapter? get() = _adapter.value
 
     /**
+     * 适配器被替换/重建后的回调（[detect] 重建分支在调用线程触发）。
+     *
+     * 旧适配器 `release()` 会 ungrab、新适配器不继承独占 —— 上层（MappingSession）需重新 sync，
+     * 否则会停在「本地 ACTIVE、实际早已 ungrab」的假象里（K40 实测：重探测后按 B 直接返回）。
+     * 档位未变且适配器可用时走「保留」分支，不触发本回调。
+     */
+    @Volatile
+    var onAdapterReplaced: (() -> Unit)? = null
+
+    /**
      * 授权申请阶段持有并复用的通道（[ShizukuAdapter] 同时实现 [PermissionAdapter] 与
      * [ShizukuPermissionRequester]）。惰性创建、跨 detect 复用，避免重复注册权限监听器。
      */
@@ -85,12 +95,15 @@ class PermissionManager(
     /**
      * 重新探测档位。App 启动、Shizuku 状态变化、用户从引导页返回时调用。
      *
+     * **先探测、后决定是否重建**：档位没变且现有适配器仍然可用时**保留现有适配器**，
+     * 绝不 `releaseCurrent()` —— 那会 `ShizukuAdapter.stopExclusive()` 把正在生效的内核独占
+     * 拆掉（K40 实测：点「重新探测」后按 B 直接变系统返回键）。只有档位变化或适配器不可用时
+     * 才重建，并触发 [onAdapterReplaced] 让上层重新 sync 独占。
+     *
      * **不得在主线程调用**：su 探测要 fork 进程并可能等待授权弹窗。
      * @return 选定的档位
      */
     fun detect(): PermissionTier {
-        releaseCurrent()
-
         val shizukuState = probe.shizukuState()
         _shizukuState.value = shizukuState
         if (shizukuState != ShizukuState.NEED_PERMISSION) {
@@ -108,6 +121,18 @@ class PermissionManager(
             else -> PermissionTier.NONE
         }
 
+        val existing = _adapter.value
+        if (tier == _tier.value && existing != null && existing.isAvailable()) {
+            // 档位未变且适配器可用：保留现有适配器，不 release（否则会 ungrab 正在生效的独占）
+            Log.i(
+                tag,
+                "tier=$tier (shizuku=$shizukuState su=$suAvailable a11y=$a11yEnabled)" +
+                    "（档位未变且适配器可用，保留现有适配器，不解除独占）",
+            )
+            return tier
+        }
+
+        releaseCurrent()
         _adapter.value = when (tier) {
             PermissionTier.SHIZUKU -> obtainShizukuAdapter()
             PermissionTier.ROOT -> adapterFactory.createRoot()
@@ -120,6 +145,7 @@ class PermissionManager(
             tag,
             "tier=$tier (shizuku=$shizukuState su=$suAvailable a11y=$a11yEnabled)",
         )
+        runCatching { onAdapterReplaced?.invoke() }
         return tier
     }
 
@@ -261,11 +287,17 @@ class PermissionManager(
     /** 档位是否仍然有效；失效时自动重新探测。 */
     fun refreshIfNeeded(): PermissionTier {
         val a = _adapter.value
-        return if (a == null || !a.isAvailable()) detect() else _tier.value
+        return if (a == null || !a.isAvailable()) {
+            Log.i(tag, "refreshIfNeeded：适配器不可用（或为空），重新探测")
+            detect()
+        } else {
+            _tier.value
+        }
     }
 
     /** 在后台线程探测，结果通过 [tier] / [adapter] StateFlow 推送。 */
     fun detectAsync() {
+        Log.i(tag, "detectAsync 触发（重新探测）")
         executor.execute { runCatching { detect() } }
     }
 
