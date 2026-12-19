@@ -6,6 +6,16 @@
 
 ### Added
 
+- **首次启动权限引导**：`AppSettings` 新增 `permissionOnboardingDone`（默认 false，旧配置缺字段回落 false），
+  `MainActivity` 首次进入弹 Material3 `AlertDialog`「初次使用需要几个权限」，逐项解释用途：
+  通知（Android 13+ `POST_NOTIFICATIONS`，`ActivityResultContracts.RequestPermission` 运行时弹窗）、
+  悬浮窗（`ACTION_MANAGE_OVERLAY_PERMISSION` 带包名 URI，返回时 `Settings.canDrawOverlays` 复查）、
+  Shizuku（纯提示，走状态页已有申请入口）。「稍后再说 / 完成 / 全部开启」都把完成标记写回 settings.json
+  （只弹一次）；「全部开启」依次请求通知并最多跳一次悬浮窗设置，不循环弹系统页面。
+  纯逻辑抽到 `ui/PermissionOnboarding.kt`（`shouldShowPermissionOnboarding` / `permissionItemsForSdk` /
+  `shouldRequestNotificationFirst` / `shouldJumpToOverlaySettings` / `hasPendingPermissionGrants`），
+  对话框在 `ui/PermissionOnboardingDialog.kt`；新增 `PermissionOnboardingTest`（6 项）与
+  `SettingsStoreTest` 3 项（默认 false / 跨实例读回 / 旧 JSON 回落）。
 - **T6 映射方案编辑收尾（Material3 三入口 + 方案持久化闭环）**：
   - 方案**重命名**：去首尾空白后非空校验（空名报错不许保存）；重名允许但给提示（按 id 区分）。
   - **绑定直接编辑**：点已有绑定带出当前 keyCode / 动作 / 起点 / SWIPE 终点 / 时长；改键位先移除旧键再 `upsert`（同键只留一条，改成被占用键覆盖旧绑定并提示）。

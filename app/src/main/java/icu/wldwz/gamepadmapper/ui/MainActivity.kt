@@ -3,6 +3,8 @@ package icu.wldwz.gamepadmapper.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -10,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,31 +85,43 @@ private fun MainScreen(
     onUpdateSettings: (AppSettings) -> Unit,
 ) {
     var tab by remember { mutableStateOf(Tab.STATUS) }
+    // 首次启动权限引导：完成标记持久化在 settings.json，只弹一次（不阻塞主界面）
+    val currentSettings by settings.collectAsState()
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { item ->
-                    NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { tab = item },
-                        icon = { Text(item.name.first().toString()) },
-                        label = { Text(stringResource(item.titleRes)) },
-                    )
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    Tab.entries.forEach { item ->
+                        NavigationBarItem(
+                            selected = tab == item,
+                            onClick = { tab = item },
+                            icon = { Text(item.name.first().toString()) },
+                            label = { Text(stringResource(item.titleRes)) },
+                        )
+                    }
                 }
+            },
+        ) { inner ->
+            when (tab) {
+                Tab.STATUS -> StatusScreen(
+                    manager = manager,
+                    session = session,
+                    settings = settings,
+                    onUpdateSettings = onUpdateSettings,
+                    modifier = Modifier.padding(inner),
+                )
+                Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
+                Tab.CROSSFIRE -> CrossfireScreen(crossfire, Modifier.padding(inner))
             }
-        },
-    ) { inner ->
-        when (tab) {
-            Tab.STATUS -> StatusScreen(
-                manager = manager,
-                session = session,
-                settings = settings,
-                onUpdateSettings = onUpdateSettings,
-                modifier = Modifier.padding(inner),
+        }
+
+        if (shouldShowPermissionOnboarding(currentSettings)) {
+            PermissionOnboardingDialog(
+                onDone = {
+                    onUpdateSettings(currentSettings.copy(permissionOnboardingDone = true))
+                },
             )
-            Tab.PROFILES -> ProfilesScreen(store, session, Modifier.padding(inner))
-            Tab.CROSSFIRE -> CrossfireScreen(crossfire, Modifier.padding(inner))
         }
     }
 }

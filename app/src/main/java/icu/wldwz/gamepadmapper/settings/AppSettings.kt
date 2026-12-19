@@ -15,6 +15,13 @@ data class AppSettings(
     val showOverlay: Boolean = true,
     /** 角标基准角（规格三.4），取值见 [CORNERS]。默认右上：最不挡游戏 HUD 的位置。 */
     val overlayCorner: String = CORNER_TOP_RIGHT,
+    /**
+     * 首次启动权限引导是否已结束（「完成 / 稍后再说 / 全部开启」都置 true）。
+     *
+     * 默认 false：旧配置文件没有该字段时回落 false（升级后首启弹一次）；
+     * 只弹一次 —— 拒绝授权同样算完成，不反复弹窗（降级路径由状态页兜底）。
+     */
+    val permissionOnboardingDone: Boolean = false,
 ) {
     companion object {
         const val CORNER_TOP_RIGHT = "top_right"

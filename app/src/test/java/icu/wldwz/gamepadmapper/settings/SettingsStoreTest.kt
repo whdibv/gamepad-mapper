@@ -111,4 +111,34 @@ class SettingsStoreTest {
         val loaded = store.load()
         assertFalse("tmp 残留不得覆盖正式文件", loaded.showOverlay)
     }
+
+    // ------------------------------------------------------------ 首次启动权限引导完成标记
+
+    @Test
+    fun `permission onboarding defaults to not done`() {
+        val store = newStore()
+        assertFalse("首次启动（无配置文件）应弹权限引导", store.load().permissionOnboardingDone)
+    }
+
+    @Test
+    fun `permission onboarding done round-trips across instances`() {
+        val name = "settings-test-${System.nanoTime()}.json"
+        val writer = SettingsStore(context, name)
+        assertTrue(writer.save(AppSettings(permissionOnboardingDone = true)))
+
+        val reader = SettingsStore(context, name)
+        assertTrue("完成标记必须跨实例读回", reader.load().permissionOnboardingDone)
+    }
+
+    @Test
+    fun `old json without permission onboarding field falls back to false`() {
+        val store = newStore()
+        store.save(AppSettings())
+        // 旧版本写入的 JSON：没有 permissionOnboardingDone 字段，必须向后兼容
+        store.fileForTests.writeText("""{"showOverlay": true, "overlayCorner": "top_right"}""")
+
+        val loaded = store.load()
+        assertFalse("旧配置缺字段必须回落 false（升级后首启弹一次）", loaded.permissionOnboardingDone)
+        assertTrue(loaded.showOverlay)
+    }
 }
