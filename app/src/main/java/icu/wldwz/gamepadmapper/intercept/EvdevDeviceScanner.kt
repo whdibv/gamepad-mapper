@@ -96,14 +96,27 @@ class EvdevDeviceScanner(
     }
 
     /**
-     * 按优先级挑一个手柄：先按名字命中，再按 KEY 位图命中；命中排除名单的一律跳过。
+     * 按优先级挑一个手柄（位图优先、名字兜底）：
+     *
+     * 1. 既有手柄按键位图、名字又像手柄的；
+     * 2. 只有手柄按键位图的（名字不像也能靠位图认出来）；
+     * 3. 只有名字像的（最后兜底）。
+     *
+     * 命中排除名单的一律跳过。
+     *
+     * **为什么位图优先于名字**：K40 上 `GameSir-X5 Lite` 会拆成多个 evdev 节点 ——
+     * 真手柄节点有 `BTN_SOUTH` 位图，而 `GameSir-X5 Lite Consumer Control` 是附属的
+     * 多媒体键节点（只有 KEY_* 位图，不产生手柄按键），名字同样命中 "gamesir"/"x5"。
+     * 旧逻辑「名字优先」按设备表顺序先撞上 Consumer Control 就抢了它，真节点照常给系统送键，
+     * B 键于是仍被翻译成 KEYCODE_BACK 退回桌面。
      *
      * 不做「设备手选」（P2 再说），但把扫到的列表原样暴露给状态页，出问题能直接看到名字。
      */
     fun pick(devices: List<EvdevDevice>): EvdevDevice? {
         val candidates = devices.filter { it.path.isNotBlank() && !isExcluded(it.name) }
-        return candidates.firstOrNull { nameLooksLikeGamepad(it.name) }
+        return candidates.firstOrNull { it.hasGamepadButtons && nameLooksLikeGamepad(it.name) }
             ?: candidates.firstOrNull { it.hasGamepadButtons }
+            ?: candidates.firstOrNull { nameLooksLikeGamepad(it.name) }
     }
 
     companion object {
@@ -128,10 +141,13 @@ class EvdevDeviceScanner(
          * `Xiaomi Input` 是 MuMu 的**触摸注入**设备（`Handlers` 含 `mouse0`），
          * 抢它会把整个触摸层搞坏；`Power Button` / `Sleep Button` / `Video Bus`
          * 是 ACPI 虚拟按键，抢了没有意义还会吞掉电源键。
+         * `Consumer Control` 是手柄拆出来的多媒体键附属节点（K40 实测 `GameSir-X5 Lite
+         * Consumer Control`，只有 KEY_* 位图、没有手柄按键），名字与真节点同样命中
+         * "gamesir"/"x5"，必须按名字直接排除，不能让它抢走独占。
          */
         private val EXCLUDE_HINTS = listOf(
             "gpio-keys", "touch", "kbd", "keyboard", "xiaomi input",
-            "power button", "sleep button", "video bus",
+            "power button", "sleep button", "video bus", "consumer control",
         )
 
         /** `BTN_SOUTH` / `BTN_GAMEPAD`（同一个码）。 */

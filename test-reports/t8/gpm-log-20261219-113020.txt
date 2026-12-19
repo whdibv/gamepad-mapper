@@ -1,0 +1,1519 @@
+================ GAMEPAD MAPPER 诊断日志 ================
+时间        : 2026-12-19 11:30:20
+应用版本    : 0.1.1 (2, release)
+设备信息    : Xiaomi M2012K11AC, Android 13 (SDK 33)
+------ 运行状态 ------
+tier         : SHIZUKU
+shizukuState : READY
+session      : running=false paused=false profile=null bindings=0
+intercept    : state=IDLE device=null reason=null keyCount=2
+counters     : events=86 passedThrough=53 swallowed=0 skipped=0
+passGuard    : echo=33 rateLimited=0 stuckRepaired=0
+crossfire    : state=IDLE config=CrossfireConfig(role=SENDER, transport=UDP, peerHost=127.0.0.1, peerPort=19528, localPort=0, listen=false, deviceName=Android, pairingCode=, heartbeatIntervalMs=1000, heartbeatTimeoutCount=3, handshakeTimeoutMs=3000, connectTimeoutMs=3000, reconnectBaseDelayMs=300, reconnectMaxDelayMs=3000, reconnectMaxAttempts=5, maxPayloadBytes=4096)
+settings     : AppSettings(showOverlay=true, overlayCorner=top_right, permissionOnboardingDone=true)
+------ 输入设备（/proc/bus/input/devices）------
+（读取失败或被系统限制）
+------ 应用日志（logcat，最近 1502 行）------
+--------- beginning of main
+12-19 11:29:28.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 107
+12-19 11:29:28.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 108
+12-19 11:29:28.416 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 110
+12-19 11:29:28.416 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 111
+12-19 11:29:28.416 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 112
+12-19 11:29:28.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 115
+12-19 11:29:28.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 116
+12-19 11:29:28.450 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 118
+12-19 11:29:28.450 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 119
+12-19 11:29:28.451 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 120
+12-19 11:29:28.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 123
+12-19 11:29:28.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 124
+12-19 11:29:28.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 125
+12-19 11:29:28.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 126
+12-19 11:29:28.482 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 128
+12-19 11:29:28.483 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 129
+12-19 11:29:28.484 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 130
+12-19 11:29:28.499 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 132
+12-19 11:29:28.515 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 134
+12-19 11:29:28.515 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 135
+12-19 11:29:28.515 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 136
+12-19 11:29:28.515 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 137
+12-19 11:29:28.532 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 139
+12-19 11:29:28.532 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 140
+12-19 11:29:28.532 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 141
+12-19 11:29:28.532 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 142
+12-19 11:29:28.548 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 144
+12-19 11:29:28.548 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 145
+12-19 11:29:28.548 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 146
+12-19 11:29:28.548 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 147
+12-19 11:29:28.565 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 149
+12-19 11:29:28.565 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 150
+12-19 11:29:28.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 153
+12-19 11:29:28.599 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 155
+12-19 11:29:28.599 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 156
+12-19 11:29:28.614 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 158
+12-19 11:29:28.614 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 159
+12-19 11:29:28.631 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 162
+12-19 11:29:28.631 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 163
+12-19 11:29:28.647 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 165
+12-19 11:29:28.647 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 166
+12-19 11:29:28.665 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 168
+12-19 11:29:28.665 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 169
+12-19 11:29:28.681 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 171
+12-19 11:29:28.681 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 172
+12-19 11:29:28.697 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 174
+12-19 11:29:28.698 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 175
+12-19 11:29:28.714 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 177
+12-19 11:29:28.714 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 178
+12-19 11:29:28.731 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 180
+12-19 11:29:28.731 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 181
+12-19 11:29:28.748 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 183
+12-19 11:29:28.748 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 184
+12-19 11:29:28.763 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 186
+12-19 11:29:28.764 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 187
+12-19 11:29:28.789 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 189
+12-19 11:29:28.789 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 190
+12-19 11:29:28.789 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 191
+12-19 11:29:28.797 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 193
+12-19 11:29:28.797 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 194
+12-19 11:29:28.797 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 195
+12-19 11:29:28.797 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 196
+12-19 11:29:28.816 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 199
+12-19 11:29:28.829 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 201
+12-19 11:29:28.829 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 202
+12-19 11:29:28.829 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 203
+12-19 11:29:28.846 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 205
+12-19 11:29:28.846 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 206
+12-19 11:29:28.846 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 207
+12-19 11:29:28.862 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 209
+12-19 11:29:28.862 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 210
+12-19 11:29:28.862 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 211
+12-19 11:29:28.884 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 214
+12-19 11:29:28.884 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 215
+12-19 11:29:28.884 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 216
+12-19 11:29:28.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 219
+12-19 11:29:28.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 220
+12-19 11:29:28.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 222
+12-19 11:29:28.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 223
+12-19 11:29:28.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 224
+12-19 11:29:28.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 225
+12-19 11:29:28.928 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 227
+12-19 11:29:28.928 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 228
+12-19 11:29:28.928 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 229
+12-19 11:29:28.928 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 230
+12-19 11:29:28.945 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 233
+12-19 11:29:28.945 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 234
+12-19 11:29:28.945 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 235
+12-19 11:29:28.961 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 237
+12-19 11:29:28.961 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 238
+12-19 11:29:28.978 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 240
+12-19 11:29:28.994 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 242
+12-19 11:29:29.014 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 244
+12-19 11:29:29.014 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 245
+12-19 11:29:29.014 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 246
+12-19 11:29:29.030 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 248
+12-19 11:29:29.030 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 249
+12-19 11:29:29.051 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 252
+12-19 11:29:29.051 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 253
+12-19 11:29:29.051 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 254
+12-19 11:29:29.061 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 256
+12-19 11:29:29.061 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 257
+12-19 11:29:29.061 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 258
+12-19 11:29:29.061 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 259
+12-19 11:29:29.061 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 260
+12-19 11:29:29.063 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 261
+12-19 11:29:29.077 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 263
+12-19 11:29:29.077 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 264
+12-19 11:29:29.093 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 266
+12-19 11:29:29.093 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 267
+12-19 11:29:29.093 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 268
+12-19 11:29:29.110 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 270
+12-19 11:29:29.127 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 272
+12-19 11:29:29.192 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 276
+12-19 11:29:29.211 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 278
+12-19 11:29:29.211 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 279
+12-19 11:29:29.235 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 282
+12-19 11:29:29.235 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 283
+12-19 11:29:29.239 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:29:29.242 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 285
+12-19 11:29:29.242 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 286
+12-19 11:29:29.275 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 289
+12-19 11:29:29.292 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 291
+12-19 11:29:29.308 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 293
+12-19 11:29:29.308 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 294
+12-19 11:29:29.325 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 296
+12-19 11:29:29.325 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 297
+12-19 11:29:29.325 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 298
+12-19 11:29:29.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 301
+12-19 11:29:29.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 302
+12-19 11:29:29.358 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 305
+12-19 11:29:29.358 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 306
+12-19 11:29:29.358 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 307
+12-19 11:29:29.374 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 309
+12-19 11:29:29.374 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 310
+12-19 11:29:29.391 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 312
+12-19 11:29:29.391 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 313
+12-19 11:29:29.391 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 314
+12-19 11:29:29.407 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 316
+12-19 11:29:29.407 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 317
+12-19 11:29:29.424 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 319
+12-19 11:29:29.424 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 320
+12-19 11:29:29.424 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 321
+12-19 11:29:29.440 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 323
+12-19 11:29:29.440 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 324
+12-19 11:29:29.458 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 326
+12-19 11:29:29.458 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 327
+12-19 11:29:29.458 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 328
+12-19 11:29:29.458 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 329
+12-19 11:29:29.474 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 331
+12-19 11:29:29.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 333
+12-19 11:29:29.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 334
+12-19 11:29:29.509 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 337
+12-19 11:29:29.509 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 338
+12-19 11:29:29.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 341
+12-19 11:29:29.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 342
+12-19 11:29:29.539 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 344
+12-19 11:29:29.539 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 345
+12-19 11:29:29.556 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 348
+12-19 11:29:29.556 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 349
+12-19 11:29:29.572 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 351
+12-19 11:29:29.572 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 352
+12-19 11:29:29.572 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 353
+12-19 11:29:29.589 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 355
+12-19 11:29:29.589 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 356
+12-19 11:29:29.589 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 357
+12-19 11:29:29.605 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 359
+12-19 11:29:29.622 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 361
+12-19 11:29:29.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 362
+12-19 11:29:29.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 363
+12-19 11:29:29.639 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 365
+12-19 11:29:29.639 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 366
+12-19 11:29:29.673 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 369
+12-19 11:29:29.673 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 370
+12-19 11:29:29.689 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 372
+12-19 11:29:29.689 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 373
+12-19 11:29:29.705 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 375
+12-19 11:29:29.705 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 376
+12-19 11:29:29.722 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 378
+12-19 11:29:29.722 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 379
+12-19 11:29:29.738 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 381
+12-19 11:29:29.738 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 382
+12-19 11:29:29.764 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 385
+12-19 11:29:29.764 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 386
+12-19 11:29:29.764 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 387
+12-19 11:29:29.771 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 389
+12-19 11:29:29.771 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 390
+12-19 11:29:29.771 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 391
+12-19 11:29:29.796 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 393
+12-19 11:29:29.796 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 394
+12-19 11:29:29.808 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 397
+12-19 11:29:29.808 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 398
+12-19 11:29:29.820 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 400
+12-19 11:29:29.837 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 403
+12-19 11:29:29.853 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 405
+12-19 11:29:29.869 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 407
+12-19 11:29:29.886 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 409
+12-19 11:29:29.887 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 410
+12-19 11:29:29.903 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 412
+12-19 11:29:29.903 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 413
+12-19 11:29:29.919 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 415
+12-19 11:29:29.952 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 418
+12-19 11:29:29.988 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 421
+12-19 11:29:29.988 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 422
+12-19 11:29:30.058 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 428
+12-19 11:29:30.068 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 430
+12-19 11:29:30.068 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 431
+12-19 11:29:30.084 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 433
+12-19 11:29:30.085 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 434
+12-19 11:29:30.085 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 435
+12-19 11:29:30.106 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 438
+12-19 11:29:30.106 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 439
+12-19 11:29:30.118 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 441
+12-19 11:29:30.118 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 442
+12-19 11:29:30.138 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 445
+12-19 11:29:30.138 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 446
+12-19 11:29:30.138 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 447
+12-19 11:29:30.152 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 450
+12-19 11:29:30.200 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 455
+12-19 11:29:30.200 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 456
+12-19 11:29:30.216 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 458
+12-19 11:29:30.216 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 459
+12-19 11:29:30.216 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 460
+12-19 11:29:30.233 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 463
+12-19 11:29:30.249 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 465
+12-19 11:29:30.250 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 466
+12-19 11:29:30.267 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 468
+12-19 11:29:30.267 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 469
+12-19 11:29:30.283 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 471
+12-19 11:29:30.283 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 472
+12-19 11:29:30.283 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 473
+12-19 11:29:30.300 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 475
+12-19 11:29:30.300 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 476
+12-19 11:29:30.317 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 478
+12-19 11:29:30.333 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 480
+12-19 11:29:30.333 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 481
+12-19 11:29:30.349 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 483
+12-19 11:29:30.366 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 485
+12-19 11:29:30.366 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 486
+12-19 11:29:30.366 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 487
+12-19 11:29:30.382 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 489
+12-19 11:29:30.382 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 490
+12-19 11:29:30.382 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 491
+12-19 11:29:30.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 494
+12-19 11:29:30.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 495
+12-19 11:29:30.415 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 497
+12-19 11:29:30.431 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 500
+12-19 11:29:30.448 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 502
+12-19 11:29:30.448 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 503
+12-19 11:29:30.448 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 504
+12-19 11:29:30.563 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 513
+12-19 11:29:30.563 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 514
+12-19 11:29:30.563 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 515
+12-19 11:29:30.563 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 516
+12-19 11:29:30.796 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 519
+12-19 11:29:30.796 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 520
+12-19 11:29:30.796 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 521
+12-19 11:29:30.811 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 523
+12-19 11:29:30.811 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 524
+12-19 11:29:30.811 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 525
+12-19 11:29:30.828 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 527
+12-19 11:29:30.828 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 528
+12-19 11:29:30.828 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 529
+12-19 11:29:30.828 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 530
+12-19 11:29:30.844 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 532
+12-19 11:29:30.844 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 533
+12-19 11:29:30.844 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 534
+12-19 11:29:30.866 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 537
+12-19 11:29:30.866 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 538
+12-19 11:29:30.866 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 539
+12-19 11:29:30.878 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 541
+12-19 11:29:30.879 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 542
+12-19 11:29:30.879 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 543
+12-19 11:29:30.879 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 544
+12-19 11:29:30.879 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 545
+12-19 11:29:30.879 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 546
+12-19 11:29:30.894 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 548
+12-19 11:29:30.894 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 549
+12-19 11:29:30.894 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 550
+12-19 11:29:30.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 552
+12-19 11:29:30.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 553
+12-19 11:29:30.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 554
+12-19 11:29:30.912 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 555
+12-19 11:29:30.961 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 558
+12-19 11:29:30.977 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 560
+12-19 11:29:30.977 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 561
+12-19 11:29:30.992 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 563
+12-19 11:29:31.009 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 565
+12-19 11:29:31.010 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 566
+12-19 11:29:31.010 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 567
+12-19 11:29:31.010 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 568
+12-19 11:29:31.010 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 569
+12-19 11:29:31.026 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 571
+12-19 11:29:31.026 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 572
+12-19 11:29:31.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 574
+12-19 11:29:31.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 575
+12-19 11:29:31.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 576
+12-19 11:29:31.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 577
+12-19 11:29:31.043 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 578
+12-19 11:29:31.043 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 579
+12-19 11:29:31.059 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 581
+12-19 11:29:31.059 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 582
+12-19 11:29:31.059 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 583
+12-19 11:29:31.059 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 584
+12-19 11:29:31.059 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 585
+12-19 11:29:31.076 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 587
+12-19 11:29:31.076 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 588
+12-19 11:29:31.076 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 589
+12-19 11:29:31.092 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 591
+12-19 11:29:31.092 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 592
+12-19 11:29:31.092 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 593
+12-19 11:29:31.092 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 594
+12-19 11:29:31.092 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 595
+12-19 11:29:31.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 597
+12-19 11:29:31.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 598
+12-19 11:29:31.125 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 600
+12-19 11:29:31.125 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 601
+12-19 11:29:31.125 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 602
+12-19 11:29:31.142 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 604
+12-19 11:29:31.142 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 605
+12-19 11:29:31.142 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 606
+12-19 11:29:31.158 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 609
+12-19 11:29:31.158 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 610
+12-19 11:29:31.158 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 611
+12-19 11:29:31.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 613
+12-19 11:29:31.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 614
+12-19 11:29:31.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 615
+12-19 11:29:31.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 616
+12-19 11:29:31.191 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 619
+12-19 11:29:31.191 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 620
+12-19 11:29:31.191 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 621
+12-19 11:29:31.208 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 624
+12-19 11:29:31.208 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 625
+12-19 11:29:31.208 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 626
+12-19 11:29:31.208 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 627
+12-19 11:29:31.224 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 629
+12-19 11:29:31.224 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 630
+12-19 11:29:31.224 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 631
+12-19 11:29:31.240 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 633
+12-19 11:29:31.240 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 634
+12-19 11:29:31.240 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 635
+12-19 11:29:31.240 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 636
+12-19 11:29:31.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 639
+12-19 11:29:31.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 640
+12-19 11:29:31.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 641
+12-19 11:29:31.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 642
+12-19 11:29:31.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 643
+12-19 11:29:31.274 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 645
+12-19 11:29:31.274 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 646
+12-19 11:29:31.274 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 647
+12-19 11:29:31.291 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 649
+12-19 11:29:31.291 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 650
+12-19 11:29:31.291 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 651
+12-19 11:29:31.292 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 652
+12-19 11:29:31.307 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 655
+12-19 11:29:31.307 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 656
+12-19 11:29:31.307 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 657
+12-19 11:29:31.307 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 658
+12-19 11:29:31.323 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 660
+12-19 11:29:31.323 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 661
+12-19 11:29:31.323 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 662
+12-19 11:29:31.323 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 663
+12-19 11:29:31.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 665
+12-19 11:29:31.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 666
+12-19 11:29:31.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 667
+12-19 11:29:31.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 668
+12-19 11:29:31.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 669
+12-19 11:29:31.356 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 671
+12-19 11:29:31.356 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 672
+12-19 11:29:31.356 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 673
+12-19 11:29:31.356 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 674
+12-19 11:29:31.373 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 676
+12-19 11:29:31.373 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 677
+12-19 11:29:31.373 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 678
+12-19 11:29:31.373 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 679
+12-19 11:29:31.389 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 682
+12-19 11:29:31.389 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 683
+12-19 11:29:31.406 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 685
+12-19 11:29:31.406 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 686
+12-19 11:29:31.406 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 687
+12-19 11:29:31.406 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 688
+12-19 11:29:31.423 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 690
+12-19 11:29:31.423 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 691
+12-19 11:29:31.423 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 692
+12-19 11:29:31.423 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 693
+12-19 11:29:31.440 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 695
+12-19 11:29:31.440 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 696
+12-19 11:29:31.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 698
+12-19 11:29:31.472 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 700
+12-19 11:29:31.505 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 703
+12-19 11:29:31.521 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 705
+12-19 11:29:31.521 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 706
+12-19 11:29:31.538 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 708
+12-19 11:29:31.538 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 709
+12-19 11:29:31.554 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 711
+12-19 11:29:31.571 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 713
+12-19 11:29:31.571 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 714
+12-19 11:29:31.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 716
+12-19 11:29:31.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 717
+12-19 11:29:31.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 718
+12-19 11:29:31.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 719
+12-19 11:29:31.604 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 721
+12-19 11:29:31.604 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 722
+12-19 11:29:31.604 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 723
+12-19 11:29:31.604 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 724
+12-19 11:29:31.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 726
+12-19 11:29:31.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 727
+12-19 11:29:31.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 728
+12-19 11:29:31.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 729
+12-19 11:29:31.637 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 731
+12-19 11:29:31.637 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 732
+12-19 11:29:31.637 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 733
+12-19 11:29:31.654 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 735
+12-19 11:29:31.654 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 736
+12-19 11:29:31.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 738
+12-19 11:29:31.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 739
+12-19 11:29:31.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 740
+12-19 11:29:31.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 742
+12-19 11:29:31.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 743
+12-19 11:29:31.703 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 745
+12-19 11:29:31.704 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 746
+12-19 11:29:31.704 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 747
+12-19 11:29:31.719 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 749
+12-19 11:29:31.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 750
+12-19 11:29:31.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 751
+12-19 11:29:31.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 752
+12-19 11:29:31.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 753
+12-19 11:29:31.735 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 755
+12-19 11:29:31.736 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 756
+12-19 11:29:31.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 758
+12-19 11:29:31.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 759
+12-19 11:29:31.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 760
+12-19 11:29:31.769 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 762
+12-19 11:29:31.770 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 763
+12-19 11:29:31.802 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 765
+12-19 11:29:31.804 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 767
+12-19 11:29:31.804 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 768
+12-19 11:29:31.804 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 769
+12-19 11:29:31.837 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 772
+12-19 11:29:31.852 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 774
+12-19 11:29:31.868 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 776
+12-19 11:29:31.869 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 777
+12-19 11:29:31.886 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 779
+12-19 11:29:31.886 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 780
+12-19 11:29:31.886 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 781
+12-19 11:29:31.901 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 783
+12-19 11:29:31.902 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 784
+12-19 11:29:31.902 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 785
+12-19 11:29:31.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 787
+12-19 11:29:31.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 788
+12-19 11:29:31.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 789
+12-19 11:29:31.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 790
+12-19 11:29:31.934 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 792
+12-19 11:29:31.934 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 793
+12-19 11:29:31.934 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 794
+12-19 11:29:31.951 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 796
+12-19 11:29:31.951 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 797
+12-19 11:29:31.967 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 799
+12-19 11:29:31.967 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 800
+12-19 11:29:31.984 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 802
+12-19 11:29:31.984 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 803
+12-19 11:29:31.984 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 804
+12-19 11:29:31.984 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 805
+12-19 11:29:32.000 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 807
+12-19 11:29:32.000 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 808
+12-19 11:29:32.000 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 809
+12-19 11:29:32.000 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 810
+12-19 11:29:32.017 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 812
+12-19 11:29:32.017 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 813
+12-19 11:29:32.017 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 814
+12-19 11:29:32.034 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 816
+12-19 11:29:32.034 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 817
+12-19 11:29:32.034 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 818
+12-19 11:29:32.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 820
+12-19 11:29:32.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 821
+12-19 11:29:32.066 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 823
+12-19 11:29:32.083 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 825
+12-19 11:29:32.099 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 827
+12-19 11:29:32.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 829
+12-19 11:29:32.132 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 831
+12-19 11:29:32.149 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 833
+12-19 11:29:32.149 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 834
+12-19 11:29:32.182 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 837
+12-19 11:29:32.232 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 841
+12-19 11:29:32.232 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 842
+12-19 11:29:32.298 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 847
+12-19 11:29:32.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 851
+12-19 11:29:32.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 852
+12-19 11:29:32.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 853
+12-19 11:29:32.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 854
+12-19 11:29:32.364 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 856
+12-19 11:29:32.364 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 857
+12-19 11:29:32.364 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 858
+12-19 11:29:32.364 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 859
+12-19 11:29:32.380 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 861
+12-19 11:29:32.380 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 862
+12-19 11:29:32.380 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 863
+12-19 11:29:32.380 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 864
+12-19 11:29:32.413 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 867
+12-19 11:29:32.414 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 868
+12-19 11:29:32.414 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 869
+12-19 11:29:32.431 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 871
+12-19 11:29:32.431 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 872
+12-19 11:29:32.431 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 873
+12-19 11:29:32.446 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 875
+12-19 11:29:32.446 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 876
+12-19 11:29:32.446 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 877
+12-19 11:29:32.446 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 878
+12-19 11:29:32.462 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 880
+12-19 11:29:32.462 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 881
+12-19 11:29:32.462 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 882
+12-19 11:29:32.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 886
+12-19 11:29:32.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 887
+12-19 11:29:32.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 888
+12-19 11:29:32.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 889
+12-19 11:29:32.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 890
+12-19 11:29:32.496 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 893
+12-19 11:29:32.496 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 894
+12-19 11:29:32.496 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 895
+12-19 11:29:32.496 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 896
+12-19 11:29:32.512 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 898
+12-19 11:29:32.513 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 899
+12-19 11:29:32.513 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 900
+12-19 11:29:32.513 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 901
+12-19 11:29:32.529 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 903
+12-19 11:29:32.529 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 904
+12-19 11:29:32.545 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 906
+12-19 11:29:32.562 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 908
+12-19 11:29:32.562 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 909
+12-19 11:29:32.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 911
+12-19 11:29:32.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 912
+12-19 11:29:32.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 913
+12-19 11:29:32.595 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 915
+12-19 11:29:32.595 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 916
+12-19 11:29:32.595 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 917
+12-19 11:29:32.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 920
+12-19 11:29:32.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 921
+12-19 11:29:32.630 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 923
+12-19 11:29:32.645 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 925
+12-19 11:29:32.645 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 926
+12-19 11:29:32.652 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 928
+12-19 11:29:32.679 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 931
+12-19 11:29:32.696 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 934
+12-19 11:29:32.696 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 935
+12-19 11:29:32.696 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 936
+12-19 11:29:32.712 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 938
+12-19 11:29:32.728 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 940
+12-19 11:29:32.744 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 942
+12-19 11:29:32.744 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 943
+12-19 11:29:32.762 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 945
+12-19 11:29:32.802 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 948
+12-19 11:29:32.843 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 951
+12-19 11:29:32.843 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 952
+12-19 11:29:32.860 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 954
+12-19 11:29:33.372 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 972
+12-19 11:29:33.456 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 979
+12-19 11:29:33.471 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 981
+12-19 11:29:33.471 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 982
+12-19 11:29:33.488 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 984
+12-19 11:29:33.488 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 985
+12-19 11:29:33.488 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 986
+12-19 11:29:33.507 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 989
+12-19 11:29:33.507 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 990
+12-19 11:29:33.526 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 993
+12-19 11:29:33.526 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 994
+12-19 11:29:33.527 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 995
+12-19 11:29:33.527 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 996
+12-19 11:29:33.537 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 999
+12-19 11:29:33.537 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1000
+12-19 11:29:33.554 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1002
+12-19 11:29:33.570 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1004
+12-19 11:29:33.570 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1005
+12-19 11:29:33.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1007
+12-19 11:29:33.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1008
+12-19 11:29:33.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1009
+12-19 11:29:33.603 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1011
+12-19 11:29:33.671 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1015
+12-19 11:29:33.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1017
+12-19 11:29:33.704 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1019
+12-19 11:29:33.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1021
+12-19 11:29:33.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1022
+12-19 11:29:33.736 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1024
+12-19 11:29:33.736 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1025
+12-19 11:29:33.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1027
+12-19 11:29:33.772 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1029
+12-19 11:29:33.797 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1032
+12-19 11:29:33.805 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1035
+12-19 11:29:33.818 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1037
+12-19 11:29:33.818 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1038
+12-19 11:29:33.834 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1040
+12-19 11:29:33.834 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1041
+12-19 11:29:33.834 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1042
+12-19 11:29:33.862 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1045
+12-19 11:29:33.862 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1046
+12-19 11:29:33.867 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1048
+12-19 11:29:33.884 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1050
+12-19 11:29:33.884 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1051
+12-19 11:29:33.917 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1056
+12-19 11:29:33.968 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1059
+12-19 11:29:33.983 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1061
+12-19 11:29:34.000 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1063
+12-19 11:29:34.364 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1078
+12-19 11:29:34.446 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1085
+12-19 11:29:34.528 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1092
+12-19 11:29:34.545 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1095
+12-19 11:29:34.545 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1096
+12-19 11:29:34.545 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1097
+12-19 11:29:34.561 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1099
+12-19 11:29:34.561 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1100
+12-19 11:29:34.561 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1101
+12-19 11:29:34.577 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1103
+12-19 11:29:34.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1104
+12-19 11:29:34.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1105
+12-19 11:29:34.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1106
+12-19 11:29:34.578 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1107
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1110
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1111
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1112
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1113
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1114
+12-19 11:29:34.594 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1115
+12-19 11:29:34.611 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1118
+12-19 11:29:34.611 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1119
+12-19 11:29:35.908 17864 17864 D IS_CTS_MODE: false
+12-19 11:29:35.908 17864 17864 D MULTI_WINDOW_ENABLED: false
+12-19 11:29:35.909 17864 17933 D ViewContentFactory: initViewContentFetcherClass
+12-19 11:29:35.909 17864 17933 I ContentCatcher: ViewContentFetcher : ViewContentFetcher
+12-19 11:29:35.909 17864 17933 D ViewContentFactory: createInterceptor took 0ms
+12-19 11:29:35.909 17864 17864 D DecorView[]: getWindowModeFromSystem  windowmode is 1
+12-19 11:29:35.910 17864 17933 I ContentCatcher: Interceptor : Catcher list invalid for icu.wldwz.gamepadmapper@icu.wldwz.gamepadmapper.ui.EchoPadActivity@216728930
+12-19 11:29:35.910 17864 17933 I ContentCatcher: Interceptor : Get featureInfo from config image_pick_mode
+12-19 11:29:35.910 17864 17933 I ContentCatcher: Interceptor : Get featureInfo from config pick_mode
+12-19 11:29:35.941 17864 17864 D VRI[EchoPadActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 11:29:35.941 17864 17864 D VRI[EchoPadActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-19 11:29:35.948 17864 17921 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 11:29:35.949 17864 17864 D VRI[EchoPadActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 11:29:35.953 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 11:29:35.967 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 11:29:35.967 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:35.967 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:36.279 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1123
+12-19 11:29:36.279 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1124
+12-19 11:29:36.295 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1126
+12-19 11:29:36.295 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1127
+12-19 11:29:36.295 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1128
+12-19 11:29:36.295 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1129
+12-19 11:29:36.295 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1130
+12-19 11:29:36.313 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1132
+12-19 11:29:36.314 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1133
+12-19 11:29:36.314 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1134
+12-19 11:29:36.314 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1135
+12-19 11:29:36.314 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1136
+12-19 11:29:36.331 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1139
+12-19 11:29:36.331 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1140
+12-19 11:29:36.331 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1141
+12-19 11:29:36.332 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:36.332 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:36.345 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1143
+12-19 11:29:36.346 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1144
+12-19 11:29:36.346 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1145
+12-19 11:29:36.346 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1146
+12-19 11:29:36.346 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1147
+12-19 11:29:36.346 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1148
+12-19 11:29:36.362 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1151
+12-19 11:29:36.362 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1152
+12-19 11:29:36.362 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1153
+12-19 11:29:36.362 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1154
+12-19 11:29:36.378 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1157
+12-19 11:29:36.379 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1158
+12-19 11:29:36.379 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1159
+12-19 11:29:36.395 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1161
+12-19 11:29:36.411 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1163
+12-19 11:29:36.461 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1166
+12-19 11:29:36.478 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1169
+12-19 11:29:36.478 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1170
+12-19 11:29:36.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1171
+12-19 11:29:36.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1176
+12-19 11:29:36.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1177
+12-19 11:29:36.891 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1179
+12-19 11:29:36.891 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1180
+12-19 11:29:36.891 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1181
+12-19 11:29:36.891 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1182
+12-19 11:29:36.907 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1184
+12-19 11:29:36.907 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1185
+12-19 11:29:36.907 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1186
+12-19 11:29:36.907 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1187
+12-19 11:29:36.924 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1190
+12-19 11:29:36.924 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1191
+12-19 11:29:36.924 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1192
+12-19 11:29:36.942 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1194
+12-19 11:29:36.990 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1197
+12-19 11:29:37.023 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1200
+12-19 11:29:37.023 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1201
+12-19 11:29:37.040 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1203
+12-19 11:29:37.040 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1204
+12-19 11:29:37.040 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1205
+12-19 11:29:37.057 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1207
+12-19 11:29:37.057 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1208
+12-19 11:29:37.057 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1209
+12-19 11:29:37.073 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1211
+12-19 11:29:37.073 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1212
+12-19 11:29:37.090 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1214
+12-19 11:29:37.090 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1215
+12-19 11:29:37.090 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1216
+12-19 11:29:37.090 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1217
+12-19 11:29:37.107 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1219
+12-19 11:29:37.107 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1220
+12-19 11:29:37.107 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1221
+12-19 11:29:37.122 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1223
+12-19 11:29:37.122 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1224
+12-19 11:29:37.122 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1225
+12-19 11:29:37.141 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1228
+12-19 11:29:37.156 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1230
+12-19 11:29:37.172 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1232
+12-19 11:29:37.204 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1235
+12-19 11:29:37.205 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1236
+12-19 11:29:37.221 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1239
+12-19 11:29:37.237 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1241
+12-19 11:29:37.254 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1243
+12-19 11:29:37.273 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1246
+12-19 11:29:37.304 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1249
+12-19 11:29:37.337 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1254
+12-19 11:29:37.337 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1255
+12-19 11:29:37.354 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1257
+12-19 11:29:37.370 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1259
+12-19 11:29:37.370 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1260
+12-19 11:29:37.386 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1262
+12-19 11:29:37.386 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1263
+12-19 11:29:37.403 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1265
+12-19 11:29:37.419 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1267
+12-19 11:29:37.419 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1268
+12-19 11:29:37.419 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1269
+12-19 11:29:37.436 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1272
+12-19 11:29:37.452 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1274
+12-19 11:29:37.469 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1276
+12-19 11:29:37.485 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1279
+12-19 11:29:37.502 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1281
+12-19 11:29:37.519 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1283
+12-19 11:29:37.535 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1286
+12-19 11:29:37.551 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1288
+12-19 11:29:37.568 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1290
+12-19 11:29:37.568 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1291
+12-19 11:29:37.585 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1295
+12-19 11:29:37.585 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1296
+12-19 11:29:37.617 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1299
+12-19 11:29:37.634 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1302
+12-19 11:29:37.701 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1308
+12-19 11:29:37.833 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1315
+12-19 11:29:37.833 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1316
+12-19 11:29:37.900 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1321
+12-19 11:29:37.916 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1323
+12-19 11:29:38.030 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1333
+12-19 11:29:38.047 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1335
+12-19 11:29:38.068 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.EchoPadActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=305, metaState=0, flags=0x8, repeatCount=0, eventTime=17773043000000, downTime=17773043000000, deviceId=16, source=0x501, displayId=-1 }, phoneEventTime=11:29:38.058
+12-19 11:29:38.215 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 11:29:38.227 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 11:29:38.258 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 11:29:38.260 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 11:29:38.260 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.EchoPadActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=305, metaState=0, flags=0x8, repeatCount=0, eventTime=17773227000000, downTime=17773051000000, deviceId=16, source=0x501, displayId=-1 }, phoneEventTime=11:29:38.242
+12-19 11:29:38.290 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 11:29:38.301 17864 17864 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 11:29:38.301 17864 17864 D VRI[MainActivity]: vri.Setup new sync id=3 syncSeqId=0
+12-19 11:29:38.309 17864 17864 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 11:29:38.329 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 11:29:38.329 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:38.329 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:38.398 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:38.398 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:38.824 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1377
+12-19 11:29:38.825 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1378
+12-19 11:29:38.844 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1382
+12-19 11:29:38.857 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1384
+12-19 11:29:38.900 17864 17874 W z.gamepadmapper: Cleared Reference was only reachable from finalizer (only reported once)
+12-19 11:29:38.903 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:29:39.022 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1393
+12-19 11:29:39.022 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1394
+12-19 11:29:42.052 17864 17933 D ViewContentFactory: initViewContentFetcherClass
+12-19 11:29:42.052 17864 17933 I ContentCatcher: ViewContentFetcher : ViewContentFetcher
+12-19 11:29:42.052 17864 17933 D ViewContentFactory: createInterceptor took 0ms
+12-19 11:29:42.052 17864 17864 D IS_CTS_MODE: false
+12-19 11:29:42.052 17864 17864 D MULTI_WINDOW_ENABLED: false
+12-19 11:29:42.052 17864 17933 I ContentCatcher: Interceptor : Catcher list invalid for icu.wldwz.gamepadmapper@icu.wldwz.gamepadmapper.ui.EchoPadActivity@187727837
+12-19 11:29:42.052 17864 17933 I ContentCatcher: Interceptor : Get featureInfo from config image_pick_mode
+12-19 11:29:42.052 17864 17933 I ContentCatcher: Interceptor : Get featureInfo from config pick_mode
+12-19 11:29:42.052 17864 17864 D DecorView[]: getWindowModeFromSystem  windowmode is 1
+12-19 11:29:42.077 17864 17864 D VRI[EchoPadActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 11:29:42.077 17864 17864 D VRI[EchoPadActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-19 11:29:42.080 17864 17921 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 11:29:42.080 17864 17864 D VRI[EchoPadActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 11:29:42.084 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 11:29:42.112 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 11:29:42.113 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:42.113 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:42.581 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:42.581 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:43.947 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1407
+12-19 11:29:43.979 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1410
+12-19 11:29:43.997 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1412
+12-19 11:29:43.997 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1413
+12-19 11:29:44.029 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1416
+12-19 11:29:44.029 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1417
+12-19 11:29:44.046 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1419
+12-19 11:29:44.046 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1420
+12-19 11:29:44.062 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1422
+12-19 11:29:44.062 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1423
+12-19 11:29:44.062 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1424
+12-19 11:29:44.062 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1425
+12-19 11:29:44.078 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1428
+12-19 11:29:44.078 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1429
+12-19 11:29:44.078 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1430
+12-19 11:29:44.078 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1431
+12-19 11:29:44.095 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1433
+12-19 11:29:44.128 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1436
+12-19 11:29:44.409 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1449
+12-19 11:29:44.425 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1452
+12-19 11:29:44.425 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1453
+12-19 11:29:44.425 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1454
+12-19 11:29:44.441 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1456
+12-19 11:29:44.459 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1458
+12-19 11:29:44.459 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1459
+12-19 11:29:44.475 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1462
+12-19 11:29:44.476 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1463
+12-19 11:29:44.476 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1464
+12-19 11:29:44.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1466
+12-19 11:29:44.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1467
+12-19 11:29:44.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1468
+12-19 11:29:44.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1469
+12-19 11:29:44.491 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1470
+12-19 11:29:44.508 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1473
+12-19 11:29:44.508 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1474
+12-19 11:29:44.589 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1477
+12-19 11:29:44.589 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1478
+12-19 11:29:44.606 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1480
+12-19 11:29:44.606 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1481
+12-19 11:29:44.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1483
+12-19 11:29:44.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1484
+12-19 11:29:44.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1485
+12-19 11:29:44.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1486
+12-19 11:29:44.623 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1487
+12-19 11:29:44.639 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1489
+12-19 11:29:44.639 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1490
+12-19 11:29:44.640 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1491
+12-19 11:29:44.657 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1494
+12-19 11:29:44.657 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1495
+12-19 11:29:44.657 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1496
+12-19 11:29:44.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1498
+12-19 11:29:44.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1499
+12-19 11:29:44.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1500
+12-19 11:29:44.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1501
+12-19 11:29:44.672 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1502
+12-19 11:29:44.688 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1504
+12-19 11:29:44.689 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1505
+12-19 11:29:44.689 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1506
+12-19 11:29:44.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1512
+12-19 11:29:44.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1513
+12-19 11:29:44.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1514
+12-19 11:29:44.874 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1515
+12-19 11:29:44.888 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1518
+12-19 11:29:44.888 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1519
+12-19 11:29:44.888 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1520
+12-19 11:29:44.888 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1521
+12-19 11:29:46.588 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 11:29:46.600 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 11:29:46.833 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 11:29:46.837 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 11:29:48.472 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1543
+12-19 11:29:48.472 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1544
+12-19 11:29:48.472 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1545
+12-19 11:29:48.489 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1547
+12-19 11:29:48.489 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1548
+12-19 11:29:48.506 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1550
+12-19 11:29:48.506 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1551
+12-19 11:29:48.506 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1552
+12-19 11:29:48.506 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1553
+12-19 11:29:48.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1555
+12-19 11:29:48.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1556
+12-19 11:29:48.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1557
+12-19 11:29:48.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1558
+12-19 11:29:48.542 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1561
+12-19 11:29:48.542 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1562
+12-19 11:29:48.737 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1568
+12-19 11:29:48.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1570
+12-19 11:29:48.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1571
+12-19 11:29:48.770 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1573
+12-19 11:29:48.770 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1574
+12-19 11:29:48.770 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1575
+12-19 11:29:48.787 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1577
+12-19 11:29:48.787 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1578
+12-19 11:29:48.787 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1579
+12-19 11:29:48.803 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1581
+12-19 11:29:48.803 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1582
+12-19 11:29:48.803 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1583
+12-19 11:29:48.803 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1584
+12-19 11:29:48.819 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1586
+12-19 11:29:48.819 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1587
+12-19 11:29:48.819 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1588
+12-19 11:29:48.819 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1589
+12-19 11:29:48.836 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1593
+12-19 11:29:48.836 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1594
+12-19 11:29:48.836 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1595
+12-19 11:29:48.852 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1598
+12-19 11:29:48.852 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1599
+12-19 11:29:48.852 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1600
+12-19 11:29:48.869 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1602
+12-19 11:29:48.869 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1603
+12-19 11:29:48.869 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1604
+12-19 11:29:48.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1606
+12-19 11:29:48.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1607
+12-19 11:29:48.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1608
+12-19 11:29:48.896 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1609
+12-19 11:29:48.902 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1611
+12-19 11:29:48.902 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1612
+12-19 11:29:48.919 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1614
+12-19 11:29:48.936 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1616
+12-19 11:29:48.936 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1617
+12-19 11:29:48.952 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1619
+12-19 11:29:48.952 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1620
+12-19 11:29:48.969 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1622
+12-19 11:29:48.970 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1623
+12-19 11:29:48.988 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1626
+12-19 11:29:49.002 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1628
+12-19 11:29:49.002 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1629
+12-19 11:29:49.002 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1630
+12-19 11:29:49.018 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1632
+12-19 11:29:49.018 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1633
+12-19 11:29:49.018 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1634
+12-19 11:29:49.018 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1635
+12-19 11:29:49.035 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1638
+12-19 11:29:49.035 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1639
+12-19 11:29:49.035 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1640
+12-19 11:29:49.035 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1641
+12-19 11:29:49.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1643
+12-19 11:29:49.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1644
+12-19 11:29:49.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1645
+12-19 11:29:49.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1647
+12-19 11:29:49.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1648
+12-19 11:29:49.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1649
+12-19 11:29:49.083 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1651
+12-19 11:29:49.083 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1652
+12-19 11:29:49.083 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1653
+12-19 11:29:49.100 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1655
+12-19 11:29:49.117 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1657
+12-19 11:29:49.133 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1659
+12-19 11:29:49.133 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1660
+12-19 11:29:49.149 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1662
+12-19 11:29:49.167 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1664
+12-19 11:29:49.183 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1666
+12-19 11:29:49.183 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1667
+12-19 11:29:49.216 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1671
+12-19 11:29:49.232 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1673
+12-19 11:29:49.249 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1675
+12-19 11:29:49.249 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1676
+12-19 11:29:49.249 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1677
+12-19 11:29:49.265 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1679
+12-19 11:29:49.265 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1680
+12-19 11:29:49.284 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1683
+12-19 11:29:49.299 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1685
+12-19 11:29:49.315 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1688
+12-19 11:29:49.315 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1689
+12-19 11:29:49.332 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1691
+12-19 11:29:49.348 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1693
+12-19 11:29:49.348 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1694
+12-19 11:29:49.365 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1696
+12-19 11:29:49.365 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1697
+12-19 11:29:49.365 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1698
+12-19 11:29:49.381 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1700
+12-19 11:29:49.381 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1701
+12-19 11:29:49.381 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1702
+12-19 11:29:49.414 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1705
+12-19 11:29:49.414 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1706
+12-19 11:29:49.414 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1707
+12-19 11:29:49.430 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1709
+12-19 11:29:49.447 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1711
+12-19 11:29:49.463 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1713
+12-19 11:29:49.480 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1715
+12-19 11:29:49.480 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1716
+12-19 11:29:49.496 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1719
+12-19 11:29:49.529 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1722
+12-19 11:29:49.546 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1725
+12-19 11:29:49.563 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1727
+12-19 11:29:49.564 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1728
+12-19 11:29:49.584 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1731
+12-19 11:29:49.612 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1735
+12-19 11:29:49.629 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1737
+12-19 11:29:49.629 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1738
+12-19 11:29:49.630 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1739
+12-19 11:29:49.645 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1742
+12-19 11:29:49.662 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1744
+12-19 11:29:49.662 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1745
+12-19 11:29:49.679 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1747
+12-19 11:29:49.695 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1750
+12-19 11:29:49.712 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1753
+12-19 11:29:49.728 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1755
+12-19 11:29:49.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1758
+12-19 11:29:49.844 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1763
+12-19 11:29:49.903 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1768
+12-19 11:29:49.910 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1770
+12-19 11:29:49.926 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1773
+12-19 11:29:49.926 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1774
+12-19 11:29:49.943 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1776
+12-19 11:29:49.960 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1778
+12-19 11:29:49.976 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1781
+12-19 11:29:49.992 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1783
+12-19 11:29:50.008 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1785
+12-19 11:29:50.009 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1786
+12-19 11:29:50.026 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1789
+12-19 11:29:50.026 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1790
+12-19 11:29:50.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1792
+12-19 11:29:50.042 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1793
+12-19 11:29:50.058 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1795
+12-19 11:29:50.058 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1796
+12-19 11:29:50.075 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1800
+12-19 11:29:50.075 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1801
+12-19 11:29:50.091 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1803
+12-19 11:29:50.091 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1804
+12-19 11:29:50.108 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1806
+12-19 11:29:50.124 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1809
+12-19 11:29:50.124 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1810
+12-19 11:29:50.124 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1811
+12-19 11:29:50.141 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1813
+12-19 11:29:50.158 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1816
+12-19 11:29:50.158 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1817
+12-19 11:29:50.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1819
+12-19 11:29:50.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1820
+12-19 11:29:50.174 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1821
+12-19 11:29:50.190 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1823
+12-19 11:29:50.190 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1824
+12-19 11:29:50.190 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1825
+12-19 11:29:50.190 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1826
+12-19 11:29:50.207 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1828
+12-19 11:29:50.207 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1829
+12-19 11:29:50.223 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1831
+12-19 11:29:50.240 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1833
+12-19 11:29:50.257 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1835
+12-19 11:29:50.273 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1837
+12-19 11:29:50.289 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1839
+12-19 11:29:50.307 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1841
+12-19 11:29:50.358 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1846
+12-19 11:29:50.389 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1849
+12-19 11:29:50.405 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1851
+12-19 11:29:50.554 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1864
+12-19 11:29:50.587 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1868
+12-19 11:29:50.603 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1870
+12-19 11:29:50.620 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1873
+12-19 11:29:50.636 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1875
+12-19 11:29:50.636 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1876
+12-19 11:29:50.655 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1879
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1882
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1883
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1884
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1885
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1886
+12-19 11:29:50.687 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1887
+12-19 11:29:50.707 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1890
+12-19 11:29:50.707 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1891
+12-19 11:29:50.707 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1892
+12-19 11:29:50.707 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1893
+12-19 11:29:50.720 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1896
+12-19 11:29:50.736 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1898
+12-19 11:29:50.737 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1899
+12-19 11:29:50.737 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1900
+12-19 11:29:50.737 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1901
+12-19 11:29:50.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1903
+12-19 11:29:50.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1904
+12-19 11:29:50.753 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 1905
+12-19 11:29:51.771 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:51.774 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:51.816 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:51.818 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:51.824 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:51.824 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:51.824 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:51.824 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:51.855 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:29:51.988 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:51.991 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.026 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.028 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.033 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.034 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:52.034 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.034 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:52.167 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.169 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.205 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.206 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.212 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.212 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:52.212 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.212 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:52.323 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.324 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.331 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.331 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:52.331 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.331 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:52.501 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.503 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.535 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.537 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.545 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.545 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:52.545 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.545 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:52.670 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.672 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.679 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.680 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:52.680 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.680 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:52.830 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.832 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.860 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:52.861 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:52.861 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.005 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.007 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.016 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.016 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.016 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.016 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.170 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.172 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.179 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.179 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.179 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.179 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.351 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.353 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.361 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.361 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.362 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.362 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.528 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.530 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.538 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.538 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.538 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.538 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.716 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.718 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.726 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.726 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.726 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.726 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:53.896 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.898 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.904 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:53.904 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:53.904 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:53.905 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:54.067 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.069 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.100 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.101 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.126 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.126 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:54.126 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.126 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:54.244 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.246 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.252 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.252 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:54.253 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.253 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:54.425 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.428 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.435 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.436 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:54.436 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.436 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:54.594 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.596 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.602 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 11:29:54.602 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=true
+12-19 11:29:54.602 17864 18589 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 11:29:54.602 17864 18589 D MappingSession: 回环抑制 keyCode=99 isDown=false
+12-19 11:29:55.835 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.EchoPadActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=17790819000000, downTime=17790819000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=11:29:55.834
+12-19 11:29:55.836 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.EchoPadActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=17790820000000, downTime=17790820000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=11:29:55.835
+12-19 11:29:55.865 17864 17864 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 11:29:55.865 17864 17864 D VRI[MainActivity]: vri.Setup new sync id=4 syncSeqId=0
+12-19 11:29:55.872 17864 17864 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 11:29:55.873 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 11:29:55.913 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 11:29:55.913 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:29:55.913 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:29:56.620 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:30:01.247 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2072
+12-19 11:30:01.263 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2074
+12-19 11:30:01.264 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2075
+12-19 11:30:01.264 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2076
+12-19 11:30:01.264 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2077
+12-19 11:30:01.264 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2078
+12-19 11:30:01.278 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2080
+12-19 11:30:01.278 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2081
+12-19 11:30:01.278 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2082
+12-19 11:30:01.298 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2085
+12-19 11:30:01.298 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2086
+12-19 11:30:01.298 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2087
+12-19 11:30:01.298 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2088
+12-19 11:30:01.298 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:30:01.298 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:30:01.524 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2095
+12-19 11:30:01.541 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2097
+12-19 11:30:01.541 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2098
+12-19 11:30:01.541 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2099
+12-19 11:30:01.558 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2101
+12-19 11:30:01.558 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2102
+12-19 11:30:01.558 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2103
+12-19 11:30:01.558 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2104
+12-19 11:30:01.574 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2107
+12-19 11:30:01.574 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2108
+12-19 11:30:01.574 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2109
+12-19 11:30:01.574 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2110
+12-19 11:30:01.590 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2112
+12-19 11:30:01.756 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2118
+12-19 11:30:01.805 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2122
+12-19 11:30:01.822 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2124
+12-19 11:30:01.822 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2125
+12-19 11:30:01.822 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2126
+12-19 11:30:01.838 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2128
+12-19 11:30:01.839 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2129
+12-19 11:30:01.855 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2131
+12-19 11:30:01.855 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2132
+12-19 11:30:01.871 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2136
+12-19 11:30:01.872 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2137
+12-19 11:30:01.872 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2138
+12-19 11:30:01.872 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2139
+12-19 11:30:01.872 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2140
+12-19 11:30:01.889 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2142
+12-19 11:30:01.889 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2143
+12-19 11:30:01.889 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2144
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2146
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2147
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2148
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2149
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2150
+12-19 11:30:01.905 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2151
+12-19 11:30:01.921 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2154
+12-19 11:30:01.921 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2155
+12-19 11:30:01.921 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2156
+12-19 11:30:01.947 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2158
+12-19 11:30:01.947 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2159
+12-19 11:30:01.947 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2160
+12-19 11:30:01.947 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2161
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2163
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2164
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2165
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2166
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2167
+12-19 11:30:01.954 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2168
+12-19 11:30:01.971 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2171
+12-19 11:30:01.987 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2173
+12-19 11:30:01.987 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2174
+12-19 11:30:02.004 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2176
+12-19 11:30:02.020 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2178
+12-19 11:30:02.037 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2180
+12-19 11:30:02.069 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2182
+12-19 11:30:02.070 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2183
+12-19 11:30:02.070 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2184
+12-19 11:30:02.086 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2186
+12-19 11:30:02.086 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2187
+12-19 11:30:02.086 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2188
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2191
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2192
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2193
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2194
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2195
+12-19 11:30:02.109 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2196
+12-19 11:30:02.120 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2198
+12-19 11:30:02.120 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2199
+12-19 11:30:02.136 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2201
+12-19 11:30:02.169 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2204
+12-19 11:30:02.169 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2205
+12-19 11:30:02.169 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2206
+12-19 11:30:02.185 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2208
+12-19 11:30:02.185 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2209
+12-19 11:30:02.185 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2210
+12-19 11:30:02.185 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2211
+12-19 11:30:02.202 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2213
+12-19 11:30:02.202 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2214
+12-19 11:30:02.202 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2215
+12-19 11:30:02.202 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2216
+12-19 11:30:02.218 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2219
+12-19 11:30:02.218 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2220
+12-19 11:30:02.235 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2222
+12-19 11:30:02.235 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2223
+12-19 11:30:02.235 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2224
+12-19 11:30:02.258 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2227
+12-19 11:30:02.268 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2229
+12-19 11:30:02.268 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2230
+12-19 11:30:02.285 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2232
+12-19 11:30:02.285 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2233
+12-19 11:30:02.301 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2235
+12-19 11:30:02.301 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2236
+12-19 11:30:02.301 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2237
+12-19 11:30:02.301 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2238
+12-19 11:30:02.318 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2240
+12-19 11:30:02.318 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2241
+12-19 11:30:02.318 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2242
+12-19 11:30:02.335 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2244
+12-19 11:30:02.384 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2248
+12-19 11:30:02.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2250
+12-19 11:30:02.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2251
+12-19 11:30:02.400 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2252
+12-19 11:30:02.416 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2254
+12-19 11:30:02.417 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2255
+12-19 11:30:02.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2257
+12-19 11:30:02.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2258
+12-19 11:30:02.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2259
+12-19 11:30:02.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2260
+12-19 11:30:02.433 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2261
+12-19 11:30:02.454 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2264
+12-19 11:30:02.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2265
+12-19 11:30:02.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2266
+12-19 11:30:02.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2268
+12-19 11:30:02.466 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2269
+12-19 11:30:02.483 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2272
+12-19 11:30:02.483 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2273
+12-19 11:30:02.483 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2274
+12-19 11:30:02.483 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2275
+12-19 11:30:02.500 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2277
+12-19 11:30:02.500 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2278
+12-19 11:30:02.516 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2280
+12-19 11:30:02.516 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2281
+12-19 11:30:02.565 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2284
+12-19 11:30:02.582 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2286
+12-19 11:30:02.582 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2287
+12-19 11:30:02.582 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2288
+12-19 11:30:02.582 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2289
+12-19 11:30:02.582 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2290
+12-19 11:30:02.598 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2292
+12-19 11:30:02.598 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2293
+12-19 11:30:03.128 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2296
+12-19 11:30:03.128 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2297
+12-19 11:30:03.143 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2299
+12-19 11:30:03.143 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2300
+12-19 11:30:03.160 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2302
+12-19 11:30:03.160 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2303
+12-19 11:30:03.160 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2304
+12-19 11:30:03.177 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2306
+12-19 11:30:03.177 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2307
+12-19 11:30:03.177 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2308
+12-19 11:30:03.177 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2309
+12-19 11:30:03.193 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2311
+12-19 11:30:03.193 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2312
+12-19 11:30:03.193 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2313
+12-19 11:30:03.193 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2314
+12-19 11:30:03.210 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2317
+12-19 11:30:03.210 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2318
+12-19 11:30:03.210 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2319
+12-19 11:30:03.226 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2321
+12-19 11:30:03.424 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2323
+12-19 11:30:03.459 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2326
+12-19 11:30:03.474 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2328
+12-19 11:30:03.474 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2329
+12-19 11:30:03.493 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2332
+12-19 11:30:03.493 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2333
+12-19 11:30:03.493 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2334
+12-19 11:30:03.507 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2337
+12-19 11:30:03.507 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2338
+12-19 11:30:03.507 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:30:03.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2340
+12-19 11:30:03.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2341
+12-19 11:30:03.523 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2342
+12-19 11:30:03.540 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2346
+12-19 11:30:03.540 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2347
+12-19 11:30:03.540 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2348
+12-19 11:30:03.540 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2349
+12-19 11:30:03.557 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2351
+12-19 11:30:03.557 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2352
+12-19 11:30:03.557 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2353
+12-19 11:30:03.574 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2355
+12-19 11:30:06.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2362
+12-19 11:30:06.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2363
+12-19 11:30:06.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2364
+12-19 11:30:06.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2365
+12-19 11:30:06.761 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2366
+12-19 11:30:06.778 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2368
+12-19 11:30:06.778 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2369
+12-19 11:30:06.778 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2370
+12-19 11:30:06.778 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2371
+12-19 11:30:06.778 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2372
+12-19 11:30:06.794 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2375
+12-19 11:30:06.794 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2376
+12-19 11:30:06.794 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2377
+12-19 11:30:06.860 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2380
+12-19 11:30:06.860 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2381
+12-19 11:30:06.877 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2383
+12-19 11:30:06.910 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2386
+12-19 11:30:06.910 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2387
+12-19 11:30:06.927 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2389
+12-19 11:30:06.927 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2390
+12-19 11:30:06.927 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2391
+12-19 11:30:06.927 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2392
+12-19 11:30:07.324 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2395
+12-19 11:30:07.324 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2396
+12-19 11:30:07.324 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2397
+12-19 11:30:07.324 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2398
+12-19 11:30:07.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2400
+12-19 11:30:07.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2401
+12-19 11:30:07.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2402
+12-19 11:30:07.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2403
+12-19 11:30:07.340 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2404
+12-19 11:30:07.356 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2407
+12-19 11:30:07.357 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2408
+12-19 11:30:07.389 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2410
+12-19 11:30:07.389 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2411
+12-19 11:30:07.406 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2413
+12-19 11:30:07.423 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2415
+12-19 11:30:07.472 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2418
+12-19 11:30:07.489 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2420
+12-19 11:30:07.489 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2421
+12-19 11:30:07.852 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2424
+12-19 11:30:07.853 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2425
+12-19 11:30:07.853 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2426
+12-19 11:30:07.868 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2428
+12-19 11:30:07.868 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2429
+12-19 11:30:07.868 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2430
+12-19 11:30:07.887 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2433
+12-19 11:30:07.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2436
+12-19 11:30:07.918 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2437
+12-19 11:30:07.951 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2440
+12-19 11:30:07.986 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2442
+12-19 11:30:08.033 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2446
+12-19 11:30:08.033 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2447
+12-19 11:30:08.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2449
+12-19 11:30:08.050 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2450
+12-19 11:30:08.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2452
+12-19 11:30:08.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2453
+12-19 11:30:08.067 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2454
+12-19 11:30:08.083 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2457
+12-19 11:30:08.099 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2459
+12-19 11:30:08.099 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2460
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2462
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2463
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2464
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2465
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2466
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2467
+12-19 11:30:08.116 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2468
+12-19 11:30:08.968 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2478
+12-19 11:30:08.968 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2479
+12-19 11:30:08.968 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2480
+12-19 11:30:08.968 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2481
+12-19 11:30:08.975 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2483
+12-19 11:30:08.976 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2484
+12-19 11:30:08.976 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2485
+12-19 11:30:08.976 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2486
+12-19 11:30:09.000 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:30:09.002 17864 17864 D InsetsController: show(ime(), fromIme=false)
+12-19 11:30:09.002 17864 17864 D InputMethodManager: showSoftInput() view=m0.u{b7753d0 VFED..... .F....ID 0,0-1080,2320 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-19 11:30:09.013 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2489
+12-19 11:30:09.013 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2490
+12-19 11:30:09.022 17864 17864 D InputMethodManager: showSoftInput() view=m0.u{b7753d0 VFED..... .F...... 0,0-1080,2320 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-19 11:30:09.118 17864 17864 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-19 11:30:09.118 17864 17864 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-19 11:30:09.175 17864 17864 D InsetsController: show(ime(), fromIme=true)
+12-19 11:30:09.192 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2492
+12-19 11:30:09.192 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2493
+12-19 11:30:09.208 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2495
+12-19 11:30:09.223 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2497
+12-19 11:30:09.239 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2499
+12-19 11:30:09.239 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2500
+12-19 11:30:09.256 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2502
+12-19 11:30:09.273 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2504
+12-19 11:30:09.273 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2505
+12-19 11:30:09.306 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2509
+12-19 11:30:09.306 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2510
+12-19 11:30:09.323 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2512
+12-19 11:30:09.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2516
+12-19 11:30:09.347 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2517
+12-19 11:30:09.438 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2524
+12-19 11:30:09.438 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2525
+12-19 11:30:09.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2528
+12-19 11:30:09.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2529
+12-19 11:30:09.455 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2530
+12-19 11:30:09.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2532
+12-19 11:30:09.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2533
+12-19 11:30:09.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2534
+12-19 11:30:09.479 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 2535
+12-19 11:30:11.025 17864 17864 D GamepadDetector: InputManager pads=[uinput-fpc, GameSir-X5 Lite]
+12-19 11:30:11.072 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:30:13.127 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 11:30:13.682 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=305, metaState=0, flags=0x8, repeatCount=0, eventTime=17808662000000, downTime=17808662000000, deviceId=16, source=0x501, displayId=-1 }, phoneEventTime=11:30:13.677
+12-19 11:30:13.774 17864 17864 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=305, metaState=0, flags=0x8, repeatCount=0, eventTime=17808754000000, downTime=17808662000000, deviceId=16, source=0x501, displayId=-1 }, phoneEventTime=11:30:13.769
+12-19 11:30:13.818 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 11:30:15.329 17864 17864 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 11:30:15.329 17864 17864 D VRI[MainActivity]: vri.Setup new sync id=5 syncSeqId=0
+12-19 11:30:15.338 17864 17960 D AppScoutStateMachine: 17864-ScoutStateMachinecreated
+12-19 11:30:15.350 17864 17864 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 11:30:15.371 17864 17864 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 11:30:15.371 17864 17864 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 11:30:15.371 17864 17864 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 11:30:17.206 17864 18578 I gpm-diag: GrabController.doSync needGrab=false adapter=SHIZUKU grabSupported=true currentState=ACTIVE exclusiveFlag=true device=GameSir-X5 Lite Consumer Control (/dev/input/event12)
+12-19 11:30:17.215 17864 17864 I MappingSession: 监听已停止
+12-19 11:30:17.243 17864 17864 I MappingFgService: 前台服务已销毁（不主动停止监听 —— 会话生命周期归调用方管，规格一.4）
+12-19 11:30:17.263 17864 18578 I ShizukuAdapter: ungrabDevice 已发出
+12-19 11:30:17.263 17864 18578 I GrabController: 已解除独占
+12-19 11:30:17.263 17864 18578 I GrabController: 无需独占（策略没有可拦截的键），保持只读捕获
+12-19 11:30:18.331 17864 17874 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+================ END ================

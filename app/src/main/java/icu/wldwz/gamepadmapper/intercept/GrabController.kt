@@ -193,7 +193,7 @@ class GrabController(
         Log.i(
             DIAG_TAG,
             "GrabController 设备枚举：扫描到 ${devices.size} 个 " +
-                "[${devices.joinToString("; ") { "${it.name}@${it.path}" }.take(600)}] " +
+                "[${devices.joinToString("; ") { "${it.name}@${it.path}${if (it.hasGamepadButtons) "[gp]" else ""}" }.take(600)}] " +
                 "→ pick=${device?.displayName ?: "null"}",
         )
         if (device == null) {

@@ -25,8 +25,17 @@ import java.util.Locale
 object LogExporter {
 
     private const val TAG = "LogExporter"
-    private const val LOGCAT_TAIL_LINES = 1500
+    private const val LOGCAT_TAIL_LINES = 3000
     private const val MAX_LOGCAT_CHARS = 400_000
+
+    /**
+     * 噪音行特征（MIUI 刷屏）：`InputEventSender: Received 'finished' signal for unknown seq number`。
+     *
+     * K40 实测 1500 行导出窗口里有 1289 行是它，把 `gpm-diag` 的设备枚举行全挤出去了 ——
+     * 导出时必须过滤掉，否则诊断日志永远看不到关键线索。
+     */
+    private const val NOISE_INPUT_EVENT_SENDER =
+        "InputEventSender: Received 'finished' signal for unknown seq number"
 
     data class Result(
         val ok: Boolean,
@@ -97,14 +106,23 @@ object LogExporter {
     }
 
     /**
+     * 纯函数：过滤 logcat 的空行与刷屏噪音行（见 [NOISE_INPUT_EVENT_SENDER]）。
+     *
+     * 只丢这一种已知噪音，其余行（含其它 InputEventSender 日志）原样保留 ——
+     * 宁可多留，不能误删诊断线索。
+     */
+    internal fun filterLogcat(lines: List<String>): List<String> =
+        lines.filter { it.isNotBlank() && !it.contains(NOISE_INPUT_EVENT_SENDER) }
+
+    /**
      * 读取本进程可读的 logcat。失败返回空列表（不抛出）。
-     * 用 `-t` 限制行数，避免文件过大。
+     * 用 `-t` 限制行数，避免文件过大；读回后先过滤刷屏噪音行。
      */
     private fun readLogcat(): List<String> = try {
         val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "threadtime", "-t", LOGCAT_TAIL_LINES.toString()))
         val text = p.inputStream.bufferedReader().use { it.readText() }
         runCatching { p.waitFor() }
-        val lines = text.lines().filter { it.isNotBlank() }
+        val lines = filterLogcat(text.lines())
         // 字符上限保护（极长日志时保留后半段——末尾的日志最新）
         var total = 0
         val kept = ArrayDeque<String>()

@@ -2,6 +2,7 @@ package icu.wldwz.gamepadmapper.diag
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -76,5 +77,35 @@ class LogExporterTest {
         assertTrue(File(a.path).exists())
         assertTrue(File(b.path).exists())
         assertFalse(a.path == b.path)
+    }
+
+    @Test
+    fun `filterLogcat drops InputEventSender finished-signal noise and blank lines`() {
+        val lines = listOf(
+            "12-19 11:29:38.068 17864 17864 D MIUIInput: [KeyEvent] KeyEvent { keyCode=KEYCODE_BACK }",
+            "12-19 11:30:17.206 17864 17865 I gpm-diag: scan: `dumpsys input` 返回 22844 字符，解析出 3 个设备，采用",
+            "12-19 11:30:17.100 17864 17864 W InputEventSender: Received 'finished' signal for unknown seq number = 810",
+            "",
+            "   ",
+            "12-19 11:30:17.300 17864 17865 I GrabController: 已解除独占",
+        )
+        val kept = LogExporter.filterLogcat(lines)
+        assertEquals("噪音行与空行都应被丢掉", 3, kept.size)
+        assertTrue("噪音行必须消失", kept.none { it.contains("InputEventSender") })
+        assertTrue("gpm-diag 诊断行必须保留", kept.any { it.contains("gpm-diag") })
+        assertTrue("业务日志必须保留", kept.any { it.contains("已解除独占") })
+        assertTrue("MIUIInput 行必须保留", kept.any { it.contains("MIUIInput") })
+    }
+
+    @Test
+    fun `filterLogcat keeps other InputEventSender lines`() {
+        // 只丢已知的 finished-signal 刷屏行，别的 InputEventSender 日志不能误删
+        val other = "12-19 11:30:17.100 17864 17864 W InputEventSender: something else"
+        assertEquals(listOf(other), LogExporter.filterLogcat(listOf(other)))
+    }
+
+    @Test
+    fun `filterLogcat handles empty input`() {
+        assertEquals(emptyList<String>(), LogExporter.filterLogcat(emptyList()))
     }
 }

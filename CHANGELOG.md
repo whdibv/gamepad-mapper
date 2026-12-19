@@ -105,6 +105,16 @@
 
 ### Fixed
 
+- **K40（0.1.1）B 键仍退回桌面：独占抢错成手柄的 Consumer Control 附属节点**：`GameSir-X5 Lite` 在 K40 上
+  拆成多个 evdev 节点，`GameSir-X5 Lite Consumer Control`（`/dev/input/event12`，只有 KEY_* 位图、不产生手柄按键）
+  排在前面且名字同样命中 "gamesir"/"x5"，旧 `pick()` 名字优先就选中了它，真手柄节点照常给系统送键，
+  B 键仍被翻译成 KEYCODE_BACK。修法：`EXCLUDE_HINTS` 增加 `consumer control`；`pick()` 改为
+  **位图优先、名字兜底**（位图+名字 > 只有位图 > 只有名字）。
+- **导出日志被 `InputEventSender` 刷屏挤掉关键行**：K40 上 1500 行导出窗口里 1289 行是
+  `InputEventSender: Received 'finished' signal for unknown seq number`，把 `gpm-diag` 的 scan / 设备枚举行
+  全挤出窗口。`LogExporter.filterLogcat` 过滤该噪音行（纯函数，有单测），`logcat -t` 1500 → 3000；
+  `GrabController` 设备枚举日志给每个设备标 `[gp]`（有手柄按键位图）。
+- **版本号**：`versionCode` 2 → 3，`versionName` 0.1.1 → 0.1.2。
 - **K40（Android 13 / MIUI）B 键触发系统返回、拦截完全失效**：`EvdevDeviceScanner.scan()` 在 `getevent -pl`
   之外新增第二路 `dumpsys input` 解析（`parseDumpsysInput`：从 `Event Hub State` 的 `Devices:` 段取
   `Path:` 与 `Classes:`，`Classes` 含 GAMEPAD/JOYSTICK 或 `Input Reader State` 的 `Sources` 位

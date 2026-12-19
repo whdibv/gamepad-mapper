@@ -167,7 +167,9 @@ class EvdevDeviceScannerTest {
     }
 
     @Test
-    fun `pick prefers name match over bitmap match`() {
+    fun `pick prefers bitmap match over name only match`() {
+        // 新语义（位图优先、名字兜底）：有位图的手柄节点胜过只有名字匹配的节点。
+        // 旧逻辑「名字优先」会把只有名字的附属节点（如 Consumer Control）先抢走。
         val text = """
             N: Name="Generic Buttons"
             H: Handlers=event1 
@@ -177,8 +179,85 @@ class EvdevDeviceScannerTest {
             H: Handlers=event9 
             B: KEY=0
         """.trimIndent()
+        val devices = EvdevDeviceScanner.parse(text)
+        assertFalse("名字节点没有手柄位图", devices.first { it.name == "GameSir X5 Lite" }.hasGamepadButtons)
+        assertTrue("Generic Buttons 有 BTN_SOUTH 位图", devices.first { it.name == "Generic Buttons" }.hasGamepadButtons)
+
+        val picked = EvdevDeviceScanner { null }.pick(devices)
+        assertEquals("有位图的手柄节点必须胜过只有名字匹配的节点", "Generic Buttons", picked!!.name)
+        assertEquals("/dev/input/event1", picked.path)
+    }
+
+    @Test
+    fun `pick prefers bitmap plus name over everything else`() {
+        val text = """
+            N: Name="Generic Buttons"
+            H: Handlers=event1 
+            B: KEY=f00000000 0 0 200000000 7fff0000000103ff 0 0 0 0
+
+            N: Name="GameSir X5 Lite"
+            H: Handlers=event9 
+            B: KEY=f00000000 0 0 200000000 7fff0000000103ff 0 0 0 0
+        """.trimIndent()
         val picked = EvdevDeviceScanner { null }.pick(EvdevDeviceScanner.parse(text))
-        assertEquals("GameSir X5 Lite", picked!!.name)
+        assertEquals("位图 + 名字双命中的节点优先", "GameSir X5 Lite", picked!!.name)
+    }
+
+    @Test
+    fun `pick skips GameSir consumer control node and selects the real gamepad node`() {
+        // K40 实测形态：手柄拆成两个 evdev 节点，Consumer Control 排在前面且名字同样命中
+        // "gamesir"/"x5"，但它没有 BTN_SOUTH 位图；真节点排在后面、有位图。
+        val text = """
+            N: Name="GameSir-X5 Lite Consumer Control"
+            H: Handlers=event12 
+            B: KEY=0
+
+            N: Name="GameSir-X5 Lite"
+            H: Handlers=event16 
+            B: KEY=f00000000 0 0 200000000 7fff0000000103ff 0 0 0 0
+        """.trimIndent()
+        val devices = EvdevDeviceScanner.parse(text)
+        assertEquals(2, devices.size)
+
+        val consumer = devices.first { it.name == "GameSir-X5 Lite Consumer Control" }
+        assertTrue("Consumer Control 名字同样命中手柄关键词", EvdevDeviceScanner.nameLooksLikeGamepad(consumer.name))
+        assertFalse("Consumer Control 没有手柄按键位图", consumer.hasGamepadButtons)
+        assertTrue("必须按排除名单直接跳过 Consumer Control", EvdevDeviceScanner.isExcluded(consumer.name))
+
+        val real = devices.first { it.name == "GameSir-X5 Lite" }
+        assertTrue("真手柄节点有 BTN_SOUTH 位图", real.hasGamepadButtons)
+        assertFalse(EvdevDeviceScanner.isExcluded(real.name))
+
+        val picked = EvdevDeviceScanner { null }.pick(devices)
+        assertEquals("GameSir-X5 Lite", picked!!.name)
+        assertEquals("/dev/input/event16", picked.path)
+    }
+
+    @Test
+    fun `pick from dumpsys input skips consumer control node`() {
+        // dumpsys input 形态的同场景：Consumer Control 只有 KEYBOARD 类、Sources 0x101，排在前
+        val text = """
+            Event Hub State:
+              Devices:
+                12: GameSir-X5 Lite Consumer Control
+                  Classes: KEYBOARD
+                  Path: /dev/input/event12
+                16: GameSir-X5 Lite
+                  Classes: KEYBOARD | GAMEPAD | JOYSTICK
+                  Path: /dev/input/event16
+            Input Reader State (Nums of device: 2):
+              Device 12: GameSir-X5 Lite Consumer Control
+                Sources: 0x00000101
+              Device 16: GameSir-X5 Lite
+                Sources: 0x01002713
+        """.trimIndent()
+        val devices = EvdevDeviceScanner.parseDumpsysInput(text)
+        assertEquals(2, devices.size)
+        assertFalse(devices.first { it.name == "GameSir-X5 Lite Consumer Control" }.hasGamepadButtons)
+        assertTrue(devices.first { it.name == "GameSir-X5 Lite" }.hasGamepadButtons)
+
+        val picked = EvdevDeviceScanner { null }.pick(devices)
+        assertEquals("/dev/input/event16", picked!!.path)
     }
 
     @Test
