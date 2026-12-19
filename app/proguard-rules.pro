@@ -1,0 +1,26 @@
+# gamepad-mapper R8/ProGuard 规则（release 正式版）
+
+# --- kotlinx.serialization：@Serializable 数据类与生成的 serializer ---
+-keepattributes *Annotation*, InnerClasses, EnclosingMethod, Signature, Exceptions
+-keepclassmembers class **$$serializer { *; }
+-keepclasseswithmembers class ** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep @kotlinx.serialization.Serializable class ** { *; }
+-dontnote kotlinx.serialization.**
+
+# --- AIDL：Shizuku UserService 跨进程接口（IInputInjector / 嵌套 IEventCallback）---
+-keep class icu.wldwz.gamepadmapper.permission.IInputInjector { *; }
+-keep class icu.wldwz.gamepadmapper.permission.IInputInjector$* { *; }
+
+# --- Root 常驻注入进程入口：app_process 以类名反射加载并调用 main ---
+-keep class icu.wldwz.gamepadmapper.permission.RootInjectorMain {
+    public static void main(java.lang.String[]);
+    *;
+}
+-keep class icu.wldwz.gamepadmapper.permission.InputInjectorService { *; }
+
+# --- 组件（Manifest 引用）靠名称由系统拉起 ---
+-keep class icu.wldwz.gamepadmapper.ui.** { *; }
+-keep class icu.wldwz.gamepadmapper.service.** { *; }
+-keep class icu.wldwz.gamepadmapper.permission.GamepadAccessibilityService { *; }
