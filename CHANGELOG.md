@@ -105,6 +105,16 @@
 
 ### Fixed
 
+- **0.1.5 装了十字键仍无响应：Shizuku daemon UserService 跨升级复用旧进程（0.1.6）**：`InputInjectorService`
+  跑在 Shizuku 的 daemon UserService 进程（`:gpm`）里，生命周期长于 App 进程，升级安装不会杀掉它；
+  0.1.5 改了 `pumpLoop`（十字键 HAT 轴翻译）但 `Shizuku.UserServiceArgs.version()` 仍是常量 2，
+  Shizuku 按 version 复用了 0.1.4 的旧进程 → 旧代码只转发 `EV_KEY`，十字键 `EV_ABS` HAT 轴照样被丢
+  （K40 两份日志没有任何 544–547 合成 DPAD 键）。修法：version 改绑 `BuildConfig.VERSION_CODE`
+  （Shizuku 官方 javadoc：「Use a different version code after upgrade can tell the server to recreate
+  the user service」；Shizuku-API issue #89），项目约定每次出包 versionCode +1，所以每次发版都会让
+  Shizuku 重建 UserService，以后再改 UserService 实现也不会跑旧代码。`bindService()` 补一行诊断日志
+  （tag / version），`ShizukuAdapterArgsTest` 的 version 断言改为 `BuildConfig.VERSION_CODE`。
+- **版本号**：`versionCode` 6 → 7，`versionName` 0.1.5 → 0.1.6。
 - **独占期间十字键无响应（0.1.5）**：K40 实测 GameSir-X5 Lite 的十字键走 `EV_ABS` 的
   `ABS_HAT0X(0x10)` / `ABS_HAT0Y(0x11)`（不是 `BTN_DPAD_*` 按键），而独占读循环只转发 `EV_KEY`，
   `EV_ABS` 全被丢弃 → 日志里既没有 0x220–0x223 也没有「未映射」行。修法：新增纯 Kotlin

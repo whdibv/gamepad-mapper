@@ -3,8 +3,10 @@ package icu.wldwz.gamepadmapper.permission
 import android.content.Context
 import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
+import icu.wldwz.gamepadmapper.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,6 +24,9 @@ import rikka.shizuku.Shizuku
  * 2. 真实走一遍 `forAdd()` 不再 NPE 且 Bundle 里带进程名；
  * 3. 每次调用生成的 args（bind 与 unbind 各拿一份）tag / 后缀一致 ——
  *    Shizuku 以 tag 作为连接缓存键，两处必须同参。
+ * 4. **version 必须随发版变化**（绑 [BuildConfig.VERSION_CODE]）：daemon UserService 进程
+ *    生命周期长于 App，升级安装不会杀掉它；version 不变 Shizuku 就复用旧进程跑旧代码
+ *    （0.1.5 的十字键 HAT 翻译因此没生效，K40 实测；Shizuku-API issue #89）。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -45,7 +50,15 @@ class ShizukuAdapterArgsTest {
             val bundle = forAdd.invoke(args) as? Bundle
             assertNotNull("forAdd() 必须返回 Bundle", bundle)
             assertEquals("gpm", bundle!!.getString("shizuku:user-service-arg-process-name"))
-            assertEquals(2, bundle.getInt("shizuku:user-service-arg-version-code"))
+            assertEquals(
+                "version 必须随发版变化（绑 BuildConfig.VERSION_CODE），否则 Shizuku 复用旧 UserService 跑旧代码",
+                BuildConfig.VERSION_CODE,
+                bundle.getInt("shizuku:user-service-arg-version-code"),
+            )
+            assertTrue(
+                "version 必须是正数（Shizuku 以 version 变化判定需要重建 UserService）",
+                bundle.getInt("shizuku:user-service-arg-version-code") > 0,
+            )
 
             // 3) bind / unbind 各自调一次 userServiceArgs()：tag 与后缀必须一致
             val unbindArgs = invokeUserServiceArgs(adapter)

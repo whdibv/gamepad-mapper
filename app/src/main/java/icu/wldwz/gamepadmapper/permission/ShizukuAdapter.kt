@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.IBinder
 import android.util.Log
 import android.view.KeyEvent
+import icu.wldwz.gamepadmapper.BuildConfig
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -131,9 +132,20 @@ class ShizukuAdapter(
     /**
      * UserService 参数。
      *
-     * **`.version(2)` 是必须的**：T3 给 [IInputInjector] 加了 `grabDevice`/`ungrabDevice`，
-     * 若版本号不变，Shizuku 可能复用已在跑的旧 UserService 进程，调用新方法会抛
-     * `TransactionException` —— 现象非常像「Shizuku 坏了」，极难定位（风险 R7）。
+     * **`.version(BuildConfig.VERSION_CODE)` 是必须的**：本 UserService 是 `daemon(true)`，
+     * 进程（`:gpm`）生命周期长于 App 进程 —— 升级安装 App **不会**杀掉它。Shizuku 官方 javadoc
+     * 对 `version()` 的语义是「Use a different version code after upgrade can tell the server to
+     * recreate the user service」；version 不变就复用旧进程（Shizuku-API issue #89：「更新了
+     * Service 文件，但运行起来还是执行之前的代码逻辑」）。
+     *
+     * 这个坑踩过两次：T3 给 [IInputInjector] 加 `grabDevice`/`ungrabDevice` 时版本号不变，
+     * 调新方法抛 `TransactionException`（风险 R7）；0.1.5 改 [InputInjectorService] 的
+     * `pumpLoop`（十字键 HAT 轴翻译）时仍用常量 2，Shizuku 复用 0.1.4 的旧 `:gpm` 进程，
+     * 旧 `pumpLoop` 继续只转发 `EV_KEY`，十字键照样被丢（K40 两份日志没有任何 544–547）。
+     *
+     * 现在绑 [BuildConfig.VERSION_CODE]：项目约定每次出包 versionCode +1，所以**每次发版都会让
+     * Shizuku 重建 UserService**，以后再改 UserService 实现也不会跑旧代码。
+     *
      * **`.processNameSuffix(...)` 也是必须的**：Shizuku 13.x 里 `daemon(true)` 的
      * UserService 若缺它，`UserServiceArgs.forAdd()` 直接 NPE（`process name suffix must not be null`），
      * 表现为授权成功但 bindUserService 永远失败、SHIZUKU 档位是空的。
@@ -146,7 +158,7 @@ class ShizukuAdapter(
         )
             .daemon(true)
             .tag("gpm-injector")
-            .version(USER_SERVICE_VERSION)
+            .version(BuildConfig.VERSION_CODE)
             .processNameSuffix(PROCESS_NAME_SUFFIX)
 
     private fun bindService(timeoutMs: Long = 3000): Boolean {
@@ -154,6 +166,7 @@ class ShizukuAdapter(
         val wait = CountDownLatch(1)
         latch = wait
         return try {
+            Log.i(tag, "bindUserService：tag=gpm-injector version=${BuildConfig.VERSION_CODE}")
             Shizuku.bindUserService(userServiceArgs(), connection)
             wait.await(timeoutMs, TimeUnit.MILLISECONDS) && injector != null
         } catch (t: Throwable) {
@@ -321,8 +334,8 @@ class ShizukuAdapter(
         /** 诊断日志 tag（独立于业务 tag，导出日志时一眼能看到 grab 结果）。 */
         private const val DIAG_TAG = "gpm-diag"
 
-        /** 与 IInputInjector.aidl 的方法集同步递增（T3 = 2）。 */
-        private const val USER_SERVICE_VERSION = 2
+        // UserService version 已改绑 BuildConfig.VERSION_CODE（见 userServiceArgs 的 KDoc）：
+        // 常量版本号会让 Shizuku 跨升级复用旧 daemon 进程，跑的还是旧代码。
 
         /** Shizuku 13.x 要求 daemon UserService 必须带进程名后缀（见 [userServiceArgs]）。 */
         private const val PROCESS_NAME_SUFFIX = "gpm"
