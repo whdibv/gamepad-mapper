@@ -233,3 +233,20 @@ getevent(root) / UserService(shizuku)
 ## License
 
 Apache-2.0
+
+
+## GitHub Actions 正式版打包
+
+`.github/workflows/release.yml` 可在 Actions 页手动触发（或推送 `v*` tag 自动触发）：
+JDK 17 + Android SDK → 恢复签名 keystore → `:app:assembleRelease` → 验签 → 上传 Release 资产。
+
+**首次使用需在仓库 Settings → Secrets and variables → Actions 配 4 个 Secret**（keystore 不进代码库）：
+
+| Secret | 内容 |
+|---|---|
+| `GPM_KEYSTORE_BASE64` | `keystore/gpm-release.jks` 的 base64（`base64 -w0 keystore/gpm-release.jks`） |
+| `GPM_STORE_PASSWORD` | keystore 密码 |
+| `GPM_KEY_ALIAS` | 签名别名（`gpm`） |
+| `GPM_KEY_PASSWORD` | key 密码 |
+
+本地签名的 keystore 与 `keystore.properties` 已在 `.gitignore` 中，**后续升级必须复用同一 keystore**，否则用户无法覆盖安装。
