@@ -1,0 +1,272 @@
+================ GAMEPAD MAPPER 诊断日志 ================
+时间        : 2026-12-19 16:03:31
+应用版本    : 0.1.6 (7, release)
+设备信息    : Xiaomi M2012K11AC, Android 13 (SDK 33)
+------ 运行状态 ------
+tier         : SHIZUKU
+shizukuState : READY
+session      : running=false paused=false profile=null bindings=0
+intercept    : state=IDLE device=null reason=null keyCount=4
+counters     : events=54 passedThrough=48 swallowed=6 skipped=0
+passGuard    : echo=0 rateLimited=0 stuckRepaired=0
+crossfire    : state=IDLE config=CrossfireConfig(role=SENDER, transport=UDP, peerHost=127.0.0.1, peerPort=19528, localPort=0, listen=false, deviceName=Android, pairingCode=, heartbeatIntervalMs=1000, heartbeatTimeoutCount=3, handshakeTimeoutMs=3000, connectTimeoutMs=3000, reconnectBaseDelayMs=300, reconnectMaxDelayMs=3000, reconnectMaxAttempts=5, maxPayloadBytes=4096)
+settings     : AppSettings(showOverlay=false, overlayCorner=top_left, permissionOnboardingDone=true)
+------ 输入设备（/proc/bus/input/devices）------
+（读取失败或被系统限制）
+------ 应用日志（logcat，最近 255 行）------
+--------- beginning of main
+12-19 16:02:31.841 25710 25710 E z.gamepadmapper: Not starting debugger since process cannot load the jdwp agent.
+12-19 16:02:31.847 25710 25710 W System.err: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-19 16:02:31.847 25710 25710 W System.err: 	at libcore.io.Linux.open(Native Method)
+12-19 16:02:31.847 25710 25710 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 16:02:31.847 25710 25710 W System.err: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-19 16:02:31.847 25710 25710 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 16:02:31.847 25710 25710 W System.err: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8381)
+12-19 16:02:31.847 25710 25710 W System.err: 	at android.system.Os.open(Os.java:494)
+12-19 16:02:31.847 25710 25710 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.monitorVersionControl(PerfDebugMonitorImpl.java:206)
+12-19 16:02:31.847 25710 25710 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.prepareMonitor(PerfDebugMonitorImpl.java:187)
+12-19 16:02:31.847 25710 25710 W System.err: 	at android.app.ActivityThread.main(ActivityThread.java:8468)
+12-19 16:02:31.847 25710 25710 W System.err: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 16:02:31.847 25710 25710 W System.err: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:561)
+12-19 16:02:31.847 25710 25710 W System.err: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:954)
+12-19 16:02:31.848 25710 25710 I MessageMonitor: Load libmiui_runtime
+12-19 16:02:31.866 25710 25710 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10266; state: ENABLED
+12-19 16:02:31.882 25710 25710 W ziparchive: Unable to open '/data/app/~~XL5BCHG2ghGZQqAFGpJa2w==/icu.wldwz.gamepadmapper-NlA3S1PzKFX5m9Mxf-Is1A==/base.dm': No such file or directory
+12-19 16:02:31.882 25710 25710 W ziparchive: Unable to open '/data/app/~~XL5BCHG2ghGZQqAFGpJa2w==/icu.wldwz.gamepadmapper-NlA3S1PzKFX5m9Mxf-Is1A==/base.dm': No such file or directory
+12-19 16:02:31.893 25710 25737 D AppScoutStateMachine: 25710-ScoutStateMachinecreated
+12-19 16:02:31.926 25710 25710 I Perf    : Connecting to perf service.
+12-19 16:02:31.933 25710 25710 V GraphicsEnvironment: ANGLE Developer option for 'icu.wldwz.gamepadmapper' set to: 'default'
+12-19 16:02:31.934 25710 25710 V GraphicsEnvironment: ANGLE GameManagerService for icu.wldwz.gamepadmapper: false
+12-19 16:02:31.934 25710 25710 V GraphicsEnvironment: App is not on the allowlist for updatable production driver.
+12-19 16:02:31.941 25710 25710 I ForceDarkHelperStubImpl: initialize for icu.wldwz.gamepadmapper , ForceDarkOrigin
+12-19 16:02:31.944 25710 25710 D z.gamepadmapper: JNI_OnLoad success
+12-19 16:02:31.944 25710 25710 I MiuiForceDarkConfig: setConfig density:2.750000, mainRule:0, secondaryRule:0, tertiaryRule:0
+12-19 16:02:31.946 25710 25710 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 16:02:31.947 25710 25710 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 16:02:32.017 25710 25710 D ShizukuProvider: Initialize Sui: false
+12-19 16:02:32.023 25710 25728 D ShizukuProvider: binder received
+12-19 16:02:32.024 25710 25728 I ShizukuApplication: attachApplication
+12-19 16:02:32.025 25710 25737 D ShizukuProvider: sendBinder is called when already a living binder
+12-19 16:02:32.081 25710 25710 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-19 16:02:32.092 25710 25710 I PermissionManager: detectAsync 触发（重新探测）
+12-19 16:02:32.092 25710 25710 I GpmApp  : 已发起档位探测（异步）
+12-19 16:02:32.100 25710 25750 W RootAdapter: su probe failed
+12-19 16:02:32.100 25710 25750 W RootAdapter: java.io.IOException: Cannot run program "su": error=13, Permission denied
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1050)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:694)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:559)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.p.invoke(Unknown Source:16)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.M.h(Unknown Source:20)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.PermissionManager.detect(Unknown Source:47)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.PermissionManager.detectAsync$lambda$13(Unknown Source:5)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.PermissionManager.d(Unknown Source:0)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.D.run(Unknown Source:7)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 16:02:32.100 25710 25750 W RootAdapter: Caused by: java.io.IOException: error=13, Permission denied
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.UNIXProcess.forkAndExec(Native Method)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.UNIXProcess.<init>(UNIXProcess.java:133)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.ProcessImpl.start(ProcessImpl.java:141)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1029)
+12-19 16:02:32.100 25710 25750 W RootAdapter: 	... 11 more
+12-19 16:02:32.102 25710 25750 I ShizukuAdapter: bindUserService：tag=gpm-injector version=7
+12-19 16:02:32.110 25710 25710 W libc    : Access denied finding property "ro.vendor.df.effect.conflict"
+12-19 16:02:32.130 25710 25755 D ViewContentFactory: initViewContentFetcherClass
+12-19 16:02:32.130 25710 25755 D ViewContentFactory: getInterceptorPackageInfo
+12-19 16:02:32.130 25710 25755 D ViewContentFactory: getInitialApplication took 0ms
+12-19 16:02:32.130 25710 25755 D ViewContentFactory: packageInfo.packageName: com.miui.catcherpatch
+12-19 16:02:32.134 25710 25755 D ViewContentFactory: initViewContentFetcherClass took 5ms
+12-19 16:02:32.135 25710 25755 I ContentCatcher: ViewContentFetcher : ViewContentFetcher
+12-19 16:02:32.135 25710 25755 D ViewContentFactory: createInterceptor took 5ms
+12-19 16:02:32.139 25710 25755 I ContentCatcher: Interceptor : Catcher list invalid for icu.wldwz.gamepadmapper@icu.wldwz.gamepadmapper.ui.MainActivity@92459890
+12-19 16:02:32.139 25710 25755 I ContentCatcher: Interceptor : Get featureInfo from config image_pick_mode
+12-19 16:02:32.139 25710 25755 I ContentCatcher: Interceptor : Get featureInfo from config pick_mode
+12-19 16:02:32.180 25710 25710 D IS_CTS_MODE: false
+12-19 16:02:32.180 25710 25710 D MULTI_WINDOW_ENABLED: false
+12-19 16:02:32.182 25710 25710 D DecorView[]: getWindowModeFromSystem  windowmode is 1
+12-19 16:02:32.385 25710 25710 D GamepadDetector: InputManager pads=[uinput-fpc]
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: QUALCOMM build                   : db3d445dbc, Ia06b22fa1a
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Build Date                       : 10/04/21
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: OpenGL ES Shader Compiler Version: EV031.32.02.16
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Local Branch                     : 
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Remote Branch                    : 
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Remote Branch                    : 
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Reconstruct Branch               : 
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Build Config                     : S P 10.0.7 AArch64
+12-19 16:02:32.458 25710 25751 I AdrenoGLES-0: Driver Path                      : /vendor/lib64/egl/libGLESv2_adreno.so
+12-19 16:02:32.462 25710 25751 I AdrenoGLES-0: PFP: 0x016dd093, ME: 0x00000000
+12-19 16:02:32.472 25710 25751 W libc    : Access denied finding property "vendor.migl.debug"
+12-19 16:02:32.473 25710 25710 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 16:02:32.473 25710 25710 D VRI[MainActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-19 16:02:32.474 25710 25751 E libEGL  : pre_cache appList: ,,,
+12-19 16:02:32.494 25710 25751 D z.gamepadmapper: MiuiProcessManagerServiceStub setSchedFifo
+12-19 16:02:32.494 25710 25751 I MiuiProcessManagerImpl: setSchedFifo pid:25710, mode:3
+12-19 16:02:32.497 25710 25751 E libboost: fail to open node: No such file or directory
+12-19 16:02:32.501 25710 25751 E libEGL  : pre_cache appList: ,,,
+12-19 16:02:32.599 25710 25751 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 16:02:32.600 25710 25710 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 16:02:32.641 25710 25710 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 16:02:32.641 25710 25710 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 16:02:32.642 25710 25710 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 16:02:32.657 25710 25710 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 16:02:32.898 25710 25710 I ShizukuAdapter: UserService connected: ComponentInfo{icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.permission.InputInjectorService}
+12-19 16:02:32.898 25710 25750 I PermissionManager: tier=SHIZUKU (shizuku=READY su=false a11y=false)
+12-19 16:02:38.180 25710 26010 D ProfileInstaller: Installing profile for icu.wldwz.gamepadmapper
+12-19 16:02:39.990 25710 25739 I z.gamepadmapper: ProcessProfilingInfo new_methods=1344 is saved saved_to_disk=1 resolve_classes_delay=8000
+12-19 16:02:44.427 25710 25710 D GamepadDetector: InputManager pads=[uinput-fpc, GameSir-X5 Lite]
+12-19 16:02:44.429 25710 25710 D GamepadDetector: InputManager pads=[uinput-fpc, GameSir-X5 Lite]
+12-19 16:02:44.470 25710 25720 I z.gamepadmapper: This is non sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 16:02:44.544 25710 25710 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 16:02:45.768 25710 25710 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 16:02:45.768 25710 25710 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 16:02:45.768 25710 25710 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 16:03:00.443 25710 25710 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10266; state: ENABLED
+12-19 16:03:01.258 25710 25710 I MappingSession: 监听已启动，档位=SHIZUKU needGrab=true
+12-19 16:03:01.259 25710 26192 I gpm-diag: GrabController.doSync needGrab=true adapter=SHIZUKU grabSupported=true currentState=IDLE exclusiveFlag=false device=null
+12-19 16:03:01.259 25710 26192 I ShizukuAdapter: registerKeyListener: 请求 startEventCapture（只读捕获）
+12-19 16:03:01.262 25710 26192 I ShizukuAdapter: registerKeyListener: startEventCapture 已返回
+12-19 16:03:01.262 25710 26192 I GrabController: 已挂载按键回调（档位 SHIZUKU）
+12-19 16:03:01.286 25710 25710 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10266; state: ENABLED
+12-19 16:03:01.289 25710 25710 I MappingFgService: 屏幕开关 receiver 已动态注册
+12-19 16:03:01.292 25710 25710 I MappingFgService: 前台服务已创建
+12-19 16:03:01.306 25710 26192 I gpm-diag: scan: `getevent -pl` 返回 5341 字符，解析出 13 个设备，采用
+12-19 16:03:01.306 25710 26192 I gpm-diag: GrabController 设备枚举：扫描到 13 个 [GameSir-X5 Lite Consumer Control@/dev/input/event12; GameSir-X5 Lite@/dev/input/event11[gp]; HUAWEI WATCH FIT 4-80F@/dev/input/event10; HUAWEI WATCH FIT 4-80F Consumer Control@/dev/input/event9; uinput-fpc@/dev/input/event8; kona-mtp-snd-card USB_3_5 Jack@/dev/input/event7; kona-mtp-snd-card Button Jack@/dev/input/event6; kona-mtp-snd-card Headset Jack@/dev/input/event5; qpnp_pon@/dev/input/event1; gpio-keys@/dev/input/event4; xiaomi-touch@/dev/input/event0; aw8697_haptic@/dev/input/event3; fts_ts@/dev/input/event2] → pick=GameSir-X5 Lite (/dev/input/event11)
+12-19 16:03:01.306 25710 26192 I GrabController: 选中设备 GameSir-X5 Lite (/dev/input/event11)（共扫描到 13 个）
+12-19 16:03:01.315 25710 26192 I gpm-diag: ShizukuAdapter.startExclusive path=/dev/input/event11 code=0 result=SUCCESS
+12-19 16:03:01.315 25710 26192 I ShizukuAdapter: 已独占 /dev/input/event11（事件经 AIDL 回调）
+12-19 16:03:01.315 25710 26192 I gpm-diag: GrabController.startExclusive(/dev/input/event11) → SUCCESS
+12-19 16:03:01.315 25710 26192 I GrabController: 独占生效 GameSir-X5 Lite (/dev/input/event11)
+12-19 16:03:04.310 25710 25725 D ShizukuAdapter: captured evCode=545 → KEYCODE_DPAD_DOWN value=1
+12-19 16:03:04.312 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=20 action=0 exclusive=true
+12-19 16:03:04.344 25710 25710 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 16:03:04.344 25710 25710 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 16:03:04.438 25710 25748 D ShizukuAdapter: captured evCode=545 → KEYCODE_DPAD_DOWN value=0
+12-19 16:03:04.438 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=20 action=1 exclusive=true
+12-19 16:03:04.834 25710 25748 D ShizukuAdapter: captured evCode=544 → KEYCODE_DPAD_UP value=1
+12-19 16:03:04.834 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=19 action=0 exclusive=true
+12-19 16:03:04.976 25710 25748 D ShizukuAdapter: captured evCode=544 → KEYCODE_DPAD_UP value=0
+12-19 16:03:04.976 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=19 action=1 exclusive=true
+12-19 16:03:05.385 25710 25748 D ShizukuAdapter: captured evCode=546 → KEYCODE_DPAD_LEFT value=1
+12-19 16:03:05.385 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=21 action=0 exclusive=true
+12-19 16:03:05.505 25710 25748 D ShizukuAdapter: captured evCode=546 → KEYCODE_DPAD_LEFT value=0
+12-19 16:03:05.505 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=21 action=1 exclusive=true
+12-19 16:03:05.762 25710 25748 D ShizukuAdapter: captured evCode=547 → KEYCODE_DPAD_RIGHT value=1
+12-19 16:03:05.762 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=22 action=0 exclusive=true
+12-19 16:03:05.882 25710 25748 D ShizukuAdapter: captured evCode=547 → KEYCODE_DPAD_RIGHT value=0
+12-19 16:03:05.882 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=22 action=1 exclusive=true
+12-19 16:03:09.053 25710 25748 D ShizukuAdapter: captured evCode=311 → KEYCODE_BUTTON_R1 value=1
+12-19 16:03:09.054 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=103 action=0 exclusive=true
+12-19 16:03:09.216 25710 25748 D ShizukuAdapter: captured evCode=311 → KEYCODE_BUTTON_R1 value=0
+12-19 16:03:09.217 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=103 action=1 exclusive=true
+12-19 16:03:09.229 25710 25748 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=1
+12-19 16:03:09.229 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=0 exclusive=true
+12-19 16:03:09.379 25710 25748 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=0
+12-19 16:03:09.380 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=1 exclusive=true
+12-19 16:03:09.548 25710 25748 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=1
+12-19 16:03:09.548 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=0 exclusive=true
+12-19 16:03:09.735 25710 25748 D ShizukuAdapter: captured evCode=313 → KEYCODE_BUTTON_R2 value=1
+12-19 16:03:09.736 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=105 action=0 exclusive=true
+12-19 16:03:09.748 25710 25748 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=0
+12-19 16:03:09.749 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=1 exclusive=true
+12-19 16:03:09.912 25710 25748 D ShizukuAdapter: captured evCode=313 → KEYCODE_BUTTON_R2 value=0
+12-19 16:03:09.913 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=105 action=1 exclusive=true
+12-19 16:03:09.945 25710 25748 D ShizukuAdapter: captured evCode=312 → KEYCODE_BUTTON_L2 value=1
+12-19 16:03:09.946 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=104 action=0 exclusive=true
+12-19 16:03:10.111 25710 25725 D ShizukuAdapter: captured evCode=312 → KEYCODE_BUTTON_L2 value=0
+12-19 16:03:10.112 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=104 action=1 exclusive=true
+12-19 16:03:10.563 25710 25725 D ShizukuAdapter: captured evCode=315 → KEYCODE_BUTTON_START value=1
+12-19 16:03:10.563 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=108 action=0 exclusive=true
+12-19 16:03:10.697 25710 25725 D ShizukuAdapter: captured evCode=315 → KEYCODE_BUTTON_START value=0
+12-19 16:03:10.697 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=108 action=1 exclusive=true
+12-19 16:03:11.797 25710 25748 D ShizukuAdapter: captured evCode=315 → KEYCODE_BUTTON_START value=1
+12-19 16:03:11.797 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=108 action=0 exclusive=true
+12-19 16:03:11.949 25710 25748 D ShizukuAdapter: captured evCode=315 → KEYCODE_BUTTON_START value=0
+12-19 16:03:11.950 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=108 action=1 exclusive=true
+12-19 16:03:12.365 25710 25748 D ShizukuAdapter: captured evCode=314 → KEYCODE_BUTTON_SELECT value=1
+12-19 16:03:12.366 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=109 action=0 exclusive=true
+12-19 16:03:12.519 25710 25748 D ShizukuAdapter: captured evCode=314 → KEYCODE_BUTTON_SELECT value=0
+12-19 16:03:12.520 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=109 action=1 exclusive=true
+12-19 16:03:12.562 25710 25720 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 16:03:12.604 25710 25710 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 16:03:13.635 25710 25748 D AppScoutStateMachine: 25710-ScoutStateMachinecreated
+12-19 16:03:13.659 25710 25710 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 16:03:13.659 25710 25710 D VRI[MainActivity]: vri.Setup new sync id=1 syncSeqId=0
+12-19 16:03:13.672 25710 25710 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 16:03:13.711 25710 25710 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 16:03:13.712 25710 25710 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 16:03:13.712 25710 25710 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 16:03:19.306 25710 25748 D ShizukuAdapter: captured evCode=546 → KEYCODE_DPAD_LEFT value=1
+12-19 16:03:19.307 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=21 action=0 exclusive=true
+12-19 16:03:19.441 25710 25748 D ShizukuAdapter: captured evCode=546 → KEYCODE_DPAD_LEFT value=0
+12-19 16:03:19.442 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=21 action=1 exclusive=true
+12-19 16:03:19.831 25710 25748 D ShizukuAdapter: captured evCode=545 → KEYCODE_DPAD_DOWN value=1
+12-19 16:03:19.833 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=20 action=0 exclusive=true
+12-19 16:03:19.962 25710 25728 D ShizukuAdapter: captured evCode=545 → KEYCODE_DPAD_DOWN value=0
+12-19 16:03:19.963 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=20 action=1 exclusive=true
+12-19 16:03:20.322 25710 25728 D ShizukuAdapter: captured evCode=544 → KEYCODE_DPAD_UP value=1
+12-19 16:03:20.323 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=19 action=0 exclusive=true
+12-19 16:03:20.325 25710 25728 D ShizukuAdapter: captured evCode=547 → KEYCODE_DPAD_RIGHT value=1
+12-19 16:03:20.326 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=22 action=0 exclusive=true
+12-19 16:03:20.358 25710 25728 D ShizukuAdapter: captured evCode=547 → KEYCODE_DPAD_RIGHT value=0
+12-19 16:03:20.358 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=22 action=1 exclusive=true
+12-19 16:03:20.478 25710 25728 D ShizukuAdapter: captured evCode=544 → KEYCODE_DPAD_UP value=0
+12-19 16:03:20.479 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=19 action=1 exclusive=true
+12-19 16:03:20.943 25710 25728 D ShizukuAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=1
+12-19 16:03:20.943 25710 26203 D MappingSession: route=SWALLOWED keyCode=97 action=0 exclusive=true
+12-19 16:03:20.943 25710 26203 D MappingSession: swallowed keyCode=97 action=0
+12-19 16:03:21.098 25710 25728 D ShizukuAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=0
+12-19 16:03:21.098 25710 26203 D MappingSession: route=SWALLOWED keyCode=97 action=1 exclusive=true
+12-19 16:03:21.099 25710 26203 D MappingSession: swallowed keyCode=97 action=1
+12-19 16:03:21.890 25710 25728 D ShizukuAdapter: captured evCode=307 → KEYCODE_BUTTON_Y value=1
+12-19 16:03:21.892 25710 26203 D MappingSession: route=SWALLOWED keyCode=100 action=0 exclusive=true
+12-19 16:03:21.892 25710 26203 D MappingSession: swallowed keyCode=100 action=0
+12-19 16:03:22.047 25710 25728 D ShizukuAdapter: captured evCode=307 → KEYCODE_BUTTON_Y value=0
+12-19 16:03:22.048 25710 26203 D MappingSession: route=SWALLOWED keyCode=100 action=1 exclusive=true
+12-19 16:03:22.048 25710 26203 D MappingSession: swallowed keyCode=100 action=1
+12-19 16:03:22.446 25710 25728 D ShizukuAdapter: captured evCode=308 → KEYCODE_BUTTON_X value=1
+12-19 16:03:22.447 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=99 action=0 exclusive=true
+12-19 16:03:22.586 25710 25728 D ShizukuAdapter: captured evCode=308 → KEYCODE_BUTTON_X value=0
+12-19 16:03:22.587 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=99 action=1 exclusive=true
+12-19 16:03:22.910 25710 25728 D ShizukuAdapter: captured evCode=304 → KEYCODE_BUTTON_A value=1
+12-19 16:03:22.910 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 16:03:23.041 25710 25728 D ShizukuAdapter: captured evCode=304 → KEYCODE_BUTTON_A value=0
+12-19 16:03:23.042 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 16:03:24.769 25710 25728 D ShizukuAdapter: captured evCode=316 → KEYCODE_BUTTON_MODE value=1
+12-19 16:03:24.769 25710 26203 D MappingSession: route=SWALLOWED keyCode=110 action=0 exclusive=true
+12-19 16:03:24.769 25710 26203 D MappingSession: swallowed keyCode=110 action=0
+12-19 16:03:24.816 25710 25720 I z.gamepadmapper: This is sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 16:03:24.970 25710 25728 D ShizukuAdapter: captured evCode=316 → KEYCODE_BUTTON_MODE value=0
+12-19 16:03:24.971 25710 26203 D MappingSession: route=SWALLOWED keyCode=110 action=1 exclusive=true
+12-19 16:03:24.971 25710 26203 D MappingSession: swallowed keyCode=110 action=1
+12-19 16:03:26.518 25710 25748 D ShizukuAdapter: captured evCode=318 → KEYCODE_BUTTON_THUMBR value=1
+12-19 16:03:26.519 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=107 action=0 exclusive=true
+12-19 16:03:26.663 25710 25748 D ShizukuAdapter: captured evCode=318 → KEYCODE_BUTTON_THUMBR value=0
+12-19 16:03:26.663 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=107 action=1 exclusive=true
+12-19 16:03:27.060 25710 25748 D ShizukuAdapter: captured evCode=317 → KEYCODE_BUTTON_THUMBL value=1
+12-19 16:03:27.060 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=106 action=0 exclusive=true
+12-19 16:03:27.081 25710 25748 D ShizukuAdapter: captured evCode=312 → KEYCODE_BUTTON_L2 value=1
+12-19 16:03:27.082 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=104 action=0 exclusive=true
+12-19 16:03:27.231 25710 25748 D ShizukuAdapter: captured evCode=312 → KEYCODE_BUTTON_L2 value=0
+12-19 16:03:27.231 25710 25748 D ShizukuAdapter: captured evCode=317 → KEYCODE_BUTTON_THUMBL value=0
+12-19 16:03:27.232 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=104 action=1 exclusive=true
+12-19 16:03:27.236 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=106 action=1 exclusive=true
+12-19 16:03:27.858 25710 25728 D ShizukuAdapter: captured evCode=311 → KEYCODE_BUTTON_R1 value=1
+12-19 16:03:27.858 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=103 action=0 exclusive=true
+12-19 16:03:27.877 25710 25728 D ShizukuAdapter: captured evCode=313 → KEYCODE_BUTTON_R2 value=1
+12-19 16:03:27.877 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=105 action=0 exclusive=true
+12-19 16:03:28.002 25710 25728 D ShizukuAdapter: captured evCode=311 → KEYCODE_BUTTON_R1 value=0
+12-19 16:03:28.003 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=103 action=1 exclusive=true
+12-19 16:03:28.004 25710 25728 D ShizukuAdapter: captured evCode=313 → KEYCODE_BUTTON_R2 value=0
+12-19 16:03:28.006 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=105 action=1 exclusive=true
+12-19 16:03:28.031 25710 25728 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=1
+12-19 16:03:28.031 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=0 exclusive=true
+12-19 16:03:28.596 25710 25728 D ShizukuAdapter: captured evCode=310 → KEYCODE_BUTTON_L1 value=0
+12-19 16:03:28.597 25710 26203 D MappingSession: route=PASS_THROUGH keyCode=102 action=1 exclusive=true
+12-19 16:03:29.581 25710 26192 I gpm-diag: GrabController.doSync needGrab=false adapter=SHIZUKU grabSupported=true currentState=ACTIVE exclusiveFlag=true device=GameSir-X5 Lite (/dev/input/event11)
+12-19 16:03:29.585 25710 25710 I MappingSession: 监听已停止
+12-19 16:03:29.595 25710 25710 I MappingFgService: 前台服务已销毁（不主动停止监听 —— 会话生命周期归调用方管，规格一.4）
+12-19 16:03:29.604 25710 26192 I ShizukuAdapter: ungrabDevice 已发出
+12-19 16:03:29.604 25710 26192 I GrabController: 已解除独占
+12-19 16:03:29.604 25710 26192 I GrabController: 无需独占（策略没有可拦截的键），保持只读捕获
+================ END ================
