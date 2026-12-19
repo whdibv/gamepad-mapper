@@ -193,19 +193,30 @@ class InputInjectorService : IInputInjector.Stub() {
      * 独占读循环。
      *
      * 安全阀：回调抛异常（App 进程已死）→ 立即 ungrab，否则手柄对该用户永久失灵。
+     *
+     * 十字键在 X5 Lite 上是 `EV_ABS` 的 HAT 轴（`ABS_HAT0X/Y`）：只转发 `EV_KEY` 会把它整个
+     * 丢掉（K40 实测独占后十字键毫无事件）。这里用 [DpadHatTranslator] 把 HAT 轴转成合成
+     * `EV_KEY`（`BTN_DPAD_*`），后续 `captured → route → PASS_THROUGH/SWALLOWED/MAPPED` 原样工作。
+     * 翻译器随本循环生命周期（每次 grab 新建，ungrab 后自然丢弃）；仍按住的合成键由
+     * `HeldKeyTracker` 在 stopExclusive 时补 UP。
      */
     private fun pumpLoop(device: GrabbedDevice, callback: IInputInjector.IEventCallback) {
         var callbackDead = false
+        val hat = DpadHatTranslator()
         try {
             EvdevEventPump(device) { type, code, value, _ ->
                 if (callbackDead) return@EvdevEventPump
-                if (type != LinuxInputCodes.EV_KEY) return@EvdevEventPump
-                try {
-                    callback.onRawEvent(type, code, value)
-                } catch (t: Throwable) {
-                    callbackDead = true
-                    Log.w(tag, "事件回调失败（App 可能已死），立即 ungrab", t)
-                    ungrabDevice()
+                val keys = hat.translateEvent(type, code, value)
+                for (k in keys) {
+                    if (callbackDead) break
+                    try {
+                        callback.onRawEvent(LinuxInputCodes.EV_KEY, k.evCode, k.value)
+                    } catch (t: Throwable) {
+                        callbackDead = true
+                        Log.w(tag, "事件回调失败（App 可能已死），立即 ungrab", t)
+                        ungrabDevice()
+                        break
+                    }
                 }
             }.run { grabStop }
         } catch (t: Throwable) {
@@ -314,7 +325,10 @@ internal object LinuxInputCodes {
         // 摇杆轴
         put("ABS_X", 0x00); put("ABS_Y", 0x01); put("ABS_Z", 0x02)
         put("ABS_RX", 0x03); put("ABS_RY", 0x04); put("ABS_RZ", 0x05)
-        put("ABS_HAT0X", 0x08); put("ABS_HAT0Y", 0x09)
+        // HAT 轴（十字键的 ABS 形态）：linux/input-event-codes.h 里是 0x10 / 0x11。
+        // 曾误写成 0x08 / 0x09（那是 ABS_WHEEL / ABS_GAS），会让 getevent 文本里的
+        // ABS_HAT0X/Y 解析成错误的轴号。
+        put("ABS_HAT0X", 0x10); put("ABS_HAT0Y", 0x11)
         put("ABS_GAS", 0x09); put("ABS_BRAKE", 0x0a)
         // 相对轴
         put("REL_X", 0x00); put("REL_Y", 0x01)
@@ -331,4 +345,14 @@ internal object LinuxInputCodes {
     const val EV_KEY = 0x01
     const val EV_ABS = 0x03
     const val EV_SYN = 0x00
+
+    /** HAT 轴（十字键的 ABS 形态，linux/input-event-codes.h）。 */
+    const val ABS_HAT0X = 0x10
+    const val ABS_HAT0Y = 0x11
+
+    /** 合成十字键用的 BTN_DPAD_*（与 [EvKeyToAndroidKeyCode] 的 0x220..0x223 对应）。 */
+    const val BTN_DPAD_UP = 0x220
+    const val BTN_DPAD_DOWN = 0x221
+    const val BTN_DPAD_LEFT = 0x222
+    const val BTN_DPAD_RIGHT = 0x223
 }

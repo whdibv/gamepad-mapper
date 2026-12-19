@@ -360,6 +360,10 @@ private fun BindingEditorDialog(
             "R3" to android.view.KeyEvent.KEYCODE_BUTTON_THUMBR,
             "M" to android.view.KeyEvent.KEYCODE_BUTTON_MODE,
             "START" to android.view.KeyEvent.KEYCODE_BUTTON_START,
+            "十字↑" to android.view.KeyEvent.KEYCODE_DPAD_UP,
+            "十字↓" to android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+            "十字←" to android.view.KeyEvent.KEYCODE_DPAD_LEFT,
+            "十字→" to android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
         )
     }
     val defaultKeyCode = keyChoices.first().second
@@ -592,8 +596,13 @@ private fun bindingSummary(b: KeyBinding): String {
     }
 }
 
-private fun keyName(keyCode: Int): String =
-    android.view.KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_").removePrefix("BUTTON_")
+private fun keyName(keyCode: Int): String = when (keyCode) {
+    android.view.KeyEvent.KEYCODE_DPAD_UP -> "十字↑"
+    android.view.KeyEvent.KEYCODE_DPAD_DOWN -> "十字↓"
+    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> "十字←"
+    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> "十字→"
+    else -> android.view.KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_").removePrefix("BUTTON_")
+}
 
 private fun actionName(action: ActionType): String = when (action) {
     ActionType.TAP -> "点击"

@@ -25,7 +25,8 @@
 -keep class icu.wldwz.gamepadmapper.service.** { *; }
 -keep class icu.wldwz.gamepadmapper.permission.GamepadAccessibilityService { *; }
 
-# --- 权限装配点：保留成员名 ---
-# R8 默认会把 onAdapterReplaced / detectAsync 等重命名；线上排障与发布校验需要按名字确认
-# 新代码是否进包。本类很小，keep 成本可忽略。
+# --- 权限 / 事件装配点：保留成员名 ---
+# R8 默认会把 onAdapterReplaced / detectAsync / DpadHatTranslator 等重命名或内联；线上排障与
+# 发布校验需要按名字确认新代码是否进包。这些类很小，keep 成本可忽略。
 -keep class icu.wldwz.gamepadmapper.permission.PermissionManager { *; }
+-keep class icu.wldwz.gamepadmapper.permission.DpadHatTranslator { *; }

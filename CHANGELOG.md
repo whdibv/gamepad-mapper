@@ -105,6 +105,17 @@
 
 ### Fixed
 
+- **独占期间十字键无响应（0.1.5）**：K40 实测 GameSir-X5 Lite 的十字键走 `EV_ABS` 的
+  `ABS_HAT0X(0x10)` / `ABS_HAT0Y(0x11)`（不是 `BTN_DPAD_*` 按键），而独占读循环只转发 `EV_KEY`，
+  `EV_ABS` 全被丢弃 → 日志里既没有 0x220–0x223 也没有「未映射」行。修法：新增纯 Kotlin
+  `DpadHatTranslator`，把 HAT 轴按符号归一（-1/0/+1）翻译成合成 `EV_KEY`
+  （`BTN_DPAD_UP/DOWN/LEFT/RIGHT` = 0x220–0x223，换向先旧 UP 再新 DOWN，X/Y 两轴独立），
+  Shizuku 的 `InputInjectorService.pumpLoop` 与 Root 的 `RootInjectorMain.pumpLoop` 共用同一翻译器；
+  后续 `captured → route → PASS_THROUGH/SWALLOWED/MAPPED` 原样工作（默认策略未绑定 → 回注 DPAD 键，
+  绑定了十字键 → MAPPED 注入触摸）。顺带修正 `LinuxInputCodes` 里 `ABS_HAT0X/Y` 的错误常量
+  （0x08/0x09 → 0x10/0x11），并补 `BTN_DPAD_*` / `ABS_HAT0*` 常量。绑定编辑器新增
+  「十字↑/↓/←/→」四个可选键位，`keyName()` 对 19..22 显示「十字↑/↓/←/→」。
+- **版本号**：`versionCode` 5 → 6，`versionName` 0.1.4 → 0.1.5。
 - **权限重新探测会静默拆掉正在生效的独占且不恢复，按 B 仍返回（0.1.4）**：K40 实测点「重新探测」后
   `PermissionManager.detect()` 无条件 `releaseCurrent()` → `ShizukuAdapter.release()` → `stopExclusive()`
   把已生效的 `EVIOCGRAB` 解除；新适配器不继承独占，`GrabController` 却仍停在本地 `ACTIVE` 的假象里

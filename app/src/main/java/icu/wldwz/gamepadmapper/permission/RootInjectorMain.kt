@@ -334,9 +334,14 @@ object RootInjectorMain {
          */
         private fun pumpLoop(dev: GrabbedDevice, out: DataOutputStream) {
             var pending = 0
+            // 与 Shizuku 路径同源：十字键是 EV_ABS 的 HAT 轴，翻译成合成 EV_KEY（BTN_DPAD_*）再推帧
+            val hat = DpadHatTranslator()
             val pump = EvdevEventPump(dev) { type, code, value, uptime ->
-                RawEventFrame.writeKey(out, type, code, value, uptime)
-                pending++
+                val keys = hat.translateEvent(type, code, value)
+                for (k in keys) {
+                    RawEventFrame.writeKey(out, LinuxInputCodes.EV_KEY, k.evCode, k.value, uptime)
+                    pending++
+                }
                 // 只在批次边界 flush：SYN_REPORT 是一帧的结束，也是最低延迟的 flush 点
                 if ((type == EV_SYN && code == SYN_REPORT) || pending >= FLUSH_EVERY_FRAMES) {
                     out.flush()
