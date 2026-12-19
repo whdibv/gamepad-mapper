@@ -126,7 +126,7 @@ class ProfilePersistenceBoundaryTest {
 
         // 文件里必须真的写了这些字段（防止只是内存对象相等）
         val raw = fileOf(fileName).readText()
-        for (token in listOf("\"x2\"", "\"y2\"", "\"durationMs\"", "\"holdMs\"", "\"extraKeys\"", "\"pauseOnScreenOff\": false", "\"interceptHome\": false", "\"passThrough\": false")) {
+        for (token in listOf("\"x2\"", "\"y2\"", "\"durationMs\"", "\"holdMs\"", "\"extraKeys\"", "\"pauseOnScreenOff\": false", "\"interceptHome\": false", "\"passThrough\": false", "\"interceptGamepadBack\": true")) {
             assertTrue("落盘 JSON 缺少 $token", raw.contains(token))
         }
         assertFalse("保存后不应残留 .tmp", File(context.filesDir, "$fileName.tmp").exists())
@@ -215,6 +215,7 @@ class ProfilePersistenceBoundaryTest {
         assertEquals(InterceptMode.MAPPED, profile.intercept.mode)
         assertTrue(profile.intercept.interceptHome)
         assertTrue(profile.intercept.passThrough)
+        assertTrue("interceptGamepadBack 缺省应为 true", profile.intercept.interceptGamepadBack)
         assertEquals(emptyList<Int>(), profile.intercept.extraKeys)
         assertTrue("pauseOnScreenOff 缺省应为 true", profile.pauseOnScreenOff)
 
@@ -245,6 +246,7 @@ class ProfilePersistenceBoundaryTest {
         val loaded = ProfileStore(context, fileName).load().active!!
         assertEquals(InterceptMode.ALL, loaded.intercept.mode)
         assertTrue("未写的 interceptHome 走默认 true", loaded.intercept.interceptHome)
+        assertTrue("未写的 interceptGamepadBack 走默认 true", loaded.intercept.interceptGamepadBack)
         assertTrue("未写的 passThrough 走默认 true", loaded.intercept.passThrough)
         assertEquals(emptyList<Int>(), loaded.intercept.extraKeys)
         assertTrue(loaded.pauseOnScreenOff)

@@ -105,6 +105,15 @@
 
 ### Fixed
 
+- **MIUI 把回注的 B/Y 翻译成系统返回键，按 B 一路退到桌面（0.1.3）**：0.1.2 的独占已真正生效，但默认策略
+  `mode=MAPPED` + 无方案（`profile=null bindings=0`）时 B(97)/Y(100) 不在拦截集合 → 路由 `PASS_THROUGH`
+  → 回注 `KEYCODE_BUTTON_B/Y`（`deviceId=-1, source=0x401`）→ MIUI 的 `MIUIInput` 把它翻成 `KEYCODE_BACK`
+  （K40 实测，A(96) 不受影响）。修法：`InterceptPolicy` 新增 `interceptGamepadBack`（默认 `true`，
+  旧 JSON 兼容、`ProfileBundle.CURRENT_VERSION` 保持 1），开启时无条件拦截
+  `GAMEPAD_BACK_KEYS = {BUTTON_B(97), BUTTON_Y(100)}`：未绑定 → SWALLOWED（静音），已绑定 → MAPPED；
+  关掉开关恢复旧行为（回注）。「拦截策略」对话框新增开关、方案摘要显示「· 含 B/Y」、状态页被拦键数
+  计入 B/Y；`GamepadKeyCodes` 新增 `BUTTON_B` / `BUTTON_Y` 镜像并由 `KeyCodeMirrorTest` 钉住。
+- **版本号**：`versionCode` 3 → 4，`versionName` 0.1.2 → 0.1.3。
 - **K40（0.1.1）B 键仍退回桌面：独占抢错成手柄的 Consumer Control 附属节点**：`GameSir-X5 Lite` 在 K40 上
   拆成多个 evdev 节点，`GameSir-X5 Lite Consumer Control`（`/dev/input/event12`，只有 KEY_* 位图、不产生手柄按键）
   排在前面且名字同样命中 "gamesir"/"x5"，旧 `pick()` 名字优先就选中了它，真手柄节点照常给系统送键，

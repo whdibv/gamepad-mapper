@@ -131,15 +131,19 @@ class InterceptRouterTest {
 
     @Test
     fun `needsExclusiveGrab false only when nothing would be intercepted`() {
-        val p = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false)
+        val p = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, interceptGamepadBack = false)
         assertFalse(InterceptRouter({ p }, { emptySet() }).needsExclusiveGrab())
-        // 有绑定但 mode=NONE 且不拦 Home → 仍然不需要独占
+        // 有绑定但 mode=NONE 且不拦 Home / B/Y → 仍然不需要独占
         assertFalse(InterceptRouter({ p }, { setOf(boundKey) }).needsExclusiveGrab())
     }
 
     @Test
     fun `needsExclusiveGrab true for bindings extra keys and mode all`() {
-        val mappedOnly = InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false)
+        val mappedOnly = InterceptPolicy(
+            mode = InterceptMode.MAPPED,
+            interceptHome = false,
+            interceptGamepadBack = false,
+        )
         assertTrue(InterceptRouter({ mappedOnly }, { setOf(boundKey) }).needsExclusiveGrab())
         assertFalse(InterceptRouter({ mappedOnly }, { emptySet() }).needsExclusiveGrab())
 
@@ -147,11 +151,44 @@ class InterceptRouterTest {
             mode = InterceptMode.MAPPED_AND_EXTRA,
             extraKeys = listOf(4),
             interceptHome = false,
+            interceptGamepadBack = false,
         )
         assertTrue(InterceptRouter({ extraOnly }, { emptySet() }).needsExclusiveGrab())
 
-        val all = InterceptPolicy(mode = InterceptMode.ALL, interceptHome = false)
+        val all = InterceptPolicy(mode = InterceptMode.ALL, interceptHome = false, interceptGamepadBack = false)
         assertTrue(InterceptRouter({ all }, { emptySet() }).needsExclusiveGrab())
+    }
+
+    // ===== 手柄返回类按键（B / Y）：默认拦截，防 MIUI 把回注翻成返回键 =====
+
+    @Test
+    fun `default policy swallows unmapped button b and y while grabbing`() {
+        // 默认策略 + 无绑定 + 独占中：B/Y 被拦但没绑定 → 静音（不回注、不返回）；
+        // A(96) 不在返回类集合 → 照常回注。
+        val p = InterceptPolicy()
+        val r = router(p, mapped = emptySet())
+        assertEquals(Route.SWALLOWED, r.route(97, exclusiveActive = true))
+        assertEquals(Route.SWALLOWED, r.route(100, exclusiveActive = true))
+        assertEquals(Route.PASS_THROUGH, r.route(96, exclusiveActive = true))
+        assertEquals(Route.IGNORED, r.route(97, exclusiveActive = false))
+    }
+
+    @Test
+    fun `bound button b is MAPPED instead of swallowed`() {
+        val p = InterceptPolicy()
+        val r = router(p, mapped = setOf(97))
+        assertEquals(Route.MAPPED, r.route(97, exclusiveActive = true))
+        assertEquals(Route.MAPPED, r.route(97, exclusiveActive = false))
+        // Y 仍未绑定 → 独占中静音
+        assertEquals(Route.SWALLOWED, r.route(100, exclusiveActive = true))
+    }
+
+    @Test
+    fun `interceptGamepadBack off restores pass through for button b`() {
+        val p = InterceptPolicy(mode = InterceptMode.MAPPED, interceptGamepadBack = false)
+        val r = router(p, mapped = emptySet())
+        assertEquals(Route.PASS_THROUGH, r.route(97, exclusiveActive = true))
+        assertEquals(Route.PASS_THROUGH, r.route(100, exclusiveActive = true))
     }
 
     @Test

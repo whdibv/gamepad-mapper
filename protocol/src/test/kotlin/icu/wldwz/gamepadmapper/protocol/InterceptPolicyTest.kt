@@ -88,28 +88,73 @@ class InterceptPolicyTest {
 
     @Test
     fun `hasAnyInterception false means must not grab`() {
-        assertFalse(InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false).hasAnyInterception(empty))
-        assertFalse(InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false).hasAnyInterception(empty))
         assertFalse(
-            InterceptPolicy(mode = InterceptMode.MAPPED_AND_EXTRA, interceptHome = false)
+            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, interceptGamepadBack = false)
                 .hasAnyInterception(empty),
+        )
+        assertFalse(
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false, interceptGamepadBack = false)
+                .hasAnyInterception(empty),
+        )
+        assertFalse(
+            InterceptPolicy(
+                mode = InterceptMode.MAPPED_AND_EXTRA,
+                interceptHome = false,
+                interceptGamepadBack = false,
+            ).hasAnyInterception(empty),
         )
     }
 
     @Test
     fun `hasAnyInterception true for non-empty bindings or extra keys`() {
         assertTrue(
-            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false)
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false, interceptGamepadBack = false)
                 .hasAnyInterception(mapped),
         )
-        assertTrue(InterceptPolicy(mode = InterceptMode.ALL, interceptHome = false).hasAnyInterception(empty))
+        assertTrue(
+            InterceptPolicy(mode = InterceptMode.ALL, interceptHome = false, interceptGamepadBack = false)
+                .hasAnyInterception(empty),
+        )
         assertTrue(
             InterceptPolicy(
                 mode = InterceptMode.MAPPED_AND_EXTRA,
                 extraKeys = listOf(4),
                 interceptHome = false,
+                interceptGamepadBack = false,
             ).hasAnyInterception(empty),
         )
+    }
+
+    // ------------------------------------------------------------ 手柄返回类按键（B / Y）
+
+    @Test
+    fun `default policy intercepts button b and button y even without bindings`() {
+        val p = InterceptPolicy()
+        assertTrue("KEYCODE_BUTTON_B(97)", p.shouldIntercept(97, empty))
+        assertTrue("KEYCODE_BUTTON_Y(100)", p.shouldIntercept(100, empty))
+        assertFalse("KEYCODE_BUTTON_A(96) 不在返回类集合", p.shouldIntercept(96, empty))
+    }
+
+    @Test
+    fun `interceptGamepadBack off lets button b and y through when unmapped`() {
+        val p = InterceptPolicy(mode = InterceptMode.MAPPED, interceptGamepadBack = false)
+        assertFalse(p.shouldIntercept(97, empty))
+        assertFalse(p.shouldIntercept(100, empty))
+        // 显式绑定了仍然按 MAPPED 拦
+        assertTrue(p.shouldIntercept(97, setOf(97)))
+    }
+
+    @Test
+    fun `interceptGamepadBack alone needs exclusive grab even with mode none`() {
+        val p = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, interceptGamepadBack = true)
+        assertTrue(p.hasAnyInterception(empty))
+        val off = p.copy(interceptGamepadBack = false)
+        assertFalse(off.hasAnyInterception(empty))
+    }
+
+    @Test
+    fun `gamepad back keys contain button b and button y`() {
+        assertEquals(setOf(97, 100), InterceptPolicy.GAMEPAD_BACK_KEYS)
     }
 
     // ------------------------------------------------------------ 默认值
@@ -119,6 +164,7 @@ class InterceptPolicyTest {
         val p = InterceptPolicy()
         assertEquals(InterceptMode.MAPPED, p.mode)
         assertTrue(p.interceptHome)
+        assertTrue(p.interceptGamepadBack)
         assertTrue(p.passThrough)
         assertTrue(p.extraKeys.isEmpty())
     }
@@ -173,6 +219,7 @@ class InterceptPolicyTest {
                     extraKeys = listOf(4, 82),
                     interceptHome = false,
                     passThrough = false,
+                    interceptGamepadBack = false,
                 ),
             ),
         )
@@ -184,6 +231,7 @@ class InterceptPolicyTest {
         assertEquals(listOf(4, 82), decoded.active!!.intercept.extraKeys)
         assertFalse(decoded.active!!.intercept.interceptHome)
         assertFalse(decoded.active!!.intercept.passThrough)
+        assertFalse(decoded.active!!.intercept.interceptGamepadBack)
     }
 
     @Test

@@ -1,0 +1,299 @@
+================ GAMEPAD MAPPER 诊断日志 ================
+时间        : 2026-12-19 12:28:29
+应用版本    : 0.1.2 (3, release)
+设备信息    : Xiaomi M2012K11AC, Android 13 (SDK 33)
+------ 运行状态 ------
+tier         : SHIZUKU
+shizukuState : READY
+session      : running=true paused=false profile=null bindings=0
+intercept    : state=ACTIVE device=GameSir-X5 Lite (/dev/input/event11) reason=null keyCount=2
+counters     : events=6 passedThrough=6 swallowed=0 skipped=0
+passGuard    : echo=0 rateLimited=0 stuckRepaired=0
+crossfire    : state=IDLE config=CrossfireConfig(role=SENDER, transport=UDP, peerHost=127.0.0.1, peerPort=19528, localPort=0, listen=false, deviceName=Android, pairingCode=, heartbeatIntervalMs=1000, heartbeatTimeoutCount=3, handshakeTimeoutMs=3000, connectTimeoutMs=3000, reconnectBaseDelayMs=300, reconnectMaxDelayMs=3000, reconnectMaxAttempts=5, maxPayloadBytes=4096)
+settings     : AppSettings(showOverlay=true, overlayCorner=top_right, permissionOnboardingDone=true)
+------ 输入设备（/proc/bus/input/devices）------
+（读取失败或被系统限制）
+------ 应用日志（logcat，最近 282 行）------
+--------- beginning of main
+12-19 12:27:19.675 11518 11518 E z.gamepadmapper: Not starting debugger since process cannot load the jdwp agent.
+12-19 12:27:19.682 11518 11518 W System.err: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-19 12:27:19.682 11518 11518 W System.err: 	at libcore.io.Linux.open(Native Method)
+12-19 12:27:19.682 11518 11518 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 12:27:19.682 11518 11518 W System.err: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-19 12:27:19.682 11518 11518 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 12:27:19.682 11518 11518 W System.err: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8381)
+12-19 12:27:19.682 11518 11518 W System.err: 	at android.system.Os.open(Os.java:494)
+12-19 12:27:19.682 11518 11518 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.monitorVersionControl(PerfDebugMonitorImpl.java:206)
+12-19 12:27:19.682 11518 11518 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.prepareMonitor(PerfDebugMonitorImpl.java:187)
+12-19 12:27:19.682 11518 11518 W System.err: 	at android.app.ActivityThread.main(ActivityThread.java:8468)
+12-19 12:27:19.682 11518 11518 W System.err: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 12:27:19.682 11518 11518 W System.err: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:561)
+12-19 12:27:19.682 11518 11518 W System.err: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:954)
+12-19 12:27:19.682 11518 11518 I MessageMonitor: Load libmiui_runtime
+12-19 12:27:19.724 11518 11518 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10266; state: ENABLED
+12-19 12:27:19.753 11518 11518 W ziparchive: Unable to open '/data/app/~~k5L-PnmCdlapR6CNMrlelQ==/icu.wldwz.gamepadmapper-tNvQ8UoTYhN0evd5qbLM0g==/base.dm': No such file or directory
+12-19 12:27:19.753 11518 11518 W ziparchive: Unable to open '/data/app/~~k5L-PnmCdlapR6CNMrlelQ==/icu.wldwz.gamepadmapper-tNvQ8UoTYhN0evd5qbLM0g==/base.dm': No such file or directory
+12-19 12:27:19.809 11518 11535 D AppScoutStateMachine: 11518-ScoutStateMachinecreated
+12-19 12:27:19.860 11518 11518 I Perf    : Connecting to perf service.
+12-19 12:27:19.881 11518 11518 V GraphicsEnvironment: ANGLE Developer option for 'icu.wldwz.gamepadmapper' set to: 'default'
+12-19 12:27:19.881 11518 11518 V GraphicsEnvironment: ANGLE GameManagerService for icu.wldwz.gamepadmapper: false
+12-19 12:27:19.881 11518 11518 V GraphicsEnvironment: App is not on the allowlist for updatable production driver.
+12-19 12:27:19.886 11518 11518 I ForceDarkHelperStubImpl: initialize for icu.wldwz.gamepadmapper , ForceDarkOrigin
+12-19 12:27:19.887 11518 11518 D z.gamepadmapper: JNI_OnLoad success
+12-19 12:27:19.887 11518 11518 I MiuiForceDarkConfig: setConfig density:2.750000, mainRule:0, secondaryRule:0, tertiaryRule:0
+12-19 12:27:19.888 11518 11518 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 12:27:19.889 11518 11518 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 12:27:20.006 11518 11518 D ShizukuProvider: Initialize Sui: false
+12-19 12:27:20.019 11518 11535 D ShizukuProvider: binder received
+12-19 12:27:20.020 11518 11546 D ShizukuProvider: sendBinder is called when already a living binder
+12-19 12:27:20.025 11518 11535 I ShizukuApplication: attachApplication
+12-19 12:27:20.134 11518 11518 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-19 12:27:20.138 11518 11518 I GpmApp  : 已发起档位探测（异步）
+12-19 12:27:20.193 11518 11518 W libc    : Access denied finding property "ro.vendor.df.effect.conflict"
+12-19 12:27:20.208 11518 11597 W RootAdapter: su probe failed
+12-19 12:27:20.208 11518 11597 W RootAdapter: java.io.IOException: Cannot run program "su": error=13, Permission denied
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1050)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:694)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:559)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.m.invoke(Unknown Source:16)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.J.h(Unknown Source:20)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.B.b(Unknown Source:76)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.A.run(Unknown Source:43)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 12:27:20.208 11518 11597 W RootAdapter: Caused by: java.io.IOException: error=13, Permission denied
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.UNIXProcess.forkAndExec(Native Method)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.UNIXProcess.<init>(UNIXProcess.java:133)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.ProcessImpl.start(ProcessImpl.java:141)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1029)
+12-19 12:27:20.208 11518 11597 W RootAdapter: 	... 9 more
+12-19 12:27:20.267 11518 11610 D ViewContentFactory: initViewContentFetcherClass
+12-19 12:27:20.267 11518 11610 D ViewContentFactory: getInterceptorPackageInfo
+12-19 12:27:20.267 11518 11610 D ViewContentFactory: getInitialApplication took 1ms
+12-19 12:27:20.267 11518 11610 D ViewContentFactory: packageInfo.packageName: com.miui.catcherpatch
+12-19 12:27:20.278 11518 11610 D ViewContentFactory: initViewContentFetcherClass took 11ms
+12-19 12:27:20.278 11518 11610 I ContentCatcher: ViewContentFetcher : ViewContentFetcher
+12-19 12:27:20.279 11518 11610 D ViewContentFactory: createInterceptor took 12ms
+12-19 12:27:20.294 11518 11610 I ContentCatcher: Interceptor : Catcher list invalid for icu.wldwz.gamepadmapper@icu.wldwz.gamepadmapper.ui.MainActivity@92459890
+12-19 12:27:20.294 11518 11610 I ContentCatcher: Interceptor : Get featureInfo from config image_pick_mode
+12-19 12:27:20.302 11518 11610 I ContentCatcher: Interceptor : Get featureInfo from config pick_mode
+12-19 12:27:20.516 11518 11518 D IS_CTS_MODE: false
+12-19 12:27:20.516 11518 11518 D MULTI_WINDOW_ENABLED: false
+12-19 12:27:20.518 11518 11518 D DecorView[]: getWindowModeFromSystem  windowmode is 1
+12-19 12:27:20.556 11518 11518 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-19 12:27:20.719 11518 11518 D GamepadDetector: InputManager pads=[uinput-fpc]
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: QUALCOMM build                   : db3d445dbc, Ia06b22fa1a
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Build Date                       : 10/04/21
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: OpenGL ES Shader Compiler Version: EV031.32.02.16
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Local Branch                     : 
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Remote Branch                    : 
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Remote Branch                    : 
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Reconstruct Branch               : 
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Build Config                     : S P 10.0.7 AArch64
+12-19 12:27:20.798 11518 11598 I AdrenoGLES-0: Driver Path                      : /vendor/lib64/egl/libGLESv2_adreno.so
+12-19 12:27:20.805 11518 11598 I AdrenoGLES-0: PFP: 0x016dd093, ME: 0x00000000
+12-19 12:27:20.812 11518 11598 W libc    : Access denied finding property "vendor.migl.debug"
+12-19 12:27:20.812 11518 11518 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:27:20.813 11518 11518 D VRI[MainActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-19 12:27:20.815 11518 11598 E libEGL  : pre_cache appList: ,,,
+12-19 12:27:20.833 11518 11598 D z.gamepadmapper: MiuiProcessManagerServiceStub setSchedFifo
+12-19 12:27:20.833 11518 11598 I MiuiProcessManagerImpl: setSchedFifo pid:11518, mode:3
+12-19 12:27:20.834 11518 11598 E libboost: fail to open node: No such file or directory
+12-19 12:27:20.841 11518 11598 E libEGL  : pre_cache appList: ,,,
+12-19 12:27:20.866 11518 11598 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 12:27:20.867 11518 11518 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:27:20.867 11518 11518 I ShizukuAdapter: UserService connected: ComponentInfo{icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.permission.InputInjectorService}
+12-19 12:27:20.867 11518 11597 I PermissionManager: tier=SHIZUKU (shizuku=READY su=false a11y=false)
+12-19 12:27:20.885 11518 11546 I OpenGLRenderer: Davey! duration=860ms; Flags=1, FrameTimelineVsyncId=8820253, IntendedVsync=20882994431933, Vsync=20883539699975, InputEventId=0, HandleInputStart=20883546421929, AnimationStart=20883546422293, PerformTraversalsStart=20883546617397, DrawStart=20883809410001, FrameDeadline=20883011098599, FrameInterval=20883546135418, FrameStartTime=16523274, SyncQueued=20883821913074, SyncStart=20883822010418, IssueDrawCommandsStart=20883823144324, SwapBuffers=20883853399324, FrameCompleted=20883854773543, DequeueBufferDuration=511979, QueueBufferDuration=281563, GpuCompleted=20883854773543, SwapBuffersCompleted=20883854356356, DisplayPresentTime=0, CommandSubmissionCompleted=20883853399324, 
+12-19 12:27:20.921 11518 11518 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 12:27:20.921 11518 11518 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:27:20.921 11518 11518 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:27:20.931 11518 11518 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:27:21.954 11518 11518 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10266; state: ENABLED
+12-19 12:27:23.001 11518 11518 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:27:23.424 11518 11518 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:28:12.827 12149 12149 E z.gamepadmapper: Not starting debugger since process cannot load the jdwp agent.
+12-19 12:28:12.833 12149 12149 W System.err: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-19 12:28:12.833 12149 12149 W System.err: 	at libcore.io.Linux.open(Native Method)
+12-19 12:28:12.833 12149 12149 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 12:28:12.833 12149 12149 W System.err: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-19 12:28:12.833 12149 12149 W System.err: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-19 12:28:12.833 12149 12149 W System.err: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8381)
+12-19 12:28:12.833 12149 12149 W System.err: 	at android.system.Os.open(Os.java:494)
+12-19 12:28:12.833 12149 12149 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.monitorVersionControl(PerfDebugMonitorImpl.java:206)
+12-19 12:28:12.833 12149 12149 W System.err: 	at android.os.perfdebug.PerfDebugMonitorImpl.prepareMonitor(PerfDebugMonitorImpl.java:187)
+12-19 12:28:12.833 12149 12149 W System.err: 	at android.app.ActivityThread.main(ActivityThread.java:8468)
+12-19 12:28:12.833 12149 12149 W System.err: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 12:28:12.833 12149 12149 W System.err: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:561)
+12-19 12:28:12.833 12149 12149 W System.err: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:954)
+12-19 12:28:12.837 12149 12149 I MessageMonitor: Load libmiui_runtime
+12-19 12:28:12.853 12149 12149 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10266; state: ENABLED
+12-19 12:28:12.871 12149 12163 D AppScoutStateMachine: 12149-ScoutStateMachinecreated
+12-19 12:28:12.874 12149 12149 I Perf    : Connecting to perf service.
+12-19 12:28:12.878 12149 12149 V GraphicsEnvironment: ANGLE Developer option for 'icu.wldwz.gamepadmapper' set to: 'default'
+12-19 12:28:12.879 12149 12149 V GraphicsEnvironment: ANGLE GameManagerService for icu.wldwz.gamepadmapper: false
+12-19 12:28:12.879 12149 12149 V GraphicsEnvironment: App is not on the allowlist for updatable production driver.
+12-19 12:28:12.881 12149 12149 I ForceDarkHelperStubImpl: initialize for icu.wldwz.gamepadmapper , ForceDarkOrigin
+12-19 12:28:12.882 12149 12149 D z.gamepadmapper: JNI_OnLoad success
+12-19 12:28:12.882 12149 12149 I MiuiForceDarkConfig: setConfig density:2.750000, mainRule:0, secondaryRule:0, tertiaryRule:0
+12-19 12:28:12.883 12149 12149 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 12:28:12.884 12149 12149 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-19 12:28:12.891 12149 12149 D ShizukuProvider: Initialize Sui: false
+12-19 12:28:12.894 12149 12163 D ShizukuProvider: binder received
+12-19 12:28:12.894 12149 12162 D ShizukuProvider: sendBinder is called when already a living binder
+12-19 12:28:12.895 12149 12163 I ShizukuApplication: attachApplication
+12-19 12:28:12.905 12149 12149 D TrafficStats: tagSocket(77) with statsTag=0xffffffff, statsUid=-1
+12-19 12:28:12.906 12149 12149 I GpmApp  : 已发起档位探测（异步）
+12-19 12:28:12.907 12149 12174 W RootAdapter: su probe failed
+12-19 12:28:12.907 12149 12174 W RootAdapter: java.io.IOException: Cannot run program "su": error=13, Permission denied
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1050)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:694)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:559)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.m.invoke(Unknown Source:16)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.J.h(Unknown Source:20)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.B.b(Unknown Source:76)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.A.run(Unknown Source:43)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 12:28:12.907 12149 12174 W RootAdapter: Caused by: java.io.IOException: error=13, Permission denied
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.UNIXProcess.forkAndExec(Native Method)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.UNIXProcess.<init>(UNIXProcess.java:133)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.ProcessImpl.start(ProcessImpl.java:141)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1029)
+12-19 12:28:12.907 12149 12174 W RootAdapter: 	... 9 more
+12-19 12:28:12.920 12149 12149 W libc    : Access denied finding property "ro.vendor.df.effect.conflict"
+12-19 12:28:12.937 12149 12149 D IS_CTS_MODE: false
+12-19 12:28:12.937 12149 12149 D MULTI_WINDOW_ENABLED: false
+12-19 12:28:12.939 12149 12149 D DecorView[]: getWindowModeFromSystem  windowmode is 1
+12-19 12:28:12.996 12149 12179 D ViewContentFactory: initViewContentFetcherClass
+12-19 12:28:12.996 12149 12179 D ViewContentFactory: getInterceptorPackageInfo
+12-19 12:28:12.996 12149 12179 D ViewContentFactory: getInitialApplication took 1ms
+12-19 12:28:12.996 12149 12179 D ViewContentFactory: packageInfo.packageName: com.miui.catcherpatch
+12-19 12:28:13.030 12149 12179 D ViewContentFactory: initViewContentFetcherClass took 34ms
+12-19 12:28:13.031 12149 12179 I ContentCatcher: ViewContentFetcher : ViewContentFetcher
+12-19 12:28:13.031 12149 12179 D ViewContentFactory: createInterceptor took 35ms
+12-19 12:28:13.034 12149 12149 D GamepadDetector: InputManager pads=[uinput-fpc, GameSir-X5 Lite]
+12-19 12:28:13.036 12149 12179 I ContentCatcher: Interceptor : Catcher list invalid for icu.wldwz.gamepadmapper@icu.wldwz.gamepadmapper.ui.MainActivity@200174216
+12-19 12:28:13.036 12149 12179 I ContentCatcher: Interceptor : Get featureInfo from config image_pick_mode
+12-19 12:28:13.036 12149 12179 I ContentCatcher: Interceptor : Get featureInfo from config pick_mode
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: QUALCOMM build                   : db3d445dbc, Ia06b22fa1a
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Build Date                       : 10/04/21
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: OpenGL ES Shader Compiler Version: EV031.32.02.16
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Local Branch                     : 
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Remote Branch                    : 
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Remote Branch                    : 
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Reconstruct Branch               : 
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Build Config                     : S P 10.0.7 AArch64
+12-19 12:28:13.080 12149 12176 I AdrenoGLES-0: Driver Path                      : /vendor/lib64/egl/libGLESv2_adreno.so
+12-19 12:28:13.085 12149 12176 I AdrenoGLES-0: PFP: 0x016dd093, ME: 0x00000000
+12-19 12:28:13.087 12149 12149 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:28:13.087 12149 12149 D VRI[MainActivity]: vri.Setup new sync id=0 syncSeqId=0
+12-19 12:28:13.097 12149 12176 W libc    : Access denied finding property "vendor.migl.debug"
+12-19 12:28:13.100 12149 12176 E libEGL  : pre_cache appList: ,,,
+12-19 12:28:13.112 12149 12176 D z.gamepadmapper: MiuiProcessManagerServiceStub setSchedFifo
+12-19 12:28:13.112 12149 12176 I MiuiProcessManagerImpl: setSchedFifo pid:12149, mode:3
+12-19 12:28:13.114 12149 12176 E libboost: fail to open node: No such file or directory
+12-19 12:28:13.121 12149 12176 E libEGL  : pre_cache appList: ,,,
+12-19 12:28:13.161 12149 12176 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 12:28:13.161 12149 12149 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:28:13.161 12149 12149 I ShizukuAdapter: UserService connected: ComponentInfo{icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.permission.InputInjectorService}
+12-19 12:28:13.161 12149 12174 I PermissionManager: tier=SHIZUKU (shizuku=READY su=false a11y=false)
+12-19 12:28:13.188 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 12:28:13.189 12149 12149 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:28:13.189 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:28:13.197 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:28:14.345 12149 12174 W RootAdapter: su probe failed
+12-19 12:28:14.345 12149 12174 W RootAdapter: java.io.IOException: Cannot run program "su": error=13, Permission denied
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1050)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:694)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.Runtime.exec(Runtime.java:559)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.m.invoke(Unknown Source:16)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.J.h(Unknown Source:20)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.B.b(Unknown Source:76)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at icu.wldwz.gamepadmapper.permission.A.run(Unknown Source:43)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.Thread.run(Thread.java:1012)
+12-19 12:28:14.345 12149 12174 W RootAdapter: Caused by: java.io.IOException: error=13, Permission denied
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.UNIXProcess.forkAndExec(Native Method)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.UNIXProcess.<init>(UNIXProcess.java:133)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.ProcessImpl.start(ProcessImpl.java:141)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	at java.lang.ProcessBuilder.start(ProcessBuilder.java:1029)
+12-19 12:28:14.345 12149 12174 W RootAdapter: 	... 9 more
+12-19 12:28:14.758 12149 12149 I ShizukuAdapter: UserService connected: ComponentInfo{icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.permission.InputInjectorService}
+12-19 12:28:14.758 12149 12174 I PermissionManager: tier=SHIZUKU (shizuku=READY su=false a11y=false)
+12-19 12:28:14.758 12149 12149 I ShizukuAdapter: UserService connected: ComponentInfo{icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.permission.InputInjectorService}
+12-19 12:28:15.492 12149 12149 I MappingSession: 监听已启动，档位=SHIZUKU needGrab=true
+12-19 12:28:15.493 12149 12418 I gpm-diag: GrabController.doSync needGrab=true adapter=SHIZUKU grabSupported=true currentState=IDLE exclusiveFlag=false device=null
+12-19 12:28:15.493 12149 12418 I ShizukuAdapter: registerKeyListener: 请求 startEventCapture（只读捕获）
+12-19 12:28:15.502 12149 12418 I ShizukuAdapter: registerKeyListener: startEventCapture 已返回
+12-19 12:28:15.503 12149 12418 I GrabController: 已挂载按键回调（档位 SHIZUKU）
+12-19 12:28:15.515 12149 12149 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10266; state: ENABLED
+12-19 12:28:15.520 12149 12149 I MappingFgService: 屏幕开关 receiver 已动态注册
+12-19 12:28:15.524 12149 12149 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10266; state: ENABLED
+12-19 12:28:15.527 12149 12418 I gpm-diag: scan: `getevent -pl` 返回 5341 字符，解析出 13 个设备，采用
+12-19 12:28:15.527 12149 12418 I gpm-diag: GrabController 设备枚举：扫描到 13 个 [GameSir-X5 Lite Consumer Control@/dev/input/event12; GameSir-X5 Lite@/dev/input/event11[gp]; HUAWEI WATCH FIT 4-80F@/dev/input/event10; HUAWEI WATCH FIT 4-80F Consumer Control@/dev/input/event9; uinput-fpc@/dev/input/event8; kona-mtp-snd-card USB_3_5 Jack@/dev/input/event7; kona-mtp-snd-card Button Jack@/dev/input/event6; kona-mtp-snd-card Headset Jack@/dev/input/event5; qpnp_pon@/dev/input/event1; gpio-keys@/dev/input/event4; xiaomi-touch@/dev/input/event0; aw8697_haptic@/dev/input/event3; fts_ts@/dev/input/event2] → pick=GameSir-X5 Lite (/dev/input/event11)
+12-19 12:28:15.527 12149 12418 I GrabController: 选中设备 GameSir-X5 Lite (/dev/input/event11)（共扫描到 13 个）
+12-19 12:28:15.535 12149 12149 I MappingFgService: 前台服务已创建
+12-19 12:28:15.541 12149 12418 I gpm-diag: ShizukuAdapter.startExclusive path=/dev/input/event11 code=0 result=SUCCESS
+12-19 12:28:15.541 12149 12418 I ShizukuAdapter: 已独占 /dev/input/event11（事件经 AIDL 回调）
+12-19 12:28:15.541 12149 12418 I gpm-diag: GrabController.startExclusive(/dev/input/event11) → SUCCESS
+12-19 12:28:15.542 12149 12418 I GrabController: 独占生效 GameSir-X5 Lite (/dev/input/event11)
+12-19 12:28:15.548 12149 12149 D VRI[]   : vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:28:15.548 12149 12149 D VRI[]   : vri.Setup new sync id=0 syncSeqId=0
+12-19 12:28:15.554 12149 12176 E perf_hint: Session creation failed, mPreferredRateNanos: -1
+12-19 12:28:15.554 12149 12149 D VRI[]   : vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:28:17.143 12149 12172 D ShizukuAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=1
+12-19 12:28:17.143 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=97 action=0 exclusive=true
+12-19 12:28:17.174 12149 12149 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=20940132000000, downTime=20940132000000, deviceId=-1, source=0x401, displayId=-1 }, phoneEventTime=12:28:17.143
+12-19 12:28:17.262 12149 12172 D ShizukuAdapter: captured evCode=305 → KEYCODE_BUTTON_B value=0
+12-19 12:28:17.262 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=97 action=1 exclusive=true
+12-19 12:28:17.270 12149 12149 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=20940252000000, downTime=20940252000000, deviceId=-1, source=0x401, displayId=-1 }, phoneEventTime=12:28:17.263
+12-19 12:28:17.316 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:28:17.369 12149 12184 D AppScoutStateMachine: 12149-ScoutStateMachinecreated
+12-19 12:28:18.046 12149 12497 D ProfileInstaller: Installing profile for icu.wldwz.gamepadmapper
+12-19 12:28:18.311 12149 12149 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:28:18.311 12149 12149 D VRI[MainActivity]: vri.Setup new sync id=1 syncSeqId=0
+12-19 12:28:18.312 12149 12184 D AppScoutStateMachine: 12149-ScoutStateMachinecreated
+12-19 12:28:18.318 12149 12149 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:28:18.338 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 12:28:18.338 12149 12149 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:28:18.338 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:28:20.904 12149 12167 I z.gamepadmapper: ProcessProfilingInfo new_methods=1608 is saved saved_to_disk=1 resolve_classes_delay=8000
+12-19 12:28:22.644 12149 12513 D ShizukuAdapter: captured evCode=304 → KEYCODE_BUTTON_A value=1
+12-19 12:28:22.645 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=96 action=0 exclusive=true
+12-19 12:28:22.686 12149 12149 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:28:22.686 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:28:22.762 12149 12513 D ShizukuAdapter: captured evCode=304 → KEYCODE_BUTTON_A value=0
+12-19 12:28:22.763 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=96 action=1 exclusive=true
+12-19 12:28:23.188 12149 12462 D ShizukuAdapter: captured evCode=307 → KEYCODE_BUTTON_Y value=1
+12-19 12:28:23.189 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=100 action=0 exclusive=true
+12-19 12:28:23.202 12149 12149 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=20946178000000, downTime=20946178000000, deviceId=-1, source=0x401, displayId=-1 }, phoneEventTime=12:28:23.188
+12-19 12:28:23.249 12149 12158 I z.gamepadmapper: This is non sticky GC, maxfree is 8388608 minfree is 2097152
+12-19 12:28:23.249 12149 12159 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: e2.h
+12-19 12:28:23.249 12149 12159 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-19 12:28:23.286 12149 12462 D ShizukuAdapter: captured evCode=307 → KEYCODE_BUTTON_Y value=0
+12-19 12:28:23.286 12149 12459 D MappingSession: route=PASS_THROUGH keyCode=100 action=1 exclusive=true
+12-19 12:28:23.293 12149 12149 D MIUIInput: [KeyEvent] ViewRootImpl windowName 'icu.wldwz.gamepadmapper/icu.wldwz.gamepadmapper.ui.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=20946276000000, downTime=20946276000000, deviceId=-1, source=0x401, displayId=-1 }, phoneEventTime=12:28:23.287
+12-19 12:28:23.333 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:28:23.368 12149 12462 D AppScoutStateMachine: 12149-ScoutStateMachinecreated
+12-19 12:28:24.245 12149 12149 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:28:24.245 12149 12149 D VRI[MainActivity]: vri.Setup new sync id=2 syncSeqId=0
+12-19 12:28:24.260 12149 12149 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:28:24.262 12149 12163 D AppScoutStateMachine: 12149-ScoutStateMachinecreated
+12-19 12:28:24.289 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 12:28:24.289 12149 12149 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:28:24.289 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+12-19 12:28:25.793 12149 12149 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10266; state: ENABLED
+12-19 12:28:26.966 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:28:27.597 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus false
+12-19 12:28:27.653 12149 12149 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.handleResized:2083 android.view.ViewRootImpl.-$$Nest$mhandleResized:0 android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl:6167 android.view.ViewRootImpl$ViewRootHandler.handleMessage:6136 android.os.Handler.dispatchMessage:106 
+12-19 12:28:27.679 12149 12149 D VRI[MainActivity]: vri.reportNextDraw android.view.ViewRootImpl.performTraversals:4013 android.view.ViewRootImpl.doTraversal:2725 android.view.ViewRootImpl$TraversalRunnable.run:9812 android.view.Choreographer$CallbackRecord.run:1505 android.view.Choreographer$CallbackRecord.run:1513 
+12-19 12:28:27.679 12149 12149 D VRI[MainActivity]: vri.Setup new sync id=3 syncSeqId=0
+12-19 12:28:27.685 12149 12149 D VRI[MainActivity]: vri.reportDrawFinished syncSeqId=0 android.view.ViewRootImpl.lambda$createSyncIfNeeded$4$android-view-ViewRootImpl:4081 android.view.ViewRootImpl$$ExternalSyntheticLambda2.run:6 android.os.Handler.handleCallback:942 android.os.Handler.dispatchMessage:99 android.os.Looper.loopOnce:211 
+12-19 12:28:27.707 12149 12149 D DecorView[]: onWindowFocusChanged hasWindowFocus true
+12-19 12:28:27.707 12149 12149 I HandWritingStubImpl: refreshLastKeyboardType: 1
+12-19 12:28:27.707 12149 12149 I HandWritingStubImpl: getCurrentKeyboardType: 1
+================ END ================

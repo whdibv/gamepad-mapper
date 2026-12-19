@@ -11,7 +11,7 @@ import org.junit.Test
  * 路由决策的**穷举矩阵**测试（T3 独立验收，与工程师的 `InterceptRouterTest` 互为补充）。
  *
  * `InterceptRouterTest` 是按「六行」逐条点射；本类是把
- * `mode × interceptHome × passThrough × 是否绑定 × 是否独占 × 键种类`
+ * `mode × interceptHome × interceptGamepadBack × passThrough × 是否绑定 × 是否独占 × 键种类`
  * 的全组合跑一遍，逐格对照**手写的六行表**。
  *
  * 为什么值得再写一遍：点射测试容易漏掉「某两个维度的交互」，
@@ -57,39 +57,42 @@ class InterceptRouteMatrixTest {
         var checked = 0
         for (mode in InterceptMode.entries) {
             for (interceptHome in listOf(true, false)) {
-                for (passThrough in listOf(true, false)) {
-                    val policy = InterceptPolicy(
-                        mode = mode,
-                        extraKeys = listOf(extraKey),
-                        interceptHome = interceptHome,
-                        passThrough = passThrough,
-                    )
-                    for (mapped in listOf(setOf(boundKey), emptySet())) {
-                        val r = router(policy, mapped)
-                        for (key in probeKeys) {
-                            val intercepted = policy.shouldIntercept(key, mapped)
-                            for (exclusive in listOf(true, false)) {
-                                val expected = expected(
-                                    intercepted = intercepted,
-                                    mapped = key in mapped,
-                                    exclusive = exclusive,
-                                    passThrough = passThrough,
-                                )
-                                assertEquals(
-                                    "mode=$mode home=$interceptHome pass=$passThrough " +
-                                        "mapped=$mapped key=$key exclusive=$exclusive",
-                                    expected,
-                                    r.route(key, exclusive),
-                                )
-                                checked++
+                for (interceptGamepadBack in listOf(true, false)) {
+                    for (passThrough in listOf(true, false)) {
+                        val policy = InterceptPolicy(
+                            mode = mode,
+                            extraKeys = listOf(extraKey),
+                            interceptHome = interceptHome,
+                            passThrough = passThrough,
+                            interceptGamepadBack = interceptGamepadBack,
+                        )
+                        for (mapped in listOf(setOf(boundKey), emptySet())) {
+                            val r = router(policy, mapped)
+                            for (key in probeKeys) {
+                                val intercepted = policy.shouldIntercept(key, mapped)
+                                for (exclusive in listOf(true, false)) {
+                                    val expected = expected(
+                                        intercepted = intercepted,
+                                        mapped = key in mapped,
+                                        exclusive = exclusive,
+                                        passThrough = passThrough,
+                                    )
+                                    assertEquals(
+                                        "mode=$mode home=$interceptHome back=$interceptGamepadBack " +
+                                            "pass=$passThrough mapped=$mapped key=$key exclusive=$exclusive",
+                                        expected,
+                                        r.route(key, exclusive),
+                                    )
+                                    checked++
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        // 4 模式 × 2 home × 2 pass × 2 绑定集 × 5 键 × 2 独占 = 320 格
-        assertEquals(320, checked)
+        // 4 模式 × 2 home × 2 back × 2 pass × 2 绑定集 × 5 键 × 2 独占 = 640 格
+        assertEquals(640, checked)
     }
 
     // ------------------------------------------------------------ 零副作用硬约束
@@ -104,10 +107,26 @@ class InterceptRouteMatrixTest {
     @Test
     fun `no interception need never routes anything but IGNORED`() {
         val policies = listOf(
-            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, passThrough = true),
-            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, passThrough = false),
-            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false), // 无绑定
-            InterceptPolicy(mode = InterceptMode.MAPPED_AND_EXTRA, interceptHome = false), // 无绑定无 extra
+            InterceptPolicy(
+                mode = InterceptMode.NONE,
+                interceptHome = false,
+                passThrough = true,
+                interceptGamepadBack = false,
+            ),
+            InterceptPolicy(
+                mode = InterceptMode.NONE,
+                interceptHome = false,
+                passThrough = false,
+                interceptGamepadBack = false,
+            ),
+            // 无绑定
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false, interceptGamepadBack = false),
+            // 无绑定无 extra
+            InterceptPolicy(
+                mode = InterceptMode.MAPPED_AND_EXTRA,
+                interceptHome = false,
+                interceptGamepadBack = false,
+            ),
         )
         for (policy in policies) {
             val r = router(policy, emptySet())
@@ -122,7 +141,7 @@ class InterceptRouteMatrixTest {
     @Test
     fun `mode NONE never intercepts any key even when home switch is on`() {
         // interceptHome 与 mode 是「或」关系：关掉 Home 开关后 NONE 必须彻底不拦
-        val off = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false)
+        val off = InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, interceptGamepadBack = false)
         val r = router(off, setOf(boundKey, homeKey, modeKey))
         for (key in probeKeys + listOf(0, 26, 115, 1000)) {
             assertFalse("mode=NONE 不该拦 key=$key", r.shouldIntercept(key))
@@ -190,19 +209,22 @@ class InterceptRouteMatrixTest {
         // 逐格交叉验证：needsExclusiveGrab 与 shouldIntercept 在「全键空间」上必须自洽
         for (mode in InterceptMode.entries) {
             for (interceptHome in listOf(true, false)) {
-                for (mapped in listOf(setOf(boundKey), emptySet())) {
-                    val policy = InterceptPolicy(
-                        mode = mode,
-                        extraKeys = listOf(extraKey),
-                        interceptHome = interceptHome,
-                    )
-                    val r = router(policy, mapped)
-                    val anyIntercepted = (probeKeys + listOf(-1, Int.MAX_VALUE)).any { r.shouldIntercept(it) }
-                    assertEquals(
-                        "mode=$mode home=$interceptHome mapped=$mapped",
-                        anyIntercepted,
-                        r.needsExclusiveGrab(),
-                    )
+                for (interceptGamepadBack in listOf(true, false)) {
+                    for (mapped in listOf(setOf(boundKey), emptySet())) {
+                        val policy = InterceptPolicy(
+                            mode = mode,
+                            extraKeys = listOf(extraKey),
+                            interceptHome = interceptHome,
+                            interceptGamepadBack = interceptGamepadBack,
+                        )
+                        val r = router(policy, mapped)
+                        val anyIntercepted = (probeKeys + listOf(-1, Int.MAX_VALUE)).any { r.shouldIntercept(it) }
+                        assertEquals(
+                            "mode=$mode home=$interceptHome back=$interceptGamepadBack mapped=$mapped",
+                            anyIntercepted,
+                            r.needsExclusiveGrab(),
+                        )
+                    }
                 }
             }
         }

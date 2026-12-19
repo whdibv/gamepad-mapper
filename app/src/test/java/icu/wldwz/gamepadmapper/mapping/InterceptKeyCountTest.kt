@@ -90,7 +90,7 @@ class InterceptKeyCountTest {
     @Test
     fun `nothing to intercept counts zero`() {
         val s = session(
-            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false),
+            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false, interceptGamepadBack = false),
             emptyList(),
         )
         s.onProfileChanged()
@@ -104,7 +104,7 @@ class InterceptKeyCountTest {
     @Test
     fun `home switch alone counts the two home keys`() {
         val s = session(
-            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = true),
+            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = true, interceptGamepadBack = false),
             emptyList(),
         )
         s.onProfileChanged()
@@ -116,7 +116,7 @@ class InterceptKeyCountTest {
     fun `bindings plus home keys are counted and deduplicated`() {
         // 绑定里刻意放一个 KEYCODE_HOME(3)，验证与 Home 集合取并集时不会重复计数
         val s = session(
-            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true),
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true, interceptGamepadBack = false),
             listOf(binding(97), binding(3)),
         )
         s.onProfileChanged()
@@ -127,7 +127,7 @@ class InterceptKeyCountTest {
     @Test
     fun `bindings without home switch are counted as is`() {
         val s = session(
-            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false),
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = false, interceptGamepadBack = false),
             listOf(binding(97), binding(98), binding(99)),
         )
         s.onProfileChanged()
@@ -141,6 +141,7 @@ class InterceptKeyCountTest {
                 mode = InterceptMode.MAPPED_AND_EXTRA,
                 extraKeys = listOf(4, 82),
                 interceptHome = false,
+                interceptGamepadBack = false,
             ),
             listOf(binding(97)),
         )
@@ -157,6 +158,7 @@ class InterceptKeyCountTest {
                 mode = InterceptMode.MAPPED,
                 extraKeys = listOf(4, 82),
                 interceptHome = false,
+                interceptGamepadBack = false,
             ),
             listOf(binding(97)),
         )
@@ -164,13 +166,60 @@ class InterceptKeyCountTest {
         assertEquals(1, s.state.value.interceptKeyCount)
     }
 
+    // ===== 手柄返回类按键开关（默认 true，MIUI 防误返回） =====
+
+    @Test
+    fun `gamepad back switch on counts b and y by default`() {
+        val s = session(
+            InterceptPolicy(mode = InterceptMode.NONE, interceptHome = false),
+            emptyList(),
+        )
+        s.onProfileChanged()
+        // 默认 interceptGamepadBack=true → {BUTTON_B(97), BUTTON_Y(100)}
+        assertEquals(2, s.state.value.interceptKeyCount)
+    }
+
+    @Test
+    fun `default policy counts union of bindings home and back keys`() {
+        val s = session(
+            InterceptPolicy(mode = InterceptMode.MAPPED, interceptHome = true),
+            listOf(binding(97), binding(3)),
+        )
+        s.onProfileChanged()
+        // {3, 97} ∪ {3, 110} ∪ {97, 100} = {3, 97, 100, 110} = 4
+        assertEquals(4, s.state.value.interceptKeyCount)
+    }
+
+    @Test
+    fun `turning off gamepad back switch restores the original count`() {
+        val off = InterceptPolicy(
+            mode = InterceptMode.MAPPED,
+            interceptHome = true,
+            interceptGamepadBack = false,
+        )
+        val s = session(off, listOf(binding(97), binding(3)))
+        s.onProfileChanged()
+        // {3, 97} ∪ {3, 110} = 3，回到开关引入前的语义
+        assertEquals(3, s.state.value.interceptKeyCount)
+    }
+
     @Test
     fun `count follows profile switches immediately`() {
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns tempDir
         val store = ProfileStore(context)
-        val a = MappingProfile("a", "A", listOf(binding(97)), InterceptPolicy(interceptHome = false))
-        val b = MappingProfile("b", "B", listOf(binding(98), binding(99)), InterceptPolicy(interceptHome = false))
+        val a = MappingProfile(
+            "a",
+            "A",
+            listOf(binding(97)),
+            InterceptPolicy(interceptHome = false, interceptGamepadBack = false),
+        )
+        val b = MappingProfile(
+            "b",
+            "B",
+            listOf(binding(98), binding(99)),
+            InterceptPolicy(interceptHome = false, interceptGamepadBack = false),
+        )
         store.save(store.load().upsert(a).upsert(b).activate("a"))
 
         val s = MappingSession(

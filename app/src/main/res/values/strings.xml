@@ -38,8 +38,9 @@
     <string name="intercept_mode_mapped_extra">绑定 + 额外</string>
     <string name="intercept_mode_all">全部</string>
     <string name="intercept_home">拦截 Home 类系统键（Home / M 键）</string>
+    <string name="intercept_gamepad_back">拦截 B/Y 返回类按键（防 MIUI 当返回键）</string>
     <string name="intercept_pass_through">未拦截的键回注给系统</string>
     <string name="intercept_extra_keys">额外拦截键（只读展示）</string>
     <string name="intercept_extra_keys_empty">无</string>
-    <string name="intercept_policy_hint">拦截生效需要内核独占（Shizuku / Root）。改动后下一次按键即生效。</string>
+    <string name="intercept_policy_hint">拦截生效需要内核独占（Shizuku / Root）。MIUI 会把回注的手柄 B/Y 翻译成系统返回键，默认拦截以防误返回。改动后下一次按键即生效。</string>
 </resources>

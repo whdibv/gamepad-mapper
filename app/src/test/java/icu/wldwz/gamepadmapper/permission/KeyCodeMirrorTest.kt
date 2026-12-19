@@ -25,12 +25,24 @@ class KeyCodeMirrorTest {
         assertEquals(KeyEvent.KEYCODE_BACK, GamepadKeyCodes.BACK)
         assertEquals(KeyEvent.KEYCODE_MENU, GamepadKeyCodes.MENU)
         assertEquals(KeyEvent.KEYCODE_BUTTON_MODE, GamepadKeyCodes.BUTTON_MODE)
+        assertEquals(KeyEvent.KEYCODE_BUTTON_B, GamepadKeyCodes.BUTTON_B)
+        assertEquals(KeyEvent.KEYCODE_BUTTON_Y, GamepadKeyCodes.BUTTON_Y)
     }
 
     @Test
     fun `system home keys use the mirrored constants`() {
         assertTrue(InterceptPolicy.SYSTEM_HOME_KEYS.contains(KeyEvent.KEYCODE_HOME))
         assertTrue(InterceptPolicy.SYSTEM_HOME_KEYS.contains(KeyEvent.KEYCODE_BUTTON_MODE))
+    }
+
+    @Test
+    fun `gamepad back keys use the mirrored button b and y constants`() {
+        assertTrue(InterceptPolicy.GAMEPAD_BACK_KEYS.contains(KeyEvent.KEYCODE_BUTTON_B))
+        assertTrue(InterceptPolicy.GAMEPAD_BACK_KEYS.contains(KeyEvent.KEYCODE_BUTTON_Y))
+        assertEquals(
+            setOf(KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_Y),
+            InterceptPolicy.GAMEPAD_BACK_KEYS,
+        )
     }
 
     // ------------------------------------------------------------ EVIOCGRAB

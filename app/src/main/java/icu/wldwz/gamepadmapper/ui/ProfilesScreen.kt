@@ -217,7 +217,9 @@ private fun ProfileCard(
 
             val modeName = interceptModeName(profile.intercept.mode)
             Text(
-                "拦截：$modeName" + if (profile.intercept.interceptHome) " · 含 Home" else "",
+                "拦截：$modeName" +
+                    (if (profile.intercept.interceptHome) " · 含 Home" else "") +
+                    (if (profile.intercept.interceptGamepadBack) " · 含 B/Y" else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -612,7 +614,7 @@ private fun interceptModeName(mode: InterceptMode): String = stringResource(
 /**
  * 拦截策略编辑（T04）。
  *
- * 只编辑 `mode` / `interceptHome` / `passThrough`；`extraKeys` 暂只读展示
+ * 只编辑 `mode` / `interceptHome` / `interceptGamepadBack` / `passThrough`；`extraKeys` 暂只读展示
  * （P2 再做「手动挑键」），避免这一版引入键位选择器的复杂度。
  *
  * 保存后由调用方走 `ProfileStore` 落盘并 `session.onProfileChanged()` 触发 `sync()`，
@@ -653,6 +655,11 @@ private fun InterceptPolicyDialog(
                     label = stringResource(R.string.intercept_home),
                     checked = policy.interceptHome,
                     onCheckedChange = { policy = policy.copy(interceptHome = it) },
+                )
+                ToggleRow(
+                    label = stringResource(R.string.intercept_gamepad_back),
+                    checked = policy.interceptGamepadBack,
+                    onCheckedChange = { policy = policy.copy(interceptGamepadBack = it) },
                 )
                 ToggleRow(
                     label = stringResource(R.string.intercept_pass_through),

@@ -332,6 +332,7 @@ class MappingSession(
         if (policy.mode != InterceptMode.NONE) keys += router.mappedKeys()
         if (policy.mode == InterceptMode.MAPPED_AND_EXTRA) keys += policy.extraKeys
         if (policy.interceptHome) keys += InterceptPolicy.SYSTEM_HOME_KEYS
+        if (policy.interceptGamepadBack) keys += InterceptPolicy.GAMEPAD_BACK_KEYS
         return keys.size
     }
 

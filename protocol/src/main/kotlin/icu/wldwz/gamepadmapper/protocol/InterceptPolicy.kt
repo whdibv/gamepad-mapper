@@ -49,6 +49,17 @@ data class InterceptPolicy(
     val interceptHome: Boolean = true,
     /** 独占后是否把未拦截的键回注给系统。关掉 = 设备只服务映射（游戏专用模式）。 */
     val passThrough: Boolean = true,
+    /**
+     * 手柄「返回类」按键开关：与 [mode] 独立，true 时无条件拦截 [GAMEPAD_BACK_KEYS]（B / Y）。
+     *
+     * MIUI 等 ROM 会把**回注的** `KEYCODE_BUTTON_B`(97) / `KEYCODE_BUTTON_Y`(100)
+     * （`deviceId=-1, source=0x401`）翻译成系统返回键 `KEYCODE_BACK`，表现为「按 B 一路返回
+     * 直到桌面」（K40 / Android 13 实测）。默认开启：未绑定时路由落到 SWALLOWED（静音），
+     * 已绑定时正常 MAPPED；关掉后恢复旧行为（未拦截的 B/Y 照常回注）。
+     *
+     * 带默认值，旧 JSON（无该字段）解析为 `true`，[ProfileBundle.CURRENT_VERSION] 保持 1。
+     */
+    val interceptGamepadBack: Boolean = true,
 ) {
 
     /**
@@ -60,12 +71,14 @@ data class InterceptPolicy(
      * @param mappedKeys 当前方案已绑定的键集合（见 [MappingProfile.mappedKeys]）
      */
     fun shouldIntercept(keyCode: Int, mappedKeys: Set<Int>): Boolean =
-        (interceptHome && keyCode in SYSTEM_HOME_KEYS) || when (mode) {
-            InterceptMode.NONE -> false
-            InterceptMode.MAPPED -> keyCode in mappedKeys
-            InterceptMode.MAPPED_AND_EXTRA -> keyCode in mappedKeys || keyCode in extraKeys
-            InterceptMode.ALL -> true
-        }
+        (interceptHome && keyCode in SYSTEM_HOME_KEYS) ||
+            (interceptGamepadBack && keyCode in GAMEPAD_BACK_KEYS) ||
+            when (mode) {
+                InterceptMode.NONE -> false
+                InterceptMode.MAPPED -> keyCode in mappedKeys
+                InterceptMode.MAPPED_AND_EXTRA -> keyCode in mappedKeys || keyCode in extraKeys
+                InterceptMode.ALL -> true
+            }
 
     /**
      * 是否存在任何需要拦截的键 —— 只有 true 才值得独占设备。
@@ -75,6 +88,7 @@ data class InterceptPolicy(
      */
     fun hasAnyInterception(mappedKeys: Set<Int>): Boolean = when {
         interceptHome -> true
+        interceptGamepadBack -> true
         mode == InterceptMode.NONE -> false
         mode == InterceptMode.ALL -> true
         mode == InterceptMode.MAPPED -> mappedKeys.isNotEmpty()
@@ -91,6 +105,14 @@ data class InterceptPolicy(
          * 两者都归入「Home 类系统键」，由同一开关控制。
          */
         val SYSTEM_HOME_KEYS: Set<Int> = setOf(GamepadKeyCodes.HOME, GamepadKeyCodes.BUTTON_MODE)
+
+        /**
+         * 手柄「返回类」按键：`KEYCODE_BUTTON_B`(97) / `KEYCODE_BUTTON_Y`(100)。
+         *
+         * MIUI 会把回注的这两类键翻译成系统返回键 `KEYCODE_BACK`，由
+         * [InterceptPolicy.interceptGamepadBack] 统一开关（默认拦）。
+         */
+        val GAMEPAD_BACK_KEYS: Set<Int> = setOf(GamepadKeyCodes.BUTTON_B, GamepadKeyCodes.BUTTON_Y)
     }
 }
 
@@ -112,4 +134,10 @@ object GamepadKeyCodes {
 
     /** `KeyEvent.KEYCODE_BUTTON_MODE` */
     const val BUTTON_MODE = 110
+
+    /** `KeyEvent.KEYCODE_BUTTON_B`（手柄 B 键 / 东面键） */
+    const val BUTTON_B = 97
+
+    /** `KeyEvent.KEYCODE_BUTTON_Y`（手柄 Y 键 / 北面键） */
+    const val BUTTON_Y = 100
 }
